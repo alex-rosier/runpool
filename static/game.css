@@ -252,6 +252,16 @@
     background: #f8f9fa;
 }
 
+.wizard-btn-link {
+    background: transparent;
+    color: #086374;
+    border: none;
+}
+
+.wizard-btn-link:hover {
+    text-decoration: underline;
+}
+
 .wizard-btn-outline {
     background: white;
     color: #086374;

@@ -62,7 +62,7 @@
         <div class="wizard-step" data-step="4" aria-hidden="true">
             <h2 class="wizard-title">Want to add others to your pool?</h2>
             <div class="wizard-choices">
-                <button type="button" class="wizard-choice-btn" onclick="wizardSetAddOthers(true)">Yes, add players</button>
+                <button type="button" class="wizard-choice-btn" onclick="wizardSetAddOthers(true)">Yes, add more members</button>
                 <button type="button" class="wizard-choice-btn" onclick="wizardSetAddOthers(false)">No, just me</button>
             </div>
             <div class="wizard-actions">
@@ -72,7 +72,7 @@
 
         <!-- Step 5: Add players -->
         <div class="wizard-step" data-step="5" aria-hidden="true">
-            <h2 class="wizard-title">Add players to your pool</h2>
+            <h2 class="wizard-title">Add more members to your pool</h2>
             <div id="wizard-players-section" class="wizard-players-section">
                 <div id="wizard-players-list" class="wizard-players-list"></div>
             </div>
@@ -90,11 +90,11 @@
                     </select>
                     <span id="wizard-player-team-error" class="wizard-error" role="alert" aria-live="polite"></span>
                 </div>
-                <button type="button" class="wizard-btn wizard-btn-outline" onclick="wizardAddPlayer()">Add player</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardAddPlayer()">Add player</button>
             </div>
             <div class="wizard-actions">
-                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
-                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardPlayersDone()">Continue</button>
+                <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()">Back</button>
+                <button type="button" class="wizard-btn wizard-btn-outline" onclick="wizardPlayersDone()">Continue to review</button>
             </div>
         </div>
 
@@ -481,6 +481,12 @@
     document.addEventListener('DOMContentLoaded', function() {
         updateProgress();
         focusFirstInput(document.querySelector('.wizard-step.active'));
+
+        var startDateInput = document.getElementById('wizard-start-date');
+        if (startDateInput && !startDateInput.value) {
+            var today = new Date();
+            startDateInput.value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+        }
 
         ['wizard-pool-name', 'wizard-start-date', 'wizard-team', 'wizard-player-name', 'wizard-player-team'].forEach(function(id) {
             var el = document.getElementById(id);
