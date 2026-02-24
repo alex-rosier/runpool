@@ -1,53 +1,112 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="create-game-container">
-    <h2 class="title">Set up your 13 Run Pool</h2>
-    <p class="subtitle">Just a few quick details. You can add other players at any time.</p>
-    <form method="post" class="create-game-form" action="{{ url_for('create_game') }}" id="createGameForm">
-        <div class="input-container">
-            <input type="text" name="pool_name" placeholder="Pick a pool name" required>
+<div class="create-game-wizard">
+    <a href="{{ url_for('dashboard') }}" class="wizard-back-link">⟨ Back to Dashboard</a>
+
+    <div class="wizard-progress" role="tablist" aria-label="Create pool progress">
+        <span class="wizard-progress-dot" data-step="1" aria-current="step">1</span>
+        <span class="wizard-progress-dot" data-step="2">2</span>
+        <span class="wizard-progress-dot" data-step="3">3</span>
+        <span class="wizard-progress-dot" data-step="4">4</span>
+        <span class="wizard-progress-dot wizard-progress-dot-conditional" data-step="5">5</span>
+        <span class="wizard-progress-dot" data-step="6">6</span>
+    </div>
+
+    <div class="wizard-steps" aria-live="polite">
+        <!-- Step 1: Pool name -->
+        <div class="wizard-step active" data-step="1" aria-hidden="false">
+            <h2 class="wizard-title">What do you want to call your pool?</h2>
+            <div class="wizard-input-wrap">
+                <input type="text" id="wizard-pool-name" class="wizard-input" placeholder="e.g. Smith Family Pool" autocomplete="off" aria-describedby="wizard-pool-name-error">
+                <span id="wizard-pool-name-error" class="wizard-error" role="alert" aria-live="polite"></span>
+            </div>
+            <div class="wizard-actions">
+                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardNext()">Continue</button>
+            </div>
         </div>
-        <div class="input-container">
-            <input type="date" name="start_date" placeholder="Pick a start date for the pool" required>
+
+        <!-- Step 2: Start date -->
+        <div class="wizard-step" data-step="2" aria-hidden="true">
+            <h2 class="wizard-title">When does your pool start?</h2>
+            <p class="wizard-helper">Regular season games on and after this date</p>
+            <div class="wizard-input-wrap">
+                <input type="date" id="wizard-start-date" class="wizard-input" aria-describedby="wizard-start-date-error">
+                <span id="wizard-start-date-error" class="wizard-error" role="alert" aria-live="polite"></span>
+            </div>
+            <div class="wizard-actions">
+                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardNext()">Continue</button>
+            </div>
         </div>
-        
-        <!-- Current user's team selection -->
-        <div class="current-user-container">
-            <label for="current_user_team">Your team</label>
-            <select name="team_id" id="current_user_team" required>
-                <option value="">Select your team</option>
-                {% for team in teams %}
-                <option value="{{ team.id }}" data-team-id="{{ team.id }}">{{ team.name }}</option>
-                {% endfor %}
-            </select>
+
+        <!-- Step 3: Choose team -->
+        <div class="wizard-step" data-step="3" aria-hidden="true">
+            <h2 class="wizard-title">Choose your team</h2>
+            <div class="wizard-input-wrap">
+                <select id="wizard-team" class="wizard-select" aria-describedby="wizard-team-error">
+                    <option value="">Select your team</option>
+                    {% for team in teams %}
+                    <option value="{{ team.id }}">{{ team.name }}</option>
+                    {% endfor %}
+                </select>
+                <span id="wizard-team-error" class="wizard-error" role="alert" aria-live="polite"></span>
+            </div>
+            <div class="wizard-actions">
+                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardNext()">Continue</button>
+            </div>
         </div>
-        
-        <div class="players-container">
-            <label for="player_name">Add additional players</label>
-            <!-- Container for player fields -->
-            <div class="player-field">
-                <div class="input-container">
-                    <input type="text" name="player_names[]" placeholder="Player name" required>
+
+        <!-- Step 4: Add others? -->
+        <div class="wizard-step" data-step="4" aria-hidden="true">
+            <h2 class="wizard-title">Want to add others to your pool?</h2>
+            <div class="wizard-choices">
+                <button type="button" class="wizard-choice-btn" onclick="wizardSetAddOthers(true)">Yes, add players</button>
+                <button type="button" class="wizard-choice-btn" onclick="wizardSetAddOthers(false)">No, just me</button>
+            </div>
+            <div class="wizard-actions">
+                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Add players -->
+        <div class="wizard-step" data-step="5" aria-hidden="true">
+            <h2 class="wizard-title">Add players to your pool</h2>
+            <div id="wizard-players-section" class="wizard-players-section">
+                <div id="wizard-players-list" class="wizard-players-list"></div>
+            </div>
+            <div id="wizard-add-player-form" class="wizard-add-player-form">
+                <div class="wizard-input-wrap wizard-input-wrap-tight">
+                    <input type="text" id="wizard-player-name" class="wizard-input" placeholder="Player name" aria-describedby="wizard-player-name-error">
+                    <span id="wizard-player-name-error" class="wizard-error" role="alert" aria-live="polite"></span>
                 </div>
-                <div class="input-container">
-                    <select name="team_id[]" required>
+                <div class="wizard-input-wrap wizard-input-wrap-tight">
+                    <select id="wizard-player-team" class="wizard-select" aria-describedby="wizard-player-team-error">
                         <option value="">Select team</option>
                         {% for team in teams %}
-                        <option value="{{ team.id }}" data-team-id="{{ team.id }}">{{ team.name }}</option>
+                        <option value="{{ team.id }}">{{ team.name }}</option>
                         {% endfor %}
                     </select>
+                    <span id="wizard-player-team-error" class="wizard-error" role="alert" aria-live="polite"></span>
                 </div>
-                <button type="button" class="remove-player-button" onclick="removePlayerField(this)">Remove</button>
+                <button type="button" class="wizard-btn wizard-btn-outline" onclick="wizardAddPlayer()">Add player</button>
             </div>
-            <!-- More player fields will be added here -->
+            <div class="wizard-actions">
+                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardPlayersDone()">Continue</button>
+            </div>
         </div>
-        <button type="button" class="add-player-button">Add more members</button>
-        
-        <button type="submit" class="continue-button">Continue</button>
-    </form>
-    <div class="back-link-container">
-        <a href="{{ url_for('dashboard') }}" class="back-link">⟨ Back to Dashboard</a>
+
+        <!-- Step 6: Review -->
+        <div class="wizard-step" data-step="6" aria-hidden="true">
+            <h2 class="wizard-title">Review and create your pool</h2>
+            <div id="wizard-review-card" class="wizard-review-card"></div>
+            <div class="wizard-actions">
+                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" id="wizard-create-btn" onclick="wizardSubmit()">Create pool</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -61,110 +120,376 @@
     </div>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        document.querySelector('.add-player-button').addEventListener('click', addPlayerField);
-
-        // Sync which teams are taken across all dropdowns
-        document.getElementById('createGameForm').addEventListener('change', function(e) {
-            if (e.target.matches('select[name="team_id[]"]') || e.target.id === 'current_user_team') {
-                syncTakenTeams();
-            }
-        });
-        syncTakenTeams();
-
-        // Handle form submission via fetch so loading screen stays visible during server processing
-        document.getElementById('createGameForm').addEventListener('submit', function(e) {
-            if (hasDuplicateTeams()) {
-                e.preventDefault();
-                alert('Each team can only be picked once. Please assign unique teams to all players.');
-                return;
-            }
-            e.preventDefault();
-            var form = document.getElementById('createGameForm');
-            var loadingScreen = document.getElementById('loadingScreen');
-            var createContainer = document.querySelector('.create-game-container');
-            loadingScreen.style.display = 'flex';
-            createContainer.style.display = 'none';
-
-            var fetchPromise = fetch(form.action, {
-                method: 'POST',
-                body: new FormData(form),
-                credentials: 'same-origin',
-                redirect: 'follow'
-            });
-            var minDelay = new Promise(function(resolve) { setTimeout(resolve, 2500); });
-
-            Promise.all([fetchPromise, minDelay]).then(function(values) {
-                var response = values[0];
-                if (response.redirected) {
-                    window.location = response.url;
-                } else {
-                    return response.text().then(function(html) {
-                        document.open();
-                        document.write(html);
-                        document.close();
-                    });
-                }
-            }).catch(function(err) {
-                loadingScreen.style.display = 'none';
-                createContainer.style.display = 'flex';
-                alert('Something went wrong. Please try again.');
-            });
-        });
-    });
-
-    function syncTakenTeams() {
-        const creatorSelect = document.getElementById('current_user_team');
-        const additionalSelects = document.querySelectorAll('select[name="team_id[]"]');
-        const allSelects = [creatorSelect, ...additionalSelects];
-
-        allSelects.forEach(function(select, index) {
-            const takenByOthers = new Set();
-            allSelects.forEach(function(s, i) {
-                if (i !== index && s.value) takenByOthers.add(s.value);
-            });
-            Array.from(select.options).forEach(function(option) {
-                if (!option.value) return;
-                option.disabled = takenByOthers.has(option.value);
-            });
-        });
-    }
-
-    function hasDuplicateTeams() {
-        const creatorSelect = document.getElementById('current_user_team');
-        const additionalSelects = document.querySelectorAll('select[name="team_id[]"]');
-        const allTeamIds = [creatorSelect.value].concat(
-            Array.from(additionalSelects).map(function(s) { return s.value; })
-        ).filter(Boolean);
-        return allTeamIds.length !== new Set(allTeamIds).size;
-    }
-
-    function addPlayerField() {
-        const playersContainer = document.querySelector('.players-container');
-        const newField = document.createElement('div');
-        newField.classList.add('player-field');
-        newField.innerHTML = `
-            <div class="input-container">
-                <input type="text" name="player_names[]" placeholder="Player name" required>
-            </div>
-            <div class="input-container">
-                <select name="team_id[]" required>
-                    <option value="">Select team</option>
-                    {% for team in teams %}
-                    <option value="{{ team.id }}" data-team-id="{{ team.id }}">{{ team.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <button type="button" class="remove-player-button" onclick="removePlayerField(this)">Remove</button>`;
-        playersContainer.appendChild(newField);
-        syncTakenTeams();
-    }
-
-    function removePlayerField(button) {
-        button.parentElement.remove();
-        syncTakenTeams();
-    }
+<script type="application/json" id="wizard-config">
+{{ wizard_config|tojson }}
 </script>
 
+<script>
+(function() {
+    var config = JSON.parse(document.getElementById('wizard-config').textContent);
+    var TEAMS = config.teams || [];
+    var CREATE_GAME_URL = config.createGameUrl || '/create_game';
+
+    var state = {
+        pool_name: '',
+        start_date: '',
+        team_id: '',
+        addOthers: null,
+        additionalPlayers: []
+    };
+
+    var currentStep = 1;
+    var totalSteps = 6;
+
+    function getStepsInFlow() {
+        if (state.addOthers === false) {
+            return [1, 2, 3, 4, 6];
+        }
+        return [1, 2, 3, 4, 5, 6];
+    }
+
+    function goToStep(n) {
+        var steps = document.querySelectorAll('.wizard-step');
+        steps.forEach(function(el) {
+            var stepNum = parseInt(el.getAttribute('data-step'), 10);
+            el.classList.remove('active');
+            el.setAttribute('aria-hidden', stepNum === n ? 'false' : 'true');
+        });
+        var target = document.querySelector('.wizard-step[data-step="' + n + '"]');
+        if (target) {
+            target.classList.add('active');
+            currentStep = n;
+            updateProgress();
+            focusFirstInput(target);
+
+            if (n === 5) renderPlayersList();
+            if (n === 6) renderReviewCard();
+        }
+    }
+
+    function updateProgress() {
+        var stepsInFlow = getStepsInFlow();
+        var dots = document.querySelectorAll('.wizard-progress-dot');
+        var step5Dot = document.querySelector('.wizard-progress-dot[data-step="5"]');
+
+        if (state.addOthers === false && step5Dot) {
+            step5Dot.style.display = 'none';
+        } else if (step5Dot) {
+            step5Dot.style.display = '';
+        }
+
+        dots.forEach(function(dot) {
+            var stepNum = parseInt(dot.getAttribute('data-step'), 10);
+            var idx = stepsInFlow.indexOf(stepNum);
+            var currentIdx = stepsInFlow.indexOf(currentStep);
+            dot.classList.remove('active', 'completed');
+            dot.removeAttribute('aria-current');
+            if (stepNum === currentStep) {
+                dot.classList.add('active');
+                dot.setAttribute('aria-current', 'step');
+            } else if (idx < currentIdx) {
+                dot.classList.add('completed');
+            }
+        });
+    }
+
+    function focusFirstInput(container) {
+        if (!container) return;
+        var focusable = container.querySelector('input, select, button');
+        if (focusable) {
+            setTimeout(function() { focusable.focus(); }, 100);
+        }
+    }
+
+    function showError(fieldId, message) {
+        var input = document.getElementById(fieldId);
+        var errorEl = document.getElementById(fieldId + '-error');
+        if (input && errorEl) {
+            input.classList.add('wizard-input-error');
+            errorEl.textContent = message;
+        }
+    }
+
+    function clearError(fieldId) {
+        var input = document.getElementById(fieldId);
+        var errorEl = document.getElementById(fieldId + '-error');
+        if (input && errorEl) {
+            input.classList.remove('wizard-input-error');
+            errorEl.textContent = '';
+        }
+    }
+
+    function clearAllErrorsInStep(step) {
+        var stepEl = document.querySelector('.wizard-step[data-step="' + step + '"]');
+        if (!stepEl) return;
+        stepEl.querySelectorAll('.wizard-input').forEach(function(inp) {
+            inp.classList.remove('wizard-input-error');
+        });
+        stepEl.querySelectorAll('.wizard-error').forEach(function(el) {
+            el.textContent = '';
+        });
+    }
+
+    function validateStep(step) {
+        clearAllErrorsInStep(step);
+        if (step === 1) {
+            var name = document.getElementById('wizard-pool-name').value.trim();
+            if (!name) {
+                showError('wizard-pool-name', 'Please enter a pool name.');
+                return false;
+            }
+            return true;
+        }
+        if (step === 2) {
+            var date = document.getElementById('wizard-start-date').value;
+            if (!date) {
+                showError('wizard-start-date', 'Please select a start date.');
+                return false;
+            }
+            return true;
+        }
+        if (step === 3) {
+            var team = document.getElementById('wizard-team').value;
+            if (!team) {
+                showError('wizard-team', 'Please choose your team.');
+                return false;
+            }
+            return true;
+        }
+        return true;
+    }
+
+    function saveStepData(step) {
+        if (step === 1) {
+            state.pool_name = document.getElementById('wizard-pool-name').value.trim();
+        } else if (step === 2) {
+            state.start_date = document.getElementById('wizard-start-date').value;
+        } else if (step === 3) {
+            state.team_id = document.getElementById('wizard-team').value;
+        }
+    }
+
+    function wizardNext() {
+        if (!validateStep(currentStep)) return;
+        saveStepData(currentStep);
+
+        var stepsInFlow = getStepsInFlow();
+        var idx = stepsInFlow.indexOf(currentStep);
+        if (idx < stepsInFlow.length - 1) {
+            goToStep(stepsInFlow[idx + 1]);
+        }
+    }
+
+    function wizardBack() {
+        var stepsInFlow = getStepsInFlow();
+        var idx = stepsInFlow.indexOf(currentStep);
+        if (idx > 0) {
+            goToStep(stepsInFlow[idx - 1]);
+        }
+    }
+
+    function wizardSetAddOthers(yes) {
+        state.addOthers = yes;
+        if (yes) {
+            goToStep(5);
+        } else {
+            state.additionalPlayers = [];
+            goToStep(6);
+        }
+    }
+
+    function getTakenTeamIds() {
+        var taken = new Set();
+        if (state.team_id) taken.add(state.team_id);
+        state.additionalPlayers.forEach(function(p) {
+            if (p.team_id) taken.add(p.team_id);
+        });
+        return taken;
+    }
+
+    function renderPlayersList() {
+        var section = document.getElementById('wizard-players-section');
+        var list = document.getElementById('wizard-players-list');
+        list.innerHTML = '';
+
+        if (state.additionalPlayers.length > 0) {
+            var header = document.createElement('h3');
+            header.className = 'wizard-players-heading';
+            header.textContent = 'Players added (' + state.additionalPlayers.length + ')';
+            list.appendChild(header);
+
+            var cards = document.createElement('div');
+            cards.className = 'wizard-player-cards';
+            state.additionalPlayers.forEach(function(p, i) {
+                var teamName = TEAMS.find(function(t) { return String(t.id) === String(p.team_id); });
+                teamName = teamName ? teamName.name : 'Team';
+
+                var card = document.createElement('div');
+                card.className = 'wizard-player-card';
+                card.innerHTML = '<span class="wizard-player-card-name">' + escapeHtml(p.name) + '</span>' +
+                    '<span class="wizard-player-card-team">' + escapeHtml(teamName) + '</span>' +
+                    '<button type="button" class="wizard-remove-player" onclick="window.wizardRemovePlayer(' + i + ')" aria-label="Remove ' + escapeHtml(p.name) + '">×</button>';
+                cards.appendChild(card);
+            });
+            list.appendChild(cards);
+            section.classList.add('wizard-players-section-has-items');
+        } else {
+            section.classList.remove('wizard-players-section-has-items');
+        }
+
+        var taken = getTakenTeamIds();
+        var sel = document.getElementById('wizard-player-team');
+        Array.from(sel.options).forEach(function(opt) {
+            if (!opt.value) return;
+            opt.disabled = taken.has(opt.value);
+        });
+    }
+
+    function escapeHtml(s) {
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+    }
+
+    window.wizardRemovePlayer = function(index) {
+        state.additionalPlayers.splice(index, 1);
+        renderPlayersList();
+    };
+
+    function wizardAddPlayer() {
+        var nameInput = document.getElementById('wizard-player-name');
+        var teamInput = document.getElementById('wizard-player-team');
+        var name = nameInput.value.trim();
+        var teamId = teamInput.value;
+
+        clearError('wizard-player-name');
+        clearError('wizard-player-team');
+        nameInput.classList.remove('wizard-input-error');
+        teamInput.classList.remove('wizard-input-error');
+
+        var hasError = false;
+        if (!name) {
+            showError('wizard-player-name', 'Please enter a player name.');
+            hasError = true;
+        }
+        if (!teamId) {
+            showError('wizard-player-team', 'Please select a team.');
+            hasError = true;
+        }
+        if (hasError) return;
+
+        var taken = getTakenTeamIds();
+        if (taken.has(teamId)) {
+            showError('wizard-player-team', 'That team is already taken.');
+            return;
+        }
+
+        state.additionalPlayers.push({ name: name, team_id: teamId });
+        nameInput.value = '';
+        teamInput.value = '';
+        renderPlayersList();
+    }
+
+    function wizardPlayersDone() {
+        goToStep(6);
+    }
+
+    function renderReviewCard() {
+        var container = document.getElementById('wizard-review-card');
+        var teamName = TEAMS.find(function(t) { return String(t.id) === state.team_id; });
+        teamName = teamName ? teamName.name : state.team_id;
+
+        var dateStr = state.start_date;
+        if (dateStr) {
+            var d = new Date(dateStr + 'T00:00:00');
+            dateStr = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        }
+
+        var html = '<div class="wizard-review-summary">';
+        html += '<div class="wizard-review-block"><h4 class="wizard-review-block-title">Pool details</h4><div class="wizard-review-block-content"><p class="wizard-review-line"><strong>' + escapeHtml(state.pool_name) + '</strong></p><p class="wizard-review-line wizard-review-muted">Starts ' + dateStr + '</p></div></div>';
+        html += '<div class="wizard-review-block"><h4 class="wizard-review-block-title">Your team</h4><div class="wizard-review-block-content"><p class="wizard-review-line wizard-review-team">' + escapeHtml(teamName) + '</p></div></div>';
+        if (state.additionalPlayers.length === 0) {
+            html += '<div class="wizard-review-block"><h4 class="wizard-review-block-title">Players</h4><div class="wizard-review-block-content"><p class="wizard-review-line wizard-review-muted">Just you</p></div></div>';
+        } else {
+            html += '<div class="wizard-review-block"><h4 class="wizard-review-block-title">Players (' + (state.additionalPlayers.length + 1) + ')</h4><div class="wizard-review-block-content">';
+            html += '<p class="wizard-review-line wizard-review-team">You – ' + escapeHtml(teamName) + '</p>';
+            state.additionalPlayers.forEach(function(p) {
+                var t = TEAMS.find(function(x) { return String(x.id) === String(p.team_id); });
+                html += '<p class="wizard-review-line wizard-review-player">' + escapeHtml(p.name) + ' – ' + escapeHtml(t ? t.name : '') + '</p>';
+            });
+            html += '</div></div>';
+        }
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function buildFormData() {
+        var fd = new FormData();
+        fd.append('pool_name', state.pool_name);
+        fd.append('start_date', state.start_date);
+        fd.append('team_id', state.team_id);
+        state.additionalPlayers.forEach(function(p) {
+            fd.append('player_names[]', p.name);
+            fd.append('team_id[]', p.team_id);
+        });
+        return fd;
+    }
+
+    function wizardSubmit() {
+        var btn = document.getElementById('wizard-create-btn');
+        var loadingScreen = document.getElementById('loadingScreen');
+        var wizard = document.querySelector('.create-game-wizard');
+
+        btn.disabled = true;
+        loadingScreen.style.display = 'flex';
+        wizard.style.display = 'none';
+
+        var fetchPromise = fetch(CREATE_GAME_URL, {
+            method: 'POST',
+            body: buildFormData(),
+            credentials: 'same-origin',
+            redirect: 'follow'
+        });
+        var minDelay = new Promise(function(resolve) { setTimeout(resolve, 2500); });
+
+        Promise.all([fetchPromise, minDelay]).then(function(values) {
+            var response = values[0];
+            if (response.redirected) {
+                window.location = response.url;
+            } else {
+                return response.text().then(function(html) {
+                    document.open();
+                    document.write(html);
+                    document.close();
+                });
+            }
+        }).catch(function(err) {
+            loadingScreen.style.display = 'none';
+            wizard.style.display = '';
+            btn.disabled = false;
+            alert('Something went wrong. Please try again.');
+        });
+    }
+
+    window.wizardNext = wizardNext;
+    window.wizardBack = wizardBack;
+    window.wizardSetAddOthers = wizardSetAddOthers;
+    window.wizardAddPlayer = wizardAddPlayer;
+    window.wizardPlayersDone = wizardPlayersDone;
+    window.wizardSubmit = wizardSubmit;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        updateProgress();
+        focusFirstInput(document.querySelector('.wizard-step.active'));
+
+        ['wizard-pool-name', 'wizard-start-date', 'wizard-team', 'wizard-player-name', 'wizard-player-team'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', function() { clearError(id); });
+                el.addEventListener('change', function() { clearError(id); });
+            }
+        });
+    });
+})();
+</script>
 {% endblock %}
