@@ -73,16 +73,44 @@
         });
         syncTakenTeams();
 
-        // Handle form submission to show loading screen
+        // Handle form submission via fetch so loading screen stays visible during server processing
         document.getElementById('createGameForm').addEventListener('submit', function(e) {
             if (hasDuplicateTeams()) {
                 e.preventDefault();
                 alert('Each team can only be picked once. Please assign unique teams to all players.');
                 return;
             }
-            // Show loading screen
-            document.getElementById('loadingScreen').style.display = 'flex';
-            document.querySelector('.create-game-container').style.display = 'none';
+            e.preventDefault();
+            var form = document.getElementById('createGameForm');
+            var loadingScreen = document.getElementById('loadingScreen');
+            var createContainer = document.querySelector('.create-game-container');
+            loadingScreen.style.display = 'flex';
+            createContainer.style.display = 'none';
+
+            var fetchPromise = fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                credentials: 'same-origin',
+                redirect: 'follow'
+            });
+            var minDelay = new Promise(function(resolve) { setTimeout(resolve, 2500); });
+
+            Promise.all([fetchPromise, minDelay]).then(function(values) {
+                var response = values[0];
+                if (response.redirected) {
+                    window.location = response.url;
+                } else {
+                    return response.text().then(function(html) {
+                        document.open();
+                        document.write(html);
+                        document.close();
+                    });
+                }
+            }).catch(function(err) {
+                loadingScreen.style.display = 'none';
+                createContainer.style.display = 'flex';
+                alert('Something went wrong. Please try again.');
+            });
         });
     });
 
