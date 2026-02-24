@@ -13,7 +13,7 @@ from sqlalchemy.orm import relationship
 
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from flask_bcrypt import Bcrypt
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 import secrets
 import pdp
 import json
@@ -424,7 +424,6 @@ def create_game():
             
             # Immediately fetch any existing MLB scores for this game's start date and update scorecard
             try:
-                from datetime import datetime
                 game_start_date = game.start_date
                 current_date = datetime.now().date()
                 
@@ -433,7 +432,6 @@ def create_game():
                     print(f"Fetching existing MLB scores for game {game.id} from {game_start_date.date()} to {current_date}")
                     
                     # Fetch scores for each day from game start to yesterday
-                    from datetime import timedelta
                     start_date = game_start_date.date()
                     end_date = current_date - timedelta(days=1)  # Yesterday
                     
