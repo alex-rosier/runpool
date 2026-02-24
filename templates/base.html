@@ -70,11 +70,11 @@
     </div>
 </nav>
 
-<div class="container-fluid">
+<div class="flash-toast-container">
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
-                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show mt-3" role="alert">
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show toast-alert" role="alert">
                     {{ message }}
                     <button type="button" class="close" data-dismiss="alert">
                         <span>&times;</span>
@@ -83,7 +83,9 @@
             {% endfor %}
         {% endif %}
     {% endwith %}
-    
+</div>
+
+<div class="container-fluid">
     {% block content %}
     {% endblock %}
 </div>

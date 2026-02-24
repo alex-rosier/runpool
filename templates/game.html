@@ -38,6 +38,9 @@
         </div>
 
         <div class="section-title">Add New Player</div>
+        {% if taken_team_ids|length >= teams|length %}
+        <p class="text-muted">All teams have been picked. Cannot add more players.</p>
+        {% else %}
         <form method="post" action="{{ url_for('add_player', game_id=game.id) }}" class="add-player-form">
             <div class="form-row">
                 <div class="input-container">
@@ -49,13 +52,16 @@
                     <select name="team_id" id="team_id" required>
                         <option value="">Select a team</option>
                         {% for team in teams %}
+                        {% if team.id not in taken_team_ids %}
                         <option value="{{ team.id }}">{{ team.name }}</option>
+                        {% endif %}
                         {% endfor %}
                     </select>
                 </div>
             </div>
             <button type="submit" class="add-player-button">Add Player</button>
         </form>
+        {% endif %}
 
         <div class="danger-zone">
             <div class="section-title danger-title">Danger Zone</div>

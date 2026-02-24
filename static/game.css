@@ -288,6 +288,7 @@
 
 .delete-game-button:hover {
     background-color: #c82333;
+    color: white;
 }
 
 /* Updated input and select styles to match the new standardized system */

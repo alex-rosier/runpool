@@ -382,6 +382,19 @@ def create_game():
     if request.method == 'POST':
         pool_name = request.form['pool_name']
         start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d')
+        current_user_team_id = request.form['team_id']
+        player_names = request.form.getlist('player_names[]')
+        team_ids = request.form.getlist('team_id[]')
+
+        # Validate no duplicate team picks
+        all_team_ids = [current_user_team_id] + [
+            tid for name, tid in zip(player_names, team_ids) if name.strip()
+        ]
+        if len(all_team_ids) != len(set(all_team_ids)):
+            teams = Team.query.all()
+            flash('Each team can only be picked once. Please assign unique teams to all players.', 'error')
+            return render_template('create_game_new.html', teams=teams)
+
         game = Game(pool_name=pool_name, start_date=start_date)
         print(f"Game before commit: {game.__dict__}")
         db.session.add(game)
@@ -390,14 +403,9 @@ def create_game():
         print(f"Game after commit: {game.__dict__}")
 
         # Add current user as first player
-        current_user_team_id = request.form['team_id']
         current_user_player = Player(user_id=current_user.id, team_id=current_user_team_id, game_id=game.id)
         print(f"Current user player's game_id: {current_user_player.game_id}")
         db.session.add(current_user_player)
-
-        # Retrieve player names and team IDs from the form
-        player_names = request.form.getlist('player_names[]')
-        team_ids = request.form.getlist('team_id[]')
 
         # Create additional players and add them to the game
         for name, team_id in zip(player_names, team_ids):
@@ -457,7 +465,7 @@ def create_game():
                 print(f"Warning: Could not fetch historical scores for new game: {score_error}")
                 # Don't fail the game creation if score fetching fails
             
-            flash(f'Game created successfully! Game ID: {game.id}', 'success')
+            flash(f'Game created successfully!', 'success')
             # Redirect to the scorecard page with the new game token
             return redirect(url_for('view_scorecard', game_token=game.token))
         except Exception as e:
@@ -488,9 +496,10 @@ def view_game(game_id):
             player.score = player.non_registered_player.score
 
     scorecard_token = request.args.get('scorecard_token', '')
+    taken_team_ids = [p.team_id for p in players]
     for team in teams:
         print(f'Team {team.name} games played: {team.games_played(game_id)}')
-    return render_template('game.html', game=game, teams=teams, players=players, scorecard_token=scorecard_token)
+    return render_template('game.html', game=game, teams=teams, players=players, taken_team_ids=taken_team_ids, scorecard_token=scorecard_token)
 
 
 @app.route('/game/<string:game_token>/scorecard')
@@ -534,7 +543,8 @@ def add_player(game_id):
     player_name = request.form['player_name']
 
     if Player.query.filter_by(game_id=game_id, team_id=team_id).first():
-        return "The selected team is already taken by another player in this game. Please choose a different team.", 400
+        flash('That team is already taken. Please choose a different team.', 'error')
+        return redirect(url_for('view_game', game_id=game_id))
 
     user = User.query.filter_by(name=player_name).first()
     if user:

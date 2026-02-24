@@ -63,6 +63,7 @@
 .delete-game-button:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    color: white;
 }
 
 /* Danger Zone Styling */
@@ -93,6 +94,7 @@
     background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+    color: white;
 }
 
 /* Modal Animation Enhancements */
