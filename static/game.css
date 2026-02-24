@@ -112,7 +112,7 @@
     margin-bottom: 8px;
 }
 
-.wizard-add-player-form .wizard-error {
+.wizard-roster-add-field .wizard-error {
     min-height: 0;
 }
 
@@ -272,39 +272,48 @@
     background: #f0f8ff;
 }
 
-.wizard-players-section {
+/* Roster builder - table-like container with header, body, add row */
+.wizard-roster-builder {
     width: 100%;
-    max-width: 420px;
+    max-width: 520px;
     margin-bottom: 24px;
+    border: 1px solid #e1e5e9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
 }
 
-.wizard-players-section-has-items .wizard-add-player-form {
-    margin-top: 24px;
-}
-
-.wizard-players-list {
-    width: 100%;
-}
-
-.wizard-players-heading {
-    font-size: 16px;
+.wizard-roster-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 44px;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e1e5e9;
+    font-size: 12px;
     font-weight: 600;
-    color: #086374;
-    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
     text-align: left;
 }
 
-.wizard-player-cards {
+.wizard-roster-body {
+    padding: 12px 16px 0;
+}
+
+.wizard-roster-rows {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
 }
 
-.wizard-player-card {
-    display: flex;
-    align-items: center;
+.wizard-roster-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 44px;
     gap: 12px;
+    align-items: center;
     padding: 14px 16px;
     background: linear-gradient(135deg, #f0f8ff 0%, #e8f4f8 100%);
     border: 1px solid #b8e0e8;
@@ -312,14 +321,13 @@
     text-align: left;
 }
 
-.wizard-player-card-name {
+.wizard-roster-row-name {
     font-weight: 600;
     font-size: 16px;
     color: #2C2C2C;
 }
 
-.wizard-player-card-team {
-    flex: 1;
+.wizard-roster-row-team {
     font-size: 15px;
     color: #086374;
 }
@@ -333,16 +341,63 @@
     padding: 0 6px;
     line-height: 1;
     flex-shrink: 0;
+    justify-self: end;
 }
 
 .wizard-remove-player:hover {
     color: #dc3545;
 }
 
-.wizard-add-player-form {
-    width: 100%;
-    max-width: 420px;
-    margin-bottom: 24px;
+.wizard-roster-add-row {
+    padding: 12px 16px 16px;
+}
+
+.wizard-roster-add-inputs {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.wizard-roster-add-field {
+    flex: 1;
+    min-width: 120px;
+}
+
+.wizard-roster-add-field .wizard-input,
+.wizard-roster-add-field .wizard-select {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 16px;
+}
+
+.wizard-roster-add-field .wizard-error-inline {
+    margin-top: 4px;
+    min-height: 18px;
+}
+
+.wizard-btn-add {
+    padding: 10px 20px;
+    min-height: 44px;
+    flex-shrink: 0;
+}
+
+/* Legacy player card styles - kept for backwards compatibility */
+.wizard-player-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wizard-player-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #f0f8ff 0%, #e8f4f8 100%);
+    border: 1px solid #b8e0e8;
+    border-radius: 10px;
 }
 
 .wizard-review-card {
@@ -404,6 +459,20 @@
 @media (max-width: 768px) {
     .create-game-wizard {
         padding: 60px 20px 40px;
+    }
+
+    .wizard-roster-header,
+    .wizard-roster-row {
+        grid-template-columns: 1fr 1fr 36px;
+    }
+
+    .wizard-roster-add-inputs {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .wizard-roster-add-field {
+        min-width: 100%;
     }
 
     .wizard-title {

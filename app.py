@@ -64,6 +64,9 @@ TEAM_NAME_MAPPING = {
     'Washington Nationals': 'WAS'
 }
 
+# Reverse mapping for display: abbreviation -> full team name
+ABBREV_TO_FULL = {v: k for k, v in TEAM_NAME_MAPPING.items()}
+
 mail = Mail()
 
 db = SQLAlchemy()
@@ -393,7 +396,7 @@ def create_game():
         if len(all_team_ids) != len(set(all_team_ids)):
             teams = Team.query.all()
             flash('Each team can only be picked once. Please assign unique teams to all players.', 'error')
-            wizard_config = {'teams': [{'id': t.id, 'name': t.name} for t in teams], 'createGameUrl': url_for('create_game')}
+            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
             return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
 
         game = Game(pool_name=pool_name, start_date=start_date)
@@ -473,7 +476,8 @@ def create_game():
             print(f"Failed to commit changes to game creation: {e}")
             db.session.rollback()
             flash('Failed to create game. Please try again.', 'error')
-            wizard_config = {'teams': [{'id': t.id, 'name': t.name} for t in teams], 'createGameUrl': url_for('create_game')}
+            teams = Team.query.all()
+            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
             return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
 
     # Add the following lines to print all game tokens in the database
@@ -482,7 +486,7 @@ def create_game():
         print(f"Game ID: {g.id}, Game token: {g.token}")
 
     teams = Team.query.all()
-    wizard_config = {'teams': [{'id': t.id, 'name': t.name} for t in teams], 'createGameUrl': url_for('create_game')}
+    wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
     return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
 
 

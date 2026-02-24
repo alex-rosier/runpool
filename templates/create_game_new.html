@@ -46,8 +46,8 @@
             <div class="wizard-input-wrap">
                 <select id="wizard-team" class="wizard-select" aria-describedby="wizard-team-error">
                     <option value="">Select your team</option>
-                    {% for team in teams %}
-                    <option value="{{ team.id }}">{{ team.name }}</option>
+                    {% for team in wizard_config.teams %}
+                    <option value="{{ team.id }}">{{ team.fullName }}</option>
                     {% endfor %}
                 </select>
                 <span id="wizard-team-error" class="wizard-error" role="alert" aria-live="polite"></span>
@@ -73,28 +73,37 @@
         <!-- Step 5: Add players -->
         <div class="wizard-step" data-step="5" aria-hidden="true">
             <h2 class="wizard-title">Add more members to your pool</h2>
-            <div id="wizard-players-section" class="wizard-players-section">
-                <div id="wizard-players-list" class="wizard-players-list"></div>
-            </div>
-            <div id="wizard-add-player-form" class="wizard-add-player-form">
-                <div class="wizard-input-wrap wizard-input-wrap-tight">
-                    <input type="text" id="wizard-player-name" class="wizard-input" placeholder="Player name" aria-describedby="wizard-player-name-error">
-                    <span id="wizard-player-name-error" class="wizard-error" role="alert" aria-live="polite"></span>
+            <div id="wizard-roster-builder" class="wizard-roster-builder">
+                <div class="wizard-roster-header">
+                    <span class="wizard-roster-col-member">Member</span>
+                    <span class="wizard-roster-col-team">Team</span>
+                    <span class="wizard-roster-col-action" aria-hidden="true"></span>
                 </div>
-                <div class="wizard-input-wrap wizard-input-wrap-tight">
-                    <select id="wizard-player-team" class="wizard-select" aria-describedby="wizard-player-team-error">
-                        <option value="">Select team</option>
-                        {% for team in teams %}
-                        <option value="{{ team.id }}">{{ team.name }}</option>
-                        {% endfor %}
-                    </select>
-                    <span id="wizard-player-team-error" class="wizard-error" role="alert" aria-live="polite"></span>
+                <div class="wizard-roster-body">
+                    <div id="wizard-players-list" class="wizard-roster-rows"></div>
                 </div>
-                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardAddPlayer()">Add player</button>
+                <div class="wizard-roster-add-row">
+                    <div class="wizard-roster-add-inputs">
+                        <div class="wizard-roster-add-field">
+                            <input type="text" id="wizard-player-name" class="wizard-input" placeholder="Player name" aria-describedby="wizard-player-name-error">
+                            <span id="wizard-player-name-error" class="wizard-error wizard-error-inline" role="alert" aria-live="polite"></span>
+                        </div>
+                        <div class="wizard-roster-add-field">
+                            <select id="wizard-player-team" class="wizard-select" aria-describedby="wizard-player-team-error">
+                                <option value="">Select team</option>
+                                {% for team in wizard_config.teams %}
+                                <option value="{{ team.id }}">{{ team.fullName }}</option>
+                                {% endfor %}
+                            </select>
+                            <span id="wizard-player-team-error" class="wizard-error wizard-error-inline" role="alert" aria-live="polite"></span>
+                        </div>
+                        <button type="button" class="wizard-btn wizard-btn-secondary wizard-btn-add" onclick="wizardAddPlayer()">Add</button>
+                    </div>
+                </div>
             </div>
             <div class="wizard-actions">
                 <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()">Back</button>
-                <button type="button" class="wizard-btn wizard-btn-outline" onclick="wizardPlayersDone()">Continue to review</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardPlayersDone()">Continue to review</button>
             </div>
         </div>
 
@@ -129,6 +138,7 @@
     var config = JSON.parse(document.getElementById('wizard-config').textContent);
     var TEAMS = config.teams || [];
     var CREATE_GAME_URL = config.createGameUrl || '/create_game';
+    var CREATOR_NAME = config.creatorName || 'You';
 
     var state = {
         pool_name: '',
@@ -308,41 +318,40 @@
     }
 
     function renderPlayersList() {
-        var section = document.getElementById('wizard-players-section');
         var list = document.getElementById('wizard-players-list');
         list.innerHTML = '';
 
-        if (state.additionalPlayers.length > 0) {
-            var header = document.createElement('h3');
-            header.className = 'wizard-players-heading';
-            header.textContent = 'Players added (' + state.additionalPlayers.length + ')';
-            list.appendChild(header);
+        /* Pool creator is always first (they selected their team in Step 3) */
+        var creatorTeamData = TEAMS.find(function(t) { return String(t.id) === String(state.team_id); });
+        var creatorTeamName = creatorTeamData && creatorTeamData.fullName ? creatorTeamData.fullName : (creatorTeamData ? creatorTeamData.name : '');
+        var creatorRow = document.createElement('div');
+        creatorRow.className = 'wizard-roster-row wizard-roster-row-creator';
+        creatorRow.innerHTML = '<span class="wizard-roster-row-name">' + escapeHtml(CREATOR_NAME) + '</span>' +
+            '<span class="wizard-roster-row-team">' + escapeHtml(creatorTeamName) + '</span>' +
+            '<span class="wizard-roster-row-action"></span>';
+        list.appendChild(creatorRow);
 
-            var cards = document.createElement('div');
-            cards.className = 'wizard-player-cards';
-            state.additionalPlayers.forEach(function(p, i) {
-                var teamName = TEAMS.find(function(t) { return String(t.id) === String(p.team_id); });
-                teamName = teamName ? teamName.name : 'Team';
+        /* Additional players with remove button */
+        state.additionalPlayers.forEach(function(p, i) {
+            var teamData = TEAMS.find(function(t) { return String(t.id) === String(p.team_id); });
+            var fullTeamName = teamData && teamData.fullName ? teamData.fullName : (teamData ? teamData.name : 'Team');
 
-                var card = document.createElement('div');
-                card.className = 'wizard-player-card';
-                card.innerHTML = '<span class="wizard-player-card-name">' + escapeHtml(p.name) + '</span>' +
-                    '<span class="wizard-player-card-team">' + escapeHtml(teamName) + '</span>' +
-                    '<button type="button" class="wizard-remove-player" onclick="window.wizardRemovePlayer(' + i + ')" aria-label="Remove ' + escapeHtml(p.name) + '">×</button>';
-                cards.appendChild(card);
-            });
-            list.appendChild(cards);
-            section.classList.add('wizard-players-section-has-items');
-        } else {
-            section.classList.remove('wizard-players-section-has-items');
-        }
+            var row = document.createElement('div');
+            row.className = 'wizard-roster-row';
+            row.innerHTML = '<span class="wizard-roster-row-name">' + escapeHtml(p.name) + '</span>' +
+                '<span class="wizard-roster-row-team">' + escapeHtml(fullTeamName) + '</span>' +
+                '<button type="button" class="wizard-remove-player" onclick="window.wizardRemovePlayer(' + i + ')" aria-label="Remove ' + escapeHtml(p.name) + '">×</button>';
+            list.appendChild(row);
+        });
 
         var taken = getTakenTeamIds();
         var sel = document.getElementById('wizard-player-team');
-        Array.from(sel.options).forEach(function(opt) {
-            if (!opt.value) return;
-            opt.disabled = taken.has(opt.value);
-        });
+        if (sel) {
+            Array.from(sel.options).forEach(function(opt) {
+                if (!opt.value) return;
+                opt.disabled = taken.has(opt.value);
+            });
+        }
     }
 
     function escapeHtml(s) {
@@ -396,8 +405,8 @@
 
     function renderReviewCard() {
         var container = document.getElementById('wizard-review-card');
-        var teamName = TEAMS.find(function(t) { return String(t.id) === state.team_id; });
-        teamName = teamName ? teamName.name : state.team_id;
+        var teamData = TEAMS.find(function(t) { return String(t.id) === state.team_id; });
+        var teamName = teamData && teamData.fullName ? teamData.fullName : (teamData ? teamData.name : state.team_id);
 
         var dateStr = state.start_date;
         if (dateStr) {
@@ -412,10 +421,11 @@
             html += '<div class="wizard-review-block"><h4 class="wizard-review-block-title">Players</h4><div class="wizard-review-block-content"><p class="wizard-review-line wizard-review-muted">Just you</p></div></div>';
         } else {
             html += '<div class="wizard-review-block"><h4 class="wizard-review-block-title">Players (' + (state.additionalPlayers.length + 1) + ')</h4><div class="wizard-review-block-content">';
-            html += '<p class="wizard-review-line wizard-review-team">You – ' + escapeHtml(teamName) + '</p>';
+            html += '<p class="wizard-review-line wizard-review-team">' + escapeHtml(CREATOR_NAME) + ' – ' + escapeHtml(teamName) + '</p>';
             state.additionalPlayers.forEach(function(p) {
                 var t = TEAMS.find(function(x) { return String(x.id) === String(p.team_id); });
-                html += '<p class="wizard-review-line wizard-review-player">' + escapeHtml(p.name) + ' – ' + escapeHtml(t ? t.name : '') + '</p>';
+                var displayName = t && t.fullName ? t.fullName : (t ? t.name : '');
+                html += '<p class="wizard-review-line wizard-review-player">' + escapeHtml(p.name) + ' – ' + escapeHtml(displayName) + '</p>';
             });
             html += '</div></div>';
         }
