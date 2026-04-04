@@ -1,0 +1,206 @@
+/* Entry Page Styles */
+
+.entry-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 56px);
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background-image: radial-gradient(circle at 1px 1px, #dee2e6 1px, transparent 0);
+    background-size: 20px 20px;
+    padding: 40px 20px;
+}
+
+.entry-card {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    padding: 48px 40px 40px;
+    text-align: center;
+}
+
+.entry-hero {
+    margin-bottom: 32px;
+}
+
+.entry-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #2C2C2C;
+    margin: 0 0 12px 0;
+    line-height: 1.2;
+    font-family: 'Merriweather Sans', sans-serif;
+}
+
+.entry-subtitle {
+    font-size: 16px;
+    color: #6b7280;
+    margin: 0;
+    line-height: 1.5;
+    font-family: 'Merriweather Sans', sans-serif;
+}
+
+.entry-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 36px;
+    text-align: left;
+}
+
+.entry-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #f0f8ff 0%, #e8f4f8 100%);
+    border: 1px solid #b8e0e8;
+    border-radius: 10px;
+}
+
+.entry-step-number {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #086374;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'Merriweather Sans', sans-serif;
+}
+
+.entry-step-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: #2C2C2C;
+    font-family: 'Merriweather Sans', sans-serif;
+}
+
+.entry-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.entry-google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px 20px;
+    background: #ffffff;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    color: #374151;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    gap: 10px;
+    transition: all 0.2s ease;
+    font-family: 'Merriweather Sans', sans-serif;
+    cursor: pointer;
+}
+
+.entry-google-btn:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-1px);
+    text-decoration: none;
+    color: #374151;
+}
+
+.entry-google-btn svg {
+    flex-shrink: 0;
+}
+
+.entry-email-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px 20px;
+    background: #086374;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    gap: 10px;
+    transition: all 0.2s ease;
+    font-family: 'Merriweather Sans', sans-serif;
+    cursor: pointer;
+}
+
+.entry-email-btn:hover {
+    background: #064d56;
+    box-shadow: 0 4px 12px rgba(8, 99, 116, 0.25);
+    transform: translateY(-1px);
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.entry-email-btn i {
+    font-size: 16px;
+}
+
+.entry-login-prompt {
+    font-size: 14px;
+    color: #6b7280;
+    font-family: 'Merriweather Sans', sans-serif;
+}
+
+.entry-login-link {
+    color: #086374;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.entry-login-link:hover {
+    text-decoration: underline;
+    color: #064d56;
+}
+
+.entry-social-proof {
+    margin-top: 24px;
+    font-size: 14px;
+    color: #9ca3af;
+    font-family: 'Merriweather Sans', sans-serif;
+    text-align: center;
+}
+
+@media (max-width: 540px) {
+    .entry-page {
+        padding: 24px 16px;
+    }
+
+    .entry-card {
+        padding: 36px 24px 32px;
+    }
+
+    .entry-title {
+        font-size: 26px;
+    }
+
+    .entry-subtitle {
+        font-size: 15px;
+    }
+
+    .entry-step {
+        padding: 10px 14px;
+    }
+
+    .entry-step-text {
+        font-size: 14px;
+    }
+}

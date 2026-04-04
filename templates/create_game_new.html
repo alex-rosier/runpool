@@ -2,15 +2,8 @@
 
 {% block content %}
 <div class="create-game-wizard">
-    <a href="{{ url_for('dashboard') }}" class="wizard-back-link">⟨ Back to Dashboard</a>
-
-    <div class="wizard-progress" role="tablist" aria-label="Create pool progress">
-        <span class="wizard-progress-dot" data-step="1" aria-current="step">1</span>
-        <span class="wizard-progress-dot" data-step="2">2</span>
-        <span class="wizard-progress-dot" data-step="3">3</span>
-        <span class="wizard-progress-dot" data-step="4">4</span>
-        <span class="wizard-progress-dot wizard-progress-dot-conditional" data-step="5">5</span>
-        <span class="wizard-progress-dot" data-step="6">6</span>
+    <div class="wizard-progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Create pool progress">
+        <div class="wizard-progress-fill" id="wizard-progress-fill"></div>
     </div>
 
     <div class="wizard-steps" aria-live="polite">
@@ -30,12 +23,15 @@
         <div class="wizard-step" data-step="2" aria-hidden="true">
             <h2 class="wizard-title">When does your pool start?</h2>
             <p class="wizard-helper">Regular season games on and after this date</p>
-            <div class="wizard-input-wrap">
-                <input type="date" id="wizard-start-date" class="wizard-input" aria-describedby="wizard-start-date-error">
+            <div class="wizard-input-wrap wizard-input-wrap-narrow">
+                <div class="wizard-date-wrap">
+                    <span id="wizard-date-today-label" class="wizard-date-today-label hidden">Today</span>
+                    <input type="date" id="wizard-start-date" class="wizard-input" aria-describedby="wizard-start-date-error">
+                </div>
                 <span id="wizard-start-date-error" class="wizard-error" role="alert" aria-live="polite"></span>
             </div>
             <div class="wizard-actions">
-                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
+                <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()"><span class="wizard-back-arrow">&larr;</span> Back</button>
                 <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardNext()">Continue</button>
             </div>
         </div>
@@ -53,26 +49,27 @@
                 <span id="wizard-team-error" class="wizard-error" role="alert" aria-live="polite"></span>
             </div>
             <div class="wizard-actions">
-                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
+                <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()"><span class="wizard-back-arrow">&larr;</span> Back</button>
                 <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardNext()">Continue</button>
             </div>
         </div>
 
         <!-- Step 4: Add others? -->
         <div class="wizard-step" data-step="4" aria-hidden="true">
-            <h2 class="wizard-title">Want to add others to your pool?</h2>
+            <h2 class="wizard-title">Do you want to add more people to your pool?</h2>
             <div class="wizard-choices">
-                <button type="button" class="wizard-choice-btn" onclick="wizardSetAddOthers(true)">Yes, add more members</button>
-                <button type="button" class="wizard-choice-btn" onclick="wizardSetAddOthers(false)">No, just me</button>
+                <button type="button" class="wizard-choice-btn" data-choice="yes" onclick="wizardSelectChoice(true)">Yes, add more</button>
+                <button type="button" class="wizard-choice-btn" data-choice="no" onclick="wizardSelectChoice(false)">No, just me</button>
             </div>
             <div class="wizard-actions">
-                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
+                <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()"><span class="wizard-back-arrow">&larr;</span> Back</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" id="wizard-choice-continue" onclick="wizardConfirmChoice()" disabled>Continue</button>
             </div>
         </div>
 
         <!-- Step 5: Add players -->
         <div class="wizard-step" data-step="5" aria-hidden="true">
-            <h2 class="wizard-title">Add more members to your pool</h2>
+            <h2 class="wizard-title">Add more people to your pool</h2>
             <div id="wizard-roster-builder" class="wizard-roster-builder">
                 <div class="wizard-roster-header">
                     <span class="wizard-roster-col-member">Member</span>
@@ -102,18 +99,19 @@
                 </div>
             </div>
             <div class="wizard-actions">
-                <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()">Back</button>
-                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardPlayersDone()">Continue to review</button>
+                <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()"><span class="wizard-back-arrow">&larr;</span> Back</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardPlayersDone()">Review your pool</button>
             </div>
         </div>
 
         <!-- Step 6: Review -->
         <div class="wizard-step" data-step="6" aria-hidden="true">
-            <h2 class="wizard-title">Review and create your pool</h2>
+            <h2 class="wizard-title">Ready to go?</h2>
+            <p class="wizard-helper">You can always make changes to your pool later.</p>
             <div id="wizard-review-card" class="wizard-review-card"></div>
             <div class="wizard-actions">
-                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardBack()">Back</button>
-                <button type="button" class="wizard-btn wizard-btn-primary" id="wizard-create-btn" onclick="wizardSubmit()">Create pool</button>
+                <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()"><span class="wizard-back-arrow">&larr;</span> Back</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" id="wizard-create-btn" onclick="wizardSubmit()">Publish your pool</button>
             </div>
         </div>
     </div>
@@ -145,11 +143,11 @@
         start_date: '',
         team_id: '',
         addOthers: null,
+        selectedAddOthers: null,
         additionalPlayers: []
     };
 
     var currentStep = 1;
-    var totalSteps = 6;
 
     function getStepsInFlow() {
         if (state.addOthers === false) {
@@ -172,6 +170,7 @@
             updateProgress();
             focusFirstInput(target);
 
+            if (n === 4) restoreChoiceSelection();
             if (n === 5) renderPlayersList();
             if (n === 6) renderReviewCard();
         }
@@ -179,28 +178,16 @@
 
     function updateProgress() {
         var stepsInFlow = getStepsInFlow();
-        var dots = document.querySelectorAll('.wizard-progress-dot');
-        var step5Dot = document.querySelector('.wizard-progress-dot[data-step="5"]');
+        var currentIdx = stepsInFlow.indexOf(currentStep);
+        var total = stepsInFlow.length;
+        var pct = total > 1 ? ((currentIdx + 1) / total) * 100 : 100;
 
-        if (state.addOthers === false && step5Dot) {
-            step5Dot.style.display = 'none';
-        } else if (step5Dot) {
-            step5Dot.style.display = '';
+        var fill = document.getElementById('wizard-progress-fill');
+        var bar = fill ? fill.parentElement : null;
+        if (fill) fill.style.width = pct + '%';
+        if (bar) {
+            bar.setAttribute('aria-valuenow', Math.round(pct));
         }
-
-        dots.forEach(function(dot) {
-            var stepNum = parseInt(dot.getAttribute('data-step'), 10);
-            var idx = stepsInFlow.indexOf(stepNum);
-            var currentIdx = stepsInFlow.indexOf(currentStep);
-            dot.classList.remove('active', 'completed');
-            dot.removeAttribute('aria-current');
-            if (stepNum === currentStep) {
-                dot.classList.add('active');
-                dot.setAttribute('aria-current', 'step');
-            } else if (idx < currentIdx) {
-                dot.classList.add('completed');
-            }
-        });
     }
 
     function focusFirstInput(container) {
@@ -298,9 +285,32 @@
         }
     }
 
-    function wizardSetAddOthers(yes) {
-        state.addOthers = yes;
-        if (yes) {
+    function wizardSelectChoice(yes) {
+        state.selectedAddOthers = yes;
+        var btns = document.querySelectorAll('.wizard-choice-btn');
+        btns.forEach(function(btn) {
+            var isYes = btn.getAttribute('data-choice') === 'yes';
+            btn.classList.toggle('selected', isYes === yes);
+        });
+        var continueBtn = document.getElementById('wizard-choice-continue');
+        if (continueBtn) continueBtn.disabled = false;
+    }
+
+    function restoreChoiceSelection() {
+        if (state.selectedAddOthers === null) return;
+        var btns = document.querySelectorAll('.wizard-choice-btn');
+        btns.forEach(function(btn) {
+            var isYes = btn.getAttribute('data-choice') === 'yes';
+            btn.classList.toggle('selected', isYes === state.selectedAddOthers);
+        });
+        var continueBtn = document.getElementById('wizard-choice-continue');
+        if (continueBtn) continueBtn.disabled = false;
+    }
+
+    function wizardConfirmChoice() {
+        if (state.selectedAddOthers === null) return;
+        state.addOthers = state.selectedAddOthers;
+        if (state.addOthers) {
             goToStep(5);
         } else {
             state.additionalPlayers = [];
@@ -321,7 +331,6 @@
         var list = document.getElementById('wizard-players-list');
         list.innerHTML = '';
 
-        /* Pool creator is always first (they selected their team in Step 3) */
         var creatorTeamData = TEAMS.find(function(t) { return String(t.id) === String(state.team_id); });
         var creatorTeamName = creatorTeamData && creatorTeamData.fullName ? creatorTeamData.fullName : (creatorTeamData ? creatorTeamData.name : '');
         var creatorRow = document.createElement('div');
@@ -331,7 +340,6 @@
             '<span class="wizard-roster-row-action"></span>';
         list.appendChild(creatorRow);
 
-        /* Additional players with remove button */
         state.additionalPlayers.forEach(function(p, i) {
             var teamData = TEAMS.find(function(t) { return String(t.id) === String(p.team_id); });
             var fullTeamName = teamData && teamData.fullName ? teamData.fullName : (teamData ? teamData.name : 'Team');
@@ -483,19 +491,50 @@
 
     window.wizardNext = wizardNext;
     window.wizardBack = wizardBack;
-    window.wizardSetAddOthers = wizardSetAddOthers;
+    window.wizardSelectChoice = wizardSelectChoice;
+    window.wizardConfirmChoice = wizardConfirmChoice;
     window.wizardAddPlayer = wizardAddPlayer;
     window.wizardPlayersDone = wizardPlayersDone;
     window.wizardSubmit = wizardSubmit;
+
+    function getTodayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function updateTodayLabel() {
+        var input = document.getElementById('wizard-start-date');
+        var label = document.getElementById('wizard-date-today-label');
+        if (!input || !label) return;
+        var isToday = input.value === getTodayISO();
+        label.classList.toggle('hidden', !isToday);
+        input.classList.toggle('wizard-date-today-active', isToday);
+    }
 
     document.addEventListener('DOMContentLoaded', function() {
         updateProgress();
         focusFirstInput(document.querySelector('.wizard-step.active'));
 
+        wizardSelectChoice(true);
+
         var startDateInput = document.getElementById('wizard-start-date');
         if (startDateInput && !startDateInput.value) {
-            var today = new Date();
-            startDateInput.value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+            startDateInput.value = getTodayISO();
+        }
+
+        var todayLabel = document.getElementById('wizard-date-today-label');
+        if (startDateInput && todayLabel) {
+            updateTodayLabel();
+            startDateInput.addEventListener('focus', function() {
+                todayLabel.classList.add('hidden');
+                startDateInput.classList.remove('wizard-date-today-active');
+            });
+            startDateInput.addEventListener('blur', function() {
+                updateTodayLabel();
+            });
+            startDateInput.addEventListener('change', function() {
+                updateTodayLabel();
+            });
         }
 
         ['wizard-pool-name', 'wizard-start-date', 'wizard-team', 'wizard-player-name', 'wizard-player-team'].forEach(function(id) {
@@ -503,6 +542,18 @@
             if (el) {
                 el.addEventListener('input', function() { clearError(id); });
                 el.addEventListener('change', function() { clearError(id); });
+            }
+        });
+
+        ['wizard-pool-name', 'wizard-start-date', 'wizard-team'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        wizardNext();
+                    }
+                });
             }
         });
     });

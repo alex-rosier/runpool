@@ -3,6 +3,9 @@
 /* Import base styles and global utilities */
 @import url('base.css');
 
+/* Import home / entry page styles */
+@import url('home.css');
+
 /* Import authentication styles */
 @import url('auth.css');
 

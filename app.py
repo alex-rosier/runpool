@@ -334,8 +334,9 @@ def register():
         try:
             db.session.commit()
             print("Successfully committed changes to user registration.")
-            flash('Registration successful! Please log in.', 'success')
-            return redirect(url_for('login'))
+            login_user(user)
+            flash(f'Welcome, {user.name}!', 'success')
+            return redirect(url_for('create_game'))
         except Exception as e:
             print(f"Failed to commit changes to user registration: {e}")
             db.session.rollback()  # Rollback the session to a clean state
@@ -571,6 +572,8 @@ def add_player(game_id):
 
 @app.route('/home')
 def home():
+    if current_user.is_authenticated:
+        return redirect(url_for('dashboard'))
     return render_template('home.html')
 
 
@@ -799,8 +802,12 @@ def google_callback():
                 db.session.rollback()
                 raise user_creation_error
         
-        print("Redirecting to dashboard...")
-        return redirect(url_for('dashboard'))
+        if Player.query.filter_by(user_id=user.id).first():
+            print("Returning user with games, redirecting to dashboard...")
+            return redirect(url_for('dashboard'))
+        else:
+            print("New user or no games, redirecting to create game...")
+            return redirect(url_for('create_game'))
         
     except Exception as e:
         print(f"=== Google OAuth callback error: {e} ===")
