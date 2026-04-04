@@ -56,7 +56,7 @@
 
         <!-- Step 4: Add others? -->
         <div class="wizard-step" data-step="4" aria-hidden="true">
-            <h2 class="wizard-title">Do you want to add more people to your pool?</h2>
+            <h2 class="wizard-title">Want to add more people to your pool?</h2>
             <div class="wizard-choices">
                 <button type="button" class="wizard-choice-btn" data-choice="yes" onclick="wizardSelectChoice(true)">Yes, add more</button>
                 <button type="button" class="wizard-choice-btn" data-choice="no" onclick="wizardSelectChoice(false)">No, just me</button>
@@ -170,6 +170,7 @@
             updateProgress();
             focusFirstInput(target);
 
+            if (n === 2) updateTodayLabel();
             if (n === 4) restoreChoiceSelection();
             if (n === 5) renderPlayersList();
             if (n === 6) renderReviewCard();
@@ -193,6 +194,10 @@
     function focusFirstInput(container) {
         if (!container) return;
         var focusable = container.querySelector('input, select, button');
+        var stepNum = parseInt(container.getAttribute('data-step'), 10);
+        if (stepNum === 2 && focusable && focusable.id === 'wizard-start-date') {
+            focusable = container.querySelector('.wizard-actions .wizard-btn-primary');
+        }
         if (focusable) {
             setTimeout(function() { focusable.focus(); }, 100);
         }
@@ -468,7 +473,7 @@
             credentials: 'same-origin',
             redirect: 'follow'
         });
-        var minDelay = new Promise(function(resolve) { setTimeout(resolve, 2500); });
+        var minDelay = new Promise(function(resolve) { setTimeout(resolve, 2000); });
 
         Promise.all([fetchPromise, minDelay]).then(function(values) {
             var response = values[0];

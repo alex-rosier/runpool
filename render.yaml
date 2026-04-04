@@ -16,3 +16,5 @@ services:
         value: "0"
       - key: FLASK_ENV
         value: "production"
+      - key: CRON_SECRET
+        generateValue: true

@@ -460,9 +460,10 @@ def create_game():
                         
                         current_check_date += timedelta(days=1)
                     
-                    # Update the scorecard with any new scores
+                    # Update the scorecard and player scores with any new data
                     update_scorecard()
-                    print(f"Scorecard updated for newly created game {game.id}")
+                    update_player_scores()
+                    print(f"Scorecard and player scores updated for newly created game {game.id}")
                 else:
                     print(f"Game {game.id} starts today, no historical scores to fetch")
                     
@@ -924,6 +925,37 @@ def manual_update_all_scorecards():
             'status': 'error',
             'message': f'Failed to update scorecards: {str(e)}'
         }, 500
+
+
+@app.route('/cron/update-scores', methods=['GET', 'POST'])
+def cron_update_scores():
+    """
+    Production endpoint for triggering the full score update pipeline.
+    Protected by CRON_SECRET. Call from Render Cron, cron-job.org, GitHub Actions, etc.
+
+    Auth: pass the secret as either:
+      - Authorization: Bearer <secret>   (header)
+      - ?secret=<secret>                 (query param, for simple cron services)
+    """
+    cron_secret = os.getenv('CRON_SECRET')
+    if not cron_secret:
+        return {'status': 'error', 'message': 'CRON_SECRET not configured on server'}, 500
+
+    auth_header = request.headers.get('Authorization', '')
+    if auth_header.startswith('Bearer '):
+        provided_secret = auth_header[7:]
+    else:
+        provided_secret = request.args.get('secret', '')
+
+    if not provided_secret or provided_secret != cron_secret:
+        return {'status': 'error', 'message': 'Unauthorized'}, 401
+
+    try:
+        results = run_score_update_pipeline()
+        return {'status': 'success', **results}
+    except Exception as e:
+        return {'status': 'error', 'message': str(e)}, 500
+
 
 @app.route('/test_gamescores/<int:game_id>/<date>')
 def test_gamescores(game_id, date):
@@ -1595,62 +1627,129 @@ def evaluate_game_winner(game_id: int) -> dict | None:
         "tiebreaker_notes": tiebreaker_notes
     }
 
+def run_score_update_pipeline(max_backfill_days=30):
+    """
+    Full score update pipeline for all active games.
+    Fetches MLB scores, updates scorecards, player scores, and evaluates winners.
+    Automatically backfills any missed dates (up to max_backfill_days).
+    Idempotent: safe to call multiple times for the same date range.
+    """
+    results = {
+        'games_processed': 0,
+        'dates_checked': 0,
+        'scores_added': 0,
+        'games_completed': 0,
+        'errors': [],
+        'timestamp': datetime.now().isoformat()
+    }
+
+    yesterday = (datetime.now() - timedelta(days=1)).date()
+
+    active_games = Game.query.filter_by(status="active").all()
+
+    if not active_games:
+        results['message'] = 'No active games to process'
+        return results
+
+    for game in active_games:
+        try:
+            game_start = game.start_date.date() if isinstance(game.start_date, datetime) else game.start_date
+
+            if game_start > yesterday:
+                continue
+
+            latest_score_date = db.session.query(
+                db.func.max(GameScore.date)
+            ).filter(
+                GameScore.game_id == game.id
+            ).scalar()
+
+            if latest_score_date:
+                backfill_start = latest_score_date + timedelta(days=1)
+            else:
+                backfill_start = game_start
+
+            earliest_allowed = yesterday - timedelta(days=max_backfill_days)
+            if backfill_start < earliest_allowed:
+                backfill_start = earliest_allowed
+
+            if backfill_start > yesterday:
+                results['games_processed'] += 1
+                continue
+
+            current_date = backfill_start
+            while current_date <= yesterday:
+                date_str = current_date.strftime('%m/%d/%Y')
+                try:
+                    scores = get_final_scores(date_str, game.id)
+                    results['dates_checked'] += 1
+                    if scores:
+                        results['scores_added'] += len(scores)
+                except Exception as e:
+                    results['errors'].append(f"Game {game.id}, date {date_str}: {str(e)}")
+                current_date += timedelta(days=1)
+
+            results['games_processed'] += 1
+
+        except Exception as e:
+            results['errors'].append(f"Game {game.id}: {str(e)}")
+
+    try:
+        update_scorecard()
+        update_player_scores()
+    except Exception as e:
+        results['errors'].append(f"Scorecard/player update: {str(e)}")
+
+    active_games = Game.query.filter_by(status="active").all()
+    completed_count = 0
+
+    for game in active_games:
+        try:
+            result = evaluate_game_winner(game.id)
+            if result:
+                print(f"Game {game.id} ({game.pool_name}) completed! Winner: Team {result['winner_team_id']}")
+                game.status = "completed"
+                game.end_date = result["end_date"]
+                game.winner_team_id = result["winner_team_id"]
+                game.winner_player_id = result["winner_player_id"]
+                game.tiebreaker_notes = json.dumps(result["tiebreaker_notes"])
+                completed_count += 1
+        except Exception as e:
+            results['errors'].append(f"Winner eval game {game.id}: {str(e)}")
+
+    if completed_count > 0:
+        try:
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            results['errors'].append(f"Failed to commit completions: {str(e)}")
+
+    results['games_completed'] = completed_count
+    return results
+
+
 def job():
     global job_lock
 
-    # Check if the lock is locked, i.e., the job is already running
     if job_lock.locked():
-        print(f"Job is already running.")
+        print("Job is already running.")
         return
 
-    # Lock the lock
     job_lock.acquire()
 
     try:
-        print(f"Running job at {datetime.now()}")
-        # Get the current date and format it as "MM/DD/YYYY"
-        current_date = (datetime.now() - timedelta(days=1)).strftime('%m/%d/%Y')
-
+        print(f"Running scheduled job at {datetime.now()}")
         with app.app_context():
-            # Get all games
-            games = Game.query.all()
-            for game in games:
-                get_final_scores(current_date, game.id)
-            update_scorecard()  # Move this line outside of the loop
-            update_player_scores()  # Update player scores after fetching the MLB scores
-            
-            # Auto-complete games that have winners
-            print("Checking for game completion...")
-            active_games = Game.query.filter_by(status="active").all()
-            completed_count = 0
-            
-            for game in active_games:
-                # Skip if already completed
-                if game.status != "active":
-                    continue
-                    
-                result = evaluate_game_winner(game.id)
-                if result:
-                    print(f"Game {game.id} ({game.pool_name}) completed! Winner: Team {result['winner_team_id']}")
-                    
-                    # Update game status and winner information
-                    game.status = "completed"
-                    game.end_date = result["end_date"]
-                    game.winner_team_id = result["winner_team_id"]
-                    game.winner_player_id = result["winner_player_id"]
-                    game.tiebreaker_notes = json.dumps(result["tiebreaker_notes"])
-                    
-                    completed_count += 1
-            
-            # Commit all changes at once
-            if completed_count > 0:
-                db.session.commit()
-                print(f"Successfully completed {completed_count} games")
-            else:
-                print("No games completed in this run")
-                
+            results = run_score_update_pipeline()
+            print(f"Pipeline complete: {results['games_processed']} games processed, "
+                  f"{results['scores_added']} scores added, "
+                  f"{results['games_completed']} games completed")
+            if results.get('errors'):
+                for error in results['errors']:
+                    print(f"Pipeline error: {error}")
+    except Exception as e:
+        print(f"Job failed: {e}")
     finally:
-        # Release the lock
         job_lock.release()
 
 def start_scheduler():

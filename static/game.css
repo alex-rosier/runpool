@@ -89,6 +89,7 @@
 
 .wizard-date-wrap {
     position: relative;
+    color-scheme: light;
 }
 
 .wizard-date-today-label {
@@ -109,10 +110,35 @@
 
 .wizard-date-wrap .wizard-input.wizard-date-today-active {
     color: transparent;
+    -webkit-text-fill-color: transparent;
 }
 
 .wizard-date-wrap .wizard-input.wizard-date-today-active:focus {
     color: inherit;
+    -webkit-text-fill-color: currentColor;
+}
+
+/* WebKit draws the visible date in pseudo-elements; host color alone does not hide them */
+.wizard-date-wrap .wizard-input.wizard-date-today-active::-webkit-datetime-edit-fields-wrapper,
+.wizard-date-wrap .wizard-input.wizard-date-today-active::-webkit-datetime-edit-text,
+.wizard-date-wrap .wizard-input.wizard-date-today-active::-webkit-datetime-edit-month-field,
+.wizard-date-wrap .wizard-input.wizard-date-today-active::-webkit-datetime-edit-day-field,
+.wizard-date-wrap .wizard-input.wizard-date-today-active::-webkit-datetime-edit-year-field {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.wizard-date-wrap .wizard-input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    padding: 0 2px;
+    opacity: 0.75;
+    filter: invert(32%) sepia(18%) saturate(1800%) hue-rotate(152deg) brightness(0.35);
+}
+
+.wizard-date-wrap .wizard-input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
 }
 
 .wizard-roster-add-field .wizard-error {
@@ -142,6 +168,8 @@
 .wizard-select {
     padding-right: 40px;
     line-height: 1.4;
+    min-height: 58px;
+    height: auto;
 }
 
 .wizard-input:focus,
@@ -388,6 +416,11 @@
     min-height: 44px;
     padding: 10px 14px;
     font-size: 16px;
+}
+
+.wizard-roster-add-field .wizard-select {
+    min-height: 50px;
+    height: auto;
 }
 
 .wizard-roster-add-field .wizard-error-inline {
