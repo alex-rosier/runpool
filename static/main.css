@@ -6,6 +6,9 @@
 /* Import home / entry page styles */
 @import url('home.css');
 
+/* Import dashboard styles */
+@import url('dashboard.css');
+
 /* Import authentication styles */
 @import url('auth.css');
 
@@ -25,9 +28,11 @@
  * This file serves as the main entry point for all CSS.
  * 
  * File Structure:
- * - base.css: Global styles, resets, common utilities
+ * - base.css: Design tokens, global styles, resets, common utilities
+ * - home.css: Entry/landing page styles
+ * - dashboard.css: Dashboard page styles
  * - auth.css: Login, register, password reset pages
- * - profile.css: Profile page and related components
+ * - profile.css: Profile page styles
  * - game.css: Game creation, editing, and management
  * - scorecard.css: Scorecard display and table styles
  * - components.css: Reusable UI components (modals, buttons, etc.)

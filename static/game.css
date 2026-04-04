@@ -127,11 +127,11 @@
     font-size: 18px;
     border: 2px solid #e1e5e9;
     border-radius: 10px;
-    background: #ffffff;
+    background-color: #ffffff;
     transition: all 0.2s ease;
     font-family: 'Merriweather Sans', sans-serif;
     box-sizing: border-box;
-    appearance: auto;
+    appearance: none;
     min-height: 52px;
 }
 
@@ -645,7 +645,7 @@
     border-radius: 8px;
     font-size: 16px;
     height: 48px; /* Standardized height */
-    background: #ffffff;
+    background-color: #ffffff;
     box-sizing: border-box;
     text-align: left;
     transition: all 0.2s ease;
@@ -856,7 +856,7 @@
     border-radius: 8px;
     font-size: 16px;
     height: 48px; /* Standardized height */
-    background: #ffffff;
+    background-color: #ffffff;
     box-sizing: border-box;
     text-align: left;
     transition: all 0.2s ease;
