@@ -178,3 +178,7 @@ print_scores.py
 
 # Keep only the main application file
 !app_2025_latest.py
+
+# Keep the real test suite
+!tests/
+!tests/test_*.py
