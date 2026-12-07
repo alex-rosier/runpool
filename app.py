@@ -170,6 +170,7 @@ def dashboard():
 
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=True, default=datetime.utcnow)
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), unique=True, nullable=False)
     password = db.Column(db.String(60), nullable=False)
@@ -210,6 +211,7 @@ class Team(db.Model):
 
 class Game(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=True, default=datetime.utcnow)
     pool_name = db.Column(db.String(100), nullable=False)  # Add pool_name field
     start_date = db.Column(db.DateTime, nullable=False)  # Change this line
     status = db.Column(db.String(20), nullable=False, default="active")
@@ -296,12 +298,113 @@ def create_tables():
     db.session.commit()
 
 
+def add_missing_columns():
+    """db.create_all() never alters existing tables, so add new nullable columns here."""
+    from sqlalchemy import inspect, text
+    inspector = inspect(db.engine)
+    wanted = {'user': ['created_at'], 'game': ['created_at']}
+    for table, columns in wanted.items():
+        if table not in inspector.get_table_names():
+            continue
+        existing = {c['name'] for c in inspector.get_columns(table)}
+        for col in columns:
+            if col not in existing:
+                quoted = '"user"' if table == 'user' else table
+                with db.engine.begin() as conn:
+                    conn.execute(text(f'ALTER TABLE {quoted} ADD COLUMN {col} TIMESTAMP'))
+                print(f"Added column {table}.{col}")
+
+
 # Run setup once when the app starts, not on every request.
 with app.app_context():
     try:
         create_tables()
+        add_missing_columns()
     except Exception as e:
         print(f"Startup table setup failed: {e}")
+
+
+CANONICAL_HOST = 'pooldraft.co'
+LEGACY_HOSTS = {'pools.calculatorwise.com', 'www.pooldraft.co', 'runpool.onrender.com'}
+GA_MEASUREMENT_ID = os.getenv('GA_MEASUREMENT_ID', 'G-01QFJ80D84')
+
+
+def admin_emails():
+    """Comma-separated list in the ADMIN_EMAILS env var (set in Render)."""
+    return {e.strip().lower() for e in os.getenv('ADMIN_EMAILS', '').split(',') if e.strip()}
+
+
+@app.before_request
+def redirect_to_canonical_host():
+    """Serve one site to Google: send every legacy host to pooldraft.co with a 301."""
+    host = request.host.split(':')[0].lower()
+    if host in LEGACY_HOSTS:
+        return redirect(f"https://{CANONICAL_HOST}{request.full_path.rstrip('?')}", code=301)
+
+
+@app.context_processor
+def inject_analytics():
+    return {'ga_measurement_id': GA_MEASUREMENT_ID}
+
+
+@app.route('/robots.txt')
+def robots_txt():
+    body = ("User-agent: *\n"
+            "Disallow: /game/\n"
+            "Disallow: /dashboard\n"
+            "Disallow: /admin/\n"
+            "Disallow: /cron/\n"
+            f"Sitemap: https://{CANONICAL_HOST}/sitemap.xml\n")
+    return body, 200, {'Content-Type': 'text/plain'}
+
+
+SITEMAP_PATHS = ['/home', '/register_email', '/login']
+
+
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    urls = ''.join(f"<url><loc>https://{CANONICAL_HOST}{p}</loc></url>" for p in SITEMAP_PATHS)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    return xml, 200, {'Content-Type': 'application/xml'}
+
+
+@app.route('/favicon.ico')
+def favicon():
+    return redirect(url_for('static', filename='favicon.svg'), code=301)
+
+
+@app.route('/admin/stats')
+@login_required
+def admin_stats():
+    """Private numbers for the weekly report. Only emails in ADMIN_EMAILS can see it."""
+    if (current_user.email or '').lower() not in admin_emails():
+        return render_template('404.html'), 404
+    from sqlalchemy import func
+    from markupsafe import escape
+    week_ago = datetime.utcnow() - timedelta(days=7)
+    stats = {
+        'Accounts': User.query.count(),
+        'Accounts created, last 7 days': User.query.filter(User.created_at >= week_ago).count(),
+        'Pools': Game.query.count(),
+        'Pools created, last 7 days': Game.query.filter(Game.created_at >= week_ago).count(),
+        'Active pools': Game.query.filter_by(status='active').count(),
+        'Completed pools': Game.query.filter_by(status='completed').count(),
+        'Players in pools': Player.query.count(),
+        'Scores stored': GameScore.query.count(),
+        'Latest score date': db.session.query(func.max(GameScore.date)).scalar() or 'none',
+    }
+    pools = Game.query.order_by(Game.id.desc()).limit(50).all()
+    rows = ''.join(f'<tr><td>{k}</td><td>{escape(v)}</td></tr>' for k, v in stats.items())
+    pool_rows = ''.join(
+        f'<tr><td>{g.id}</td><td>{escape(g.pool_name)}</td><td>{g.status}</td>'
+        f'<td>{g.start_date:%Y-%m-%d}</td><td>{len(g.players)}</td>'
+        f'<td>{g.created_at or ""}</td></tr>' for g in pools)
+    return ('<!doctype html><meta name="robots" content="noindex"><title>PoolDraft stats</title>'
+            '<body style="font-family:sans-serif;max-width:760px;margin:2rem auto">'
+            f'<h1>PoolDraft stats</h1><table border="1" cellpadding="6">{rows}</table>'
+            '<h2>Latest pools</h2><table border="1" cellpadding="6">'
+            '<tr><th>ID</th><th>Name</th><th>Status</th><th>Start</th><th>Players</th><th>Created</th></tr>'
+            f'{pool_rows}</table><p>Generated {datetime.utcnow():%Y-%m-%d %H:%M} UTC</p></body>')
 
 
 @login_manager.user_loader

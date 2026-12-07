@@ -28,3 +28,4 @@ Flask + SQLAlchemy 1.4 in one file (`app.py`), Jinja templates, MLB-StatsAPI, Re
 - 2026-12-06: Removed debug routes, moved DB setup to startup, rewrote score fetching to final games only, fixed Athletics name, capped hits at 0–13, added cron endpoint + workflow, added tests.
 - 2026-12-06: Repo made private; cron cut to every 20 min in game hours to stay under 2,000 free Actions minutes.
 - 2026-12-06: Found Render deploys from `v4`, not `first-render-try`. Re-applied all fixes on `v4`; tests now committed (.gitignore had excluded test_*.py).
+- 2026-12-06: Added GA4 (G-01QFJ80D84), 301s from pools.calculatorwise.com / www to pooldraft.co, robots.txt, sitemap.xml, favicon, page titles, created_at on user/game (auto-added at startup), /admin/stats (ADMIN_EMAILS env var in Render).

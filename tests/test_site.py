@@ -1,0 +1,62 @@
+"""Site tests: canonical redirects, SEO files, analytics tag, admin stats access."""
+import os
+
+os.environ['DATABASE_URI'] = 'sqlite://'
+os.environ.setdefault('SECRET_KEY', 'test')
+
+import pytest
+import app as appmod
+from app import app, db, User
+
+
+@pytest.fixture()
+def client():
+    app.config['SESSION_COOKIE_SECURE'] = False
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+        appmod.create_tables()
+    return app.test_client()
+
+
+@pytest.mark.parametrize('host', ['pools.calculatorwise.com', 'www.pooldraft.co'])
+def test_legacy_hosts_redirect_to_pooldraft(client, host):
+    r = client.get('/home?x=1', headers={'Host': host})
+    assert r.status_code == 301
+    assert r.headers['Location'] == 'https://pooldraft.co/home?x=1'
+
+
+def test_canonical_host_is_served(client):
+    assert client.get('/home', headers={'Host': 'pooldraft.co'}).status_code == 200
+
+
+def test_robots_and_sitemap(client):
+    robots = client.get('/robots.txt').get_data(as_text=True)
+    assert 'Sitemap: https://pooldraft.co/sitemap.xml' in robots and 'Disallow: /game/' in robots
+    sitemap = client.get('/sitemap.xml').get_data(as_text=True)
+    assert '<loc>https://pooldraft.co/home</loc>' in sitemap
+
+
+def test_analytics_tag_and_meta_on_pages(client):
+    html = client.get('/home').get_data(as_text=True)
+    assert 'G-01QFJ80D84' in html
+    assert '<link rel="canonical" href="https://pooldraft.co/home">' in html
+    assert 'favicon.svg' in html
+
+
+def test_admin_stats_requires_admin(client, monkeypatch):
+    assert client.get('/admin/stats').status_code in (302, 401)  # not logged in
+    with app.app_context():
+        db.session.add(User(name='Admin', email='admin@example.test', password='x'))
+        db.session.add(User(name='Other', email='other@example.test', password='x'))
+        db.session.commit()
+        admin_id = User.query.filter_by(email='admin@example.test').first().id
+        other_id = User.query.filter_by(email='other@example.test').first().id
+    monkeypatch.setenv('ADMIN_EMAILS', 'admin@example.test')
+    with client.session_transaction() as s:
+        s['_user_id'] = str(other_id)
+    assert client.get('/admin/stats').status_code == 404
+    with client.session_transaction() as s:
+        s['_user_id'] = str(admin_id)
+    r = client.get('/admin/stats')
+    assert r.status_code == 200 and 'Accounts' in r.get_data(as_text=True)
