@@ -1294,7 +1294,9 @@ def reset_password_request():
     if not mail_configured():
         flash("Password reset by email isn't available yet. If you signed up with Google, use Continue with Google.", 'error')
         return redirect(url_for('forgot_password'))
-    user = User.query.filter_by(email=email).first()
+    user = User.query.filter(db.func.lower(User.email) == email.lower()).first() if email else None
+    if not user:
+        print(f"Password reset: no account for that email")
     if user:
         try:
             token = user.get_reset_token()
@@ -1303,6 +1305,7 @@ def reset_password_request():
                         f"{url_for('reset_password', token=token, _external=True)}\n\n"
                         "If you didn't ask for this, you can ignore this email.")
             mail.send(msg)
+            print(f"Password reset email sent to user {user.id}")
         except Exception as e:
             print(f"Password reset email failed: {e}")
     flash('If an account exists for that email, a reset link is on its way.', 'success')
