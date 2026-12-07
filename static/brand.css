@@ -126,3 +126,13 @@ a:hover { color: var(--pd-green-dark); }
 .pd-loading-cells span { height: 30px; border-radius: 7px; background: #1E3954; color: #7F95AB; display: flex; align-items: center; justify-content: center; font: 700 12px Archivo, sans-serif; animation: pd-fill 0.9s ease forwards; }
 @keyframes pd-fill { 0%, 30% { background: #1E3954; color: #7F95AB; } 60% { background: #A6E85C; color: #10310A; } 100% { background: #0B7D3E; color: #fff; } }
 @media (max-width: 520px) { .pd-loading-cells { grid-template-columns: repeat(7, 32px); } }
+
+/* Loading: a bat swings, the ball runs along the card, each number lights as it passes */
+.pd-swing { position: relative; display: flex; align-items: center; gap: 18px; justify-content: center; }
+.pd-bat { transform-origin: 6px 12px; animation: pd-bat-swing 2.7s ease-in-out infinite; }
+.pd-ball { position: absolute; left: 120px; top: 50%; margin-top: -10px; animation: pd-ball-run 2.7s linear infinite; }
+.pd-loading-cells span { animation-duration: .5s !important; }
+@keyframes pd-bat-swing { 0% { transform: rotate(-70deg); } 10% { transform: rotate(18deg); } 22%, 100% { transform: rotate(-70deg); } }
+@keyframes pd-ball-run { 0%, 10% { transform: translateX(0); opacity: 1; } 88% { transform: translateX(480px); opacity: 1; } 100% { transform: translateX(520px); opacity: 0; } }
+@media (max-width: 640px) { .pd-bat { display: none; } .pd-ball { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pd-bat, .pd-ball { animation: none; } }

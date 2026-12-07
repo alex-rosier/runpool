@@ -137,7 +137,11 @@
 <!-- Loading Screen -->
 <div id="loadingScreen" class="loading-screen pd-loading" style="display: none;" role="status" aria-live="polite">
     <div class="loading-content">
-        <div class="pd-loading-cells" aria-hidden="true">{% for n in range(14) %}<span style="animation-delay: {{ n * 45 }}ms">{{ n }}</span>{% endfor %}</div>
+        <div class="pd-swing" aria-hidden="true">
+            <svg class="pd-bat" viewBox="0 0 120 24" width="110" height="22"><path d="M4 10.5h22c22 0 52-6 84-6 5 0 6 4 6 7.5s-1 7.5-6 7.5c-32 0-62-6-84-6H4a2 2 0 0 1 0-3Z" fill="#C8955A"/><rect x="2" y="8" width="5" height="8" rx="2" fill="#7A5230"/></svg>
+            <svg class="pd-ball" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10.5" fill="#fff"/><path d="M6.2 4.5c2.4 2.2 3.6 4.7 3.6 7.5s-1.2 5.3-3.6 7.5M17.8 4.5c-2.4 2.2-3.6 4.7-3.6 7.5s1.2 5.3 3.6 7.5" fill="none" stroke="#D93A3A" stroke-width="1.4" stroke-dasharray="1.6 1.6"/></svg>
+            <div class="pd-loading-cells">{% for n in range(14) %}<span style="animation-delay: {{ 350 + n * 140 }}ms">{{ n }}</span>{% endfor %}</div>
+        </div>
         <h2 class="loading-title">Building your pool</h2>
         <p class="pd-loading-sub">Setting up the standings and checking for scores</p>
     </div>
@@ -547,7 +551,7 @@
             credentials: 'same-origin',
             redirect: 'follow'
         });
-        var minDelay = new Promise(function(resolve) { setTimeout(resolve, 700); });
+        var minDelay = new Promise(function(resolve) { setTimeout(resolve, 2700); });
 
         Promise.all([fetchPromise, minDelay]).then(function(values) {
             var response = values[0];
