@@ -743,38 +743,97 @@ def view_game(game_id):
     return render_template('game.html', game=game, teams=teams, players=players, taken_team_ids=taken_team_ids, scorecard_token=scorecard_token)
 
 
+def build_standings(game):
+    """Rows for the standings page, best first: most numbers collected, then fewest games played.
+
+    Same data as the classic scorecard. 'new_last_night' marks numbers first collected on the most
+    recent day any score was recorded for this pool.
+    """
+    players = Player.query.filter_by(game_id=game.id).all()
+    latest_date = db.session.query(db.func.max(GameScore.date)).filter(GameScore.game_id == game.id).scalar()
+    rows = []
+    for p in players:
+        if p.user:
+            name = p.user.name
+        elif p.non_registered_player:
+            name = p.non_registered_player.name
+        else:
+            name = 'Unknown'
+        team = p.team
+        hits = set()
+        first_seen = {}
+        for gs in GameScore.query.filter_by(game_id=game.id, team_id=team.id).all():
+            if 0 <= gs.score <= 13 and (game.start_date is None or gs.date >= game.start_date.date()):
+                hits.add(gs.score)
+                if gs.score not in first_seen or gs.date < first_seen[gs.score]:
+                    first_seen[gs.score] = gs.date
+        new = {n for n, d in first_seen.items() if latest_date is not None and d == latest_date}
+        rows.append({
+            'player_id': p.id, 'name': name, 'team_abbrev': team.name,
+            'team': ABBREV_TO_FULL.get(team.name, team.name),
+            'gp': team.games_played(game.id), 'hits': hits, 'count': len(hits),
+            'new': new, 'missing': [n for n in range(14) if n not in hits],
+        })
+    rows.sort(key=lambda r: (-r['count'], r['gp'], r['name'].lower()))
+    # Rank with ties: same numbers and same games played share a rank ("T-2").
+    prev, rank = None, 0
+    for i, r in enumerate(rows):
+        key = (r['count'], r['gp'])
+        if key != prev:
+            rank = i + 1
+            prev = key
+        r['rank'] = rank
+    for r in rows:
+        r['tied'] = sum(1 for x in rows if x['rank'] == r['rank']) > 1
+    return rows, latest_date
+
+
 @app.route('/game/<string:game_token>/scorecard')
 def view_scorecard(game_token):
     game = Game.query.filter_by(token=game_token).first_or_404()
-    teams = Team.query.all()  # Fetch all teams from the database
-    players = Player.query.filter_by(game_id=game.id).all()
-    team_run_totals = {}  # Create a new dictionary to store the run totals for each team
+    if request.args.get('classic'):
+        return view_scorecard_classic(game)
+    rows, latest_date = build_standings(game)
+    winner = None
+    if game.status == 'completed' and game.winner_player_id:
+        wp = Player.query.get(game.winner_player_id)
+        if wp:
+            notes = {}
+            try:
+                notes = json.loads(game.tiebreaker_notes or '{}')
+            except ValueError:
+                pass
+            winner = {
+                'name': wp.user.name if wp.user else (wp.non_registered_player.name if wp.non_registered_player else 'Unknown'),
+                'team': ABBREV_TO_FULL.get(wp.team.name, wp.team.name),
+                'end_date': game.end_date, 'games': notes.get('games_played'),
+                'day': (game.end_date.date() - game.start_date.date()).days + 1 if game.end_date and game.start_date else None,
+            }
+    today = datetime.now().date()
+    started = game.start_date.date() <= today if game.start_date else True
+    # Day count runs to the latest scored day (not today), so it stops when the season or pool does.
+    day_number = None
+    if started and game.start_date and game.status == 'active':
+        through = min(today, latest_date) if latest_date else today
+        day_number = (through - game.start_date.date()).days + 1
+    any_new = any(r['new'] for r in rows)
+    return render_template('scorecard.html', game=game, rows=rows, latest_date=latest_date, winner=winner,
+                           started=started, day_number=day_number, any_new=any_new,
+                           is_owner=is_pool_owner(game), show_ads=bool(os.getenv('ADS_ENABLED')))
 
-    # Fetch only the players that are part of the current game
-    players = Player.query.filter_by(game_id=game.id).all()
 
+def view_scorecard_classic(game):
+    teams = Team.query.all()
+    players = Player.query.filter_by(game_id=game.id).all()
     for player in players:
         if player.user_id is None and player.non_registered_player_id is not None:
             player.score = player.non_registered_player.score
-
-    # Print the player scores
-    for player in players:
-        print(f"Player {player.id}: score = {player.score}")
-
-    team_run_totals = {}  # Create a new dictionary to store the run totals for each team
-
+    team_run_totals = {}
     for team in teams:
-        run_totals = db.session.query(TeamGameRunTotal.run_total).filter_by(
-            team_id=team.id, 
-            game_id=game.id
-        ).all()
-        run_totals = [total[0] for total in run_totals]  # Convert list of tuples to list of integers
-        team_run_totals[team.id] = run_totals  # Store the run totals in the dictionary
-        print(f'Team {team.name} run_totals: {run_totals}')
-
-    return render_template('scorecard.html', game=game, teams=teams, players=players, team_run_totals=team_run_totals,
-                           is_owner=is_pool_owner(game))
-
+        run_totals = db.session.query(TeamGameRunTotal.run_total).filter_by(team_id=team.id, game_id=game.id).all()
+        team_run_totals[team.id] = [t[0] for t in run_totals]
+    return render_template('scorecard_classic.html', game=game, teams=teams, players=players,
+                           team_run_totals=team_run_totals, is_owner=is_pool_owner(game))
 
 
 @app.route('/game/<int:game_id>/add_player', methods=['POST'])
