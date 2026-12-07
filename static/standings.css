@@ -129,3 +129,4 @@ a { color: var(--green); }
 .st-table .n { text-align: right; font-variant-numeric: tabular-nums; }
 .st-prose p { color: var(--ink-2); max-width: 760px; }
 @media (max-width: 640px) { .sd-nav a:not(.pd-nav-cta) { display: none; } }
+.sd-titlebar h1 { color: #fff; }

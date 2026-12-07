@@ -645,6 +645,8 @@ def league_board(pool, latest_day):
         if (r['count'], r['gp']) != prev:
             rank, prev = i + 1, (r['count'], r['gp'])
         r['rank'] = rank
+    for r in board:
+        r['tied'] = sum(1 for x in board if x['rank'] == r['rank']) > 1
     return board
 
 

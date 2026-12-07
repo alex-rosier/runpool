@@ -76,7 +76,7 @@
     </div>
     {% for r in board %}
     <div class="sd-row{% if r.rank == 1 and r.count > 0 %} sd-lead{% endif %}">
-      <span class="sd-rank">{{ r.rank }}</span>
+      <span class="sd-rank">{% if r.tied %}T-{% endif %}{{ r.rank }}</span>
       <span class="sd-player">{{ r.team }}</span>
       <span class="sd-team">{% if r.missing %}{{ r.missing|join(', ') }}{% else %}Done{% endif %}</span>
       <span class="sd-gp"><span class="sd-mobile-label">GP </span>{{ r.gp }}</span>
