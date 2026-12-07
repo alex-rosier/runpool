@@ -2,8 +2,9 @@ name: Update pool scores
 
 on:
   schedule:
-    # Every 15 minutes, March through October (UTC). Off-season runs would do nothing.
-    - cron: '*/15 * * 3-10 *'
+    # Every 20 minutes during game hours (17:00-06:59 UTC = 1pm-3am ET), March-October.
+    # Kept under GitHub's 2,000 free Actions minutes/month for private repos (~1,300 used).
+    - cron: '*/20 17-23,0-6 * 3-10 *'
   workflow_dispatch: {}
 
 jobs:

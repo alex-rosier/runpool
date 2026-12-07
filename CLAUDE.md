@@ -17,7 +17,7 @@ Full plan: https://claude.ai/artifact/B9hv9qWe2kaVYxD1iKTf6R
 ## How scoring works
 - `get_final_scores()` stores one row per team per MLB game, only for games whose status is final.
 - Only run totals 0–13 count. `evaluate_game_winner()` decides winners and tiebreaks.
-- A GitHub Actions workflow (`.github/workflows/update-scores.yml`) POSTs `/cron/update-scores` every 15 minutes, March–October, with the `X-Cron-Secret` header. `CRON_SECRET` must be set in Render env vars and GitHub Actions secrets.
+- A GitHub Actions workflow (`.github/workflows/update-scores.yml`) POSTs `/cron/update-scores` every 20 minutes during game hours (1pm–3am ET), March–October, with the `X-Cron-Secret` header. `CRON_SECRET` must be set in Render env vars and GitHub Actions secrets.
 - MLB's API calls the A's "Athletics" (since 2025). The team row is still `OAK`.
 
 ## Stack
@@ -25,3 +25,4 @@ Flask + SQLAlchemy 1.4 in one file (`app.py`), Jinja templates, MLB-StatsAPI, Re
 
 ## Log
 - 2026-12-06: Removed debug routes, moved DB setup to startup, rewrote score fetching to final games only, fixed Athletics name, capped hits at 0–13, added cron endpoint + workflow, added tests.
+- 2026-12-06: Repo made private; cron cut to every 20 min in game hours to stay under 2,000 free Actions minutes.
