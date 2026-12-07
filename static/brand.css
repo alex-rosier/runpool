@@ -136,3 +136,5 @@ a:hover { color: var(--pd-green-dark); }
 @keyframes pd-ball-run { 0%, 10% { transform: translateX(0); opacity: 1; } 88% { transform: translateX(480px); opacity: 1; } 100% { transform: translateX(520px); opacity: 0; } }
 @media (max-width: 640px) { .pd-bat { display: none; } .pd-ball { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pd-bat, .pd-ball { animation: none; } }
+.pd-footer-links { margin: 24px 0 0; display: flex; gap: 20px; }
+.pd-footer-links a { display: inline; margin: 0; }

@@ -89,3 +89,10 @@ def test_every_team_page_renders(client):
 def test_sitemap_lists_team_and_rules_pages(client):
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     assert '/13-run-pool-rules' in xml and '/13-run-pool/new-york-yankees' in xml and '/13-run-pool/st-louis-cardinals' in xml
+
+
+def test_privacy_page_linked_and_in_sitemap(client):
+    r = client.get('/privacy', headers={'Host': 'pooldraft.co'})
+    assert r.status_code == 200 and 'adssettings.google.com' in r.get_data(as_text=True)
+    assert 'href="/privacy"' in client.get('/13-run-pool-sheet', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
+    assert 'https://pooldraft.co/privacy<' in client.get('/sitemap.xml').get_data(as_text=True)

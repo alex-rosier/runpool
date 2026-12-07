@@ -414,7 +414,7 @@ def robots_txt():
 
 
 SITEMAP_PATHS = ['/home', '/start', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
-                 '/13-run-pool-sheet', '/13-run-pool-history']
+                 '/13-run-pool-sheet', '/13-run-pool-history', '/privacy']
 
 
 @app.route('/sitemap.xml')
@@ -509,6 +509,11 @@ def team_page(slug):
 def rules_page():
     h = load_history()
     return render_template('rules.html', h=h)
+
+
+@app.route('/privacy')
+def privacy_page():
+    return render_template('privacy.html')
 
 
 @app.route('/how-to-run-a-13-run-pool')
