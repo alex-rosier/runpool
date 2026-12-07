@@ -1,0 +1,27 @@
+# PoolDraft — operating rules
+
+PoolDraft (pooldraft.co) is a free 13-run baseball pool app: an organizer creates a pool, up to 30 players each get an MLB team, and the first team to score every final run total from 0 through 13 wins.
+
+## Goal
+Most money for the least of Alex's time. The model is free to use and earns from ads on standings pages.
+2027 targets by May 15, 2027: 50+ pools created by strangers, top 3 on Google for "13 run pool standings today", top 5 for "13 run baseball pool", $500+ season ad pace.
+Full plan: https://claude.ai/artifact/B9hv9qWe2kaVYxD1iKTf6R
+
+## Hard rules
+- Never handle money: no entry fees, payouts or payment collection. The site is entertainment-only.
+- No paid ads, fake reviews, fake pools or fake testimonials.
+- Every change ships as a pull request against `first-render-try` (Render deploys from it). Alex merges.
+- Run `pytest` before opening a PR. Scoring changes need a test.
+- No debug or test routes in production. Admin pages require login plus an admin check.
+
+## How scoring works
+- `get_final_scores()` stores one row per team per MLB game, only for games whose status is final.
+- Only run totals 0–13 count. `evaluate_game_winner()` decides winners and tiebreaks.
+- A GitHub Actions workflow (`.github/workflows/update-scores.yml`) POSTs `/cron/update-scores` every 15 minutes, March–October, with the `X-Cron-Secret` header. `CRON_SECRET` must be set in Render env vars and GitHub Actions secrets.
+- MLB's API calls the A's "Athletics" (since 2025). The team row is still `OAK`.
+
+## Stack
+Flask + SQLAlchemy 1.4 in one file (`app.py`), Jinja templates, MLB-StatsAPI, Render (Starter, ~$7/month), gunicorn.
+
+## Log
+- 2026-12-06: Removed debug routes, moved DB setup to startup, rewrote score fetching to final games only, fixed Athletics name, capped hits at 0–13, added cron endpoint + workflow, added tests.

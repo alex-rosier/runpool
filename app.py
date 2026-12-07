@@ -52,6 +52,7 @@ TEAM_NAME_MAPPING = {
     'New York Yankees': 'NYY',
     'New York Mets': 'NYM',
     'Oakland Athletics': 'OAK',
+    'Athletics': 'OAK',  # MLB's name since the 2025 move; 2026 scores were missed without this
     'Philadelphia Phillies': 'PHI',
     'Pittsburgh Pirates': 'PIT',
     'San Diego Padres': 'SD',
@@ -277,7 +278,6 @@ class TeamGameRunTotal(db.Model):
 
 
 
-@app.before_request
 def create_tables():
     db.create_all()
     if not Team.query.first():
@@ -286,11 +286,21 @@ def create_tables():
             db.session.add(Team(name=name))
 
     # Ensure all possible run totals exist
-    for i in range(0, 13):
+    for i in range(0, 14):  # 0 through 13 inclusive
         if not RunTotal.query.get(i):
             db.session.add(RunTotal(value=i))
 
     db.session.commit()
+
+
+# Run setup once when the app starts, not on every request.
+with app.app_context():
+    try:
+        create_tables()
+    except Exception as e:
+        print(f"Startup table setup failed: {e}")
+
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -822,302 +832,6 @@ def delete_game(game_id):
     return redirect(url_for('dashboard'))
 
 
-@app.route('/test_gamescore')
-def test_gamescore():
-    # Create a new GameScore instance
-    team = Team.query.first()  # Get the first team in the database
-    game = Game.query.first()  # Get the first game in the database
-    gamescore = GameScore(team_id=team.id, game_id=game.id, score=10, date=datetime.today())
-
-    # Add it to the database
-    db.session.add(gamescore)
-    db.session.commit()
-    
-    # Fetch it back from the database
-    fetched_gamescore = GameScore.query.first()
-    
-    # Return a string representation of the fetched GameScore
-    return f'Team ID: {fetched_gamescore.team_id}, Score: {fetched_gamescore.score}, Date: {fetched_gamescore.date}'
-
-@app.route('/test_update_player_scores')
-def test_update_player_scores():
-    with app.app_context():
-        update_player_scores()
-    players = Player.query.all()
-    return '\n'.join(str(player.id) + ': ' + str(player.score) for player in players)
-
-@app.route('/manual_update_scorecard/<int:game_id>')
-def manual_update_scorecard(game_id):
-    """Manually trigger scorecard update for a specific game"""
-    try:
-        game = Game.query.get(game_id)
-        if not game:
-            return f"Game {game_id} not found", 404
-        
-        print(f"Manually updating scorecard for game {game_id} ({game.pool_name})")
-        
-        # Update the scorecard
-        update_scorecard()
-        
-        # Get the updated run totals
-        run_totals = TeamGameRunTotal.query.filter_by(game_id=game_id).all()
-        
-        return {
-            'status': 'success',
-            'message': f'Scorecard updated for game {game_id}',
-            'game_name': game.pool_name,
-            'run_totals_count': len(run_totals),
-            'run_totals': [
-                {'team_id': rt.team_id, 'run_total': rt.run_total} 
-                for rt in run_totals
-            ]
-        }
-        
-    except Exception as e:
-        return {
-            'status': 'error',
-            'message': f'Failed to update scorecard: {str(e)}'
-        }, 500
-
-@app.route('/manual_update_all_scorecards')
-def manual_update_all_scorecards():
-    """Manually trigger scorecard update for all games"""
-    try:
-        print("Manually updating scorecards for all games")
-        
-        # Update all scorecards
-        update_scorecard()
-        
-        # Get count of all run totals
-        total_run_totals = TeamGameRunTotal.query.count()
-        
-        return {
-            'status': 'success',
-            'message': 'All scorecards updated',
-            'total_run_totals': total_run_totals
-        }
-        
-    except Exception as e:
-        return {
-            'status': 'error',
-            'message': f'Failed to update scorecards: {str(e)}'
-        }, 500
-
-@app.route('/test_gamescores/<int:game_id>/<date>')
-def test_gamescores(game_id, date):
-    # Convert the date string to a datetime.date object
-    date = datetime.strptime(date, '%Y-%m-%d').date()
-
-    # Fetch all GameScore instances for the given game_id and date
-    gamescores = GameScore.query.filter_by(game_id=game_id, date=date).all()
-
-    # Create a string representation of each GameScore
-    gamescore_strings = [f'Team ID: {gamescore.team_id}, Score: {gamescore.score}, Date: {gamescore.date}' for gamescore in gamescores]
-
-    # Join all the strings with newline characters and return the result
-    return '\n'.join(gamescore_strings)
-
-@app.route('/test_gamescore/<int:game_id>/<int:team_id>/<date>')
-def test_gamescored(game_id, team_id, date):
-    # Convert the date string to a datetime.date object
-    date = datetime.strptime(date, '%Y-%m-%d').date()
-
-    # Fetch all GameScore instances for the given game_id, team_id and date
-    gamescores = GameScore.query.filter_by(game_id=game_id, team_id=team_id, date=date).all()
-
-    # Create a string representation of each GameScore
-    gamescore_strings = [f'Team ID: {gamescore.team_id}, Score: {gamescore.score}, Date: {gamescore.date}' for gamescore in gamescores]
-
-    # Join all the strings with newline characters and return the result
-    return '\n'.join(gamescore_strings)
-
-
-@app.route('/test_team_gamescores/<int:team_id>/<date>')
-def test_team_gamescores(team_id, date):
-    # Convert the date string to a datetime.date object
-    date = datetime.strptime(date, '%Y-%m-%d').date()
-
-    # Fetch all GameScore instances for the given team_id and date
-    gamescores = GameScore.query.filter_by(team_id=team_id, date=date).all()
-
-    # Create a string representation of each GameScore
-    gamescore_strings = [f'Team ID: {gamescore.team_id}, Score: {gamescore.score}, Date: {gamescore.date}' for gamescore in gamescores]
-
-    # Join all the strings with newline characters and return the result
-    return '\n'.join(gamescore_strings)
-
-@app.route('/test_gamescore_count/<int:game_id>/<int:team_id>')
-def test_gamescore_count(game_id, team_id):
-    # Count all GameScore instances for the given game_id and team_id
-    gamescore_count = GameScore.query.filter_by(game_id=game_id, team_id=team_id).count()
-
-    # Return the count
-    return f'Number of GameScore instances for game ID {game_id} and team ID {team_id}: {gamescore_count}'
-
-
-@app.route('/test_oauth_config')
-def test_oauth_config():
-    """Test route to verify OAuth configuration"""
-    config = {
-        'GOOGLE_CLIENT_ID': os.getenv('GOOGLE_CLIENT_ID'),
-        'GOOGLE_CLIENT_SECRET': os.getenv('GOOGLE_CLIENT_SECRET'),
-        'GOOGLE_REDIRECT_URI': os.getenv('GOOGLE_REDIRECT_URI'),
-        'SECRET_KEY': os.getenv('SECRET_KEY'),
-        'DATABASE_URI': os.getenv('DATABASE_URI')
-    }
-    
-    # Mask sensitive values
-    if config['GOOGLE_CLIENT_SECRET']:
-        config['GOOGLE_CLIENT_SECRET'] = config['GOOGLE_CLIENT_SECRET'][:10] + '...'
-    if config['SECRET_KEY']:
-        config['SECRET_KEY'] = config['SECRET_KEY'][:10] + '...'
-    
-    return {
-        'status': 'success',
-        'config': config,
-        'missing_vars': [k for k, v in config.items() if not v]
-    }
-
-
-@app.route('/test_mlb_api')
-def test_mlb_api():
-    """Test route to verify MLB API is working"""
-    try:
-        # Test with today's date
-        from datetime import datetime
-        today = datetime.now().strftime('%m/%d/%Y')
-        
-        # Test the statsapi.schedule function
-        mlb_schedule = statsapi.schedule(date=today, sportId=1)
-        
-        if mlb_schedule:
-            # Get some sample game data
-            sample_game = mlb_schedule[0] if len(mlb_schedule) > 0 else None
-            
-            return {
-                'status': 'success',
-                'message': 'MLB API is working',
-                'date_tested': today,
-                'games_found': len(mlb_schedule),
-                'sample_game': sample_game
-            }
-        else:
-            return {
-                'status': 'success',
-                'message': 'MLB API is working but no games scheduled for today',
-                'date_tested': today,
-                'games_found': 0
-            }
-            
-    except ImportError as e:
-        return {
-            'status': 'error',
-            'message': 'MLB-StatsAPI library not installed',
-            'error': str(e)
-        }
-    except Exception as e:
-        return {
-            'status': 'error',
-            'message': 'MLB API test failed',
-            'error': str(e),
-            'error_type': type(e).__name__
-        }
-
-
-@app.route('/test_mlb_api_date/<date>')
-def test_mlb_api_date(date):
-    """Test MLB API with a specific date (format: MM/DD/YYYY)"""
-    try:
-        # Test the statsapi.schedule function with the specified date
-        mlb_schedule = statsapi.schedule(date=date, sportId=1)
-        
-        if mlb_schedule:
-            # Get some sample game data
-            sample_games = mlb_schedule[:3] if len(mlb_schedule) > 3 else mlb_schedule
-            
-            return {
-                'status': 'success',
-                'message': 'MLB API is working',
-                'date_tested': date,
-                'games_found': len(mlb_schedule),
-                'sample_games': sample_games
-            }
-        else:
-            return {
-                'status': 'success',
-                'message': 'MLB API is working but no games scheduled for this date',
-                'date_tested': date,
-                'games_found': 0
-            }
-            
-    except ImportError as e:
-        return {
-            'status': 'error',
-            'message': 'MLB-StatsAPI library not installed',
-            'error': str(e)
-        }
-    except Exception as e:
-        return {
-            'status': 'error',
-            'message': 'MLB API test failed',
-            'error': str(e),
-            'error_type': type(e).__name__
-        }
-
-
-@app.route('/test_get_final_scores/<date>/<int:game_id>')
-def test_get_final_scores(date, game_id):
-    """Test the get_final_scores function with a specific date and game ID"""
-    try:
-        # Test the get_final_scores function
-        scores = get_final_scores(date, game_id)
-        
-        return {
-            'status': 'success',
-            'message': 'get_final_scores function executed successfully',
-            'date_tested': date,
-            'game_id_tested': game_id,
-            'scores_returned': len(scores),
-            'scores': [
-                {
-                    'team_id': score.team_id,
-                    'game_id': score.game_id,
-                    'api_game_id': score.api_game_id,
-                    'score': score.score,
-                    'date': score.date.isoformat() if score.date else None,
-                    'final': score.final
-                } for score in scores
-            ] if scores else []
-        }
-            
-    except Exception as e:
-        return {
-            'status': 'error',
-            'message': 'get_final_scores function failed',
-            'error': str(e),
-            'error_type': type(e).__name__,
-            'date_tested': date,
-            'game_id_tested': game_id
-        }
-
-
-@app.route('/all_scores')
-def all_scores():
-    scores = GameScore.query.all()
-    return '\n'.join(str(score.id) + ': ' + str(score.score) for score in scores)
-
-
-@app.route('/test_scores')
-def test_scores():
-    scores = Score.query.all()
-    return '\n'.join(str(score.id) + ': ' + str(score.score) for score in scores)
-
-@app.route('/all_gamescores')
-def all_gamescores():
-    gamescores = GameScore.query.all()
-    return '\n'.join(f'ID: {gamescore.id}, Team ID: {gamescore.team_id}, Game ID: {gamescore.game_id}, Score: {gamescore.score}, Date: {gamescore.date}' for gamescore in gamescores)
-
-
 def display_score(score):
     if score is None:
         return "N/A"
@@ -1152,7 +866,7 @@ def update_player_scores():
                     GameScore.game_id == game.id, 
                     GameScore.date >= game.start_date
                 ).all()
-                unique_scores = set(gamescore.score for gamescore in gamescores)
+                unique_scores = set(gamescore.score for gamescore in gamescores if 0 <= gamescore.score <= 13)
 
                 # Calculate the player's score
                 new_score = len(unique_scores)
@@ -1200,7 +914,8 @@ def update_scorecard():
 
                 # Loop through each existing score
                 for gamescore in existing_gamescores:
-                    print(f"Processing GameScore: {gamescore}, team_id: {gamescore.team_id}, score: {gamescore.score}")
+                    if not 0 <= gamescore.score <= 13:
+                        continue  # only 0-13 count in a 13-run pool
 
                     # Check if the score is not already in the game's run_totals
                     existing_score = TeamGameRunTotal.query.filter_by(
@@ -1267,167 +982,68 @@ import time
 from datetime import datetime, timedelta
 
 
-def get_final_scores(date, game_id):
-    print(f"get_final_scores called with date={date} and game_id={game_id}")
-    print(f"Fetching scores for {date}")
-    
-    if game_id is None:
-        print("Error: game_id is None")
-        return []
+FINAL_STATUSES = {'Final', 'Game Over', 'Completed Early'}
 
-    # Get the game ID and start_date of the 13 Run Pool game
-    game = Game.query.get(game_id)
+
+def get_final_scores(date, game_id, mlb_schedule=None):
+    """Store each team's run total for every FINISHED MLB game on `date` (MM/DD/YYYY).
+
+    Only final games count: a 13-run pool scores final run totals, so an in-progress
+    score must never be stored. Pass `mlb_schedule` to skip the API call (used in tests).
+    """
+    game = Game.query.get(game_id) if game_id is not None else None
     if not game:
-        print(f"Error: Game with ID {game_id} not found")
-        return []
-        
-    game_start_date = game.start_date
-    print(f"Game ID: {game_id}")
-    print(f"Game start date: {game_start_date}")
-
-    # Get the schedule for the specified date
-    try:
-        mlb_schedule = statsapi.schedule(date=date, sportId=1)
-    except Exception as e:
-        print(f"Error fetching MLB schedule: {e}")
+        print(f"get_final_scores: pool {game_id} not found")
         return []
 
-    # Check if there are any games scheduled for the specified date
-    if not mlb_schedule:
-        print(f"No games scheduled for {date}.")
-        return []
-    
-    # Create a list to store the scores
-    scores = []
-    date_obj = datetime.strptime(date, '%m/%d/%Y')
-
-    # Loop through each game in the schedule
-    for mlb_game in mlb_schedule:
+    if mlb_schedule is None:
         try:
-            # Get the unique game ID from the API
-            api_game_id = mlb_game['game_id']
-            print(f"API Game ID: {api_game_id}")
-            
-            # Check if the game was completed after the creation of the 13 Run Pool game
-            game_datetime = datetime.strptime(mlb_game['game_datetime'], '%Y-%m-%dT%H:%M:%SZ')
-            if game_start_date is not None and game_datetime <= game_start_date:
-                print(f"Skipping game {api_game_id} - completed before pool game start")
-                continue
-
-            # Parse the summary string to get the team names and scores
-            summary = mlb_game['summary']
-            print(f"Game summary: {summary}")
-
-            # Skip games that are "Scheduled"
-            if 'Scheduled' in summary:
-                print(f"Skipping scheduled game {api_game_id}")
-                continue
-            
-            parts = summary.split(' - ')
-            if len(parts) < 2:
-                print(f"Could not parse summary: {summary}")
-                continue
-                
-            team1_info, team2_info = parts[1].split(' @ ')
-            
-            # Check if the team info strings contain a score
-            if ' (' not in team1_info or ' (' not in team2_info:
-                print(f"Could not parse scores from summary: {summary}")
-                continue
-
-            team1_name, team1_score = team1_info.split(' (')
-            team2_name, team2_score = team2_info.split(' (', 1)
-
-            team1_name = team1_name.strip()
-            team2_name = team2_name.strip()
-            team1_score = team1_score.rstrip(')')
-            team2_score = team2_score.rstrip(') (Final)')
-
-            print(f"Team 1: {team1_name}, Score: {team1_score}")
-            print(f"Team 2: {team2_name}, Score: {team2_score}")
-
-            # Get the Team instances for the two teams
-            team1 = Team.query.filter_by(name=TEAM_NAME_MAPPING.get(team1_name)).first()
-            team2 = Team.query.filter_by(name=TEAM_NAME_MAPPING.get(team2_name)).first()
-
-            if team1 is None or team2 is None:
-                print(f"Could not find team(s) in database: {team1_name}, {team2_name}")
-                continue
-
-            # Check if GameScore instances already exist for the same team, game, date, and score
-            existing_gamescore1 = GameScore.query.filter_by(
-                team_id=team1.id, 
-                game_id=game_id, 
-                date=date_obj, 
-                api_game_id=api_game_id, 
-                score=int(team1_score)
-            ).first()
-            
-            existing_gamescore2 = GameScore.query.filter_by(
-                team_id=team2.id, 
-                game_id=game_id, 
-                date=date_obj, 
-                api_game_id=api_game_id, 
-                score=int(team2_score)
-            ).first()
-
-            # Create new GameScore instances only if they don't exist
-            if existing_gamescore1 is None:
-                try:
-                    valid, message = validate_gamescore_data(team1.id, game_id, int(team1_score), date_obj)
-                    if not valid:
-                        print(f"Validation failed for team1: {message}")
-                        continue
-
-                    gamescore1 = GameScore(
-                        team_id=team1.id, 
-                        game_id=game_id, 
-                        api_game_id=api_game_id, 
-                        score=int(team1_score), 
-                        date=date_obj
-                    )
-                    print(f"Adding GameScore to database: {gamescore1}")
-                    db.session.add(gamescore1)
-                    scores.append(gamescore1)
-                except Exception as e:
-                    print(f"Error creating GameScore for team1: {e}")
-                    continue
-
-            if existing_gamescore2 is None:
-                try:
-                    valid, message = validate_gamescore_data(team2.id, game_id, int(team2_score), date_obj)
-                    if not valid:
-                        print(f"Validation failed for team2: {message}")
-                        continue
-
-                    gamescore2 = GameScore(
-                        team_id=team2.id, 
-                        game_id=game_id, 
-                        api_game_id=api_game_id, 
-                        score=int(team2_score), 
-                        date=date_obj
-                    )
-                    print(f"Adding GameScore to database: {gamescore2}")
-                    db.session.add(gamescore2)
-                    scores.append(gamescore2)
-                except Exception as e:
-                    print(f"Error creating GameScore for team2: {e}")
-                    continue
-
+            mlb_schedule = statsapi.schedule(date=date, sportId=1)
         except Exception as e:
-            print(f"Error processing MLB game: {e}")
+            print(f"Error fetching MLB schedule for {date}: {e}")
+            return []
+
+    date_obj = datetime.strptime(date, '%m/%d/%Y')
+    teams_by_abbrev = {t.name: t for t in Team.query.all()}
+    scores = []
+
+    for mlb_game in mlb_schedule or []:
+        try:
+            if mlb_game.get('status') not in FINAL_STATUSES:
+                continue  # scheduled, in progress, postponed or suspended
+
+            game_datetime = datetime.strptime(mlb_game['game_datetime'], '%Y-%m-%dT%H:%M:%SZ')
+            if game.start_date is not None and game_datetime <= game.start_date:
+                continue  # played before this pool started
+
+            api_game_id = mlb_game['game_id']
+            for side in ('away', 'home'):
+                abbrev = TEAM_NAME_MAPPING.get(mlb_game[f'{side}_name'])
+                team = teams_by_abbrev.get(abbrev)
+                if team is None:
+                    print(f"Unknown team name from MLB: {mlb_game[f'{side}_name']!r}")
+                    continue
+                runs = int(mlb_game[f'{side}_score'])
+                exists = GameScore.query.filter_by(
+                    team_id=team.id, game_id=game_id, api_game_id=api_game_id
+                ).first()
+                if exists:
+                    continue
+                gamescore = GameScore(team_id=team.id, game_id=game_id, api_game_id=api_game_id,
+                                      score=runs, date=date_obj, final=True)
+                db.session.add(gamescore)
+                scores.append(gamescore)
+        except Exception as e:
+            print(f"Error processing MLB game {mlb_game.get('game_id')}: {e}")
             continue
 
-    # Commit all changes at once
     if scores:
         try:
             db.session.commit()
-            print(f"Successfully committed {len(scores)} new GameScore instances")
         except Exception as e:
-            print(f"Failed to commit GameScore changes: {e}")
+            print(f"Failed to commit scores: {e}")
             db.session.rollback()
             return []
-
     return scores
 
 import threading
@@ -1587,13 +1203,19 @@ def job():
     try:
         print(f"Running job at {datetime.now()}")
         # Get the current date and format it as "MM/DD/YYYY"
-        current_date = (datetime.now() - timedelta(days=1)).strftime('%m/%d/%Y')
+        # Yesterday catches late West Coast finals; today gets games as they end.
+        dates = [(datetime.now() - timedelta(days=d)).strftime('%m/%d/%Y') for d in (1, 0)]
 
         with app.app_context():
-            # Get all games
-            games = Game.query.all()
-            for game in games:
-                get_final_scores(current_date, game.id)
+            active_pools = Game.query.filter_by(status="active").all()
+            for d in dates:
+                try:
+                    day_schedule = statsapi.schedule(date=d, sportId=1)
+                except Exception as e:
+                    print(f"Error fetching MLB schedule for {d}: {e}")
+                    continue
+                for pool in active_pools:
+                    get_final_scores(d, pool.id, mlb_schedule=day_schedule)
             update_scorecard()  # Move this line outside of the loop
             update_player_scores()  # Update player scores after fetching the MLB scores
             
@@ -1630,6 +1252,21 @@ def job():
     finally:
         # Release the lock
         job_lock.release()
+
+import hmac
+from datetime import timezone
+
+
+@app.route('/cron/update-scores', methods=['POST'])
+def cron_update_scores():
+    """Called every 15 minutes by the GitHub Actions workflow. Needs the CRON_SECRET header."""
+    expected = os.getenv('CRON_SECRET', '')
+    given = request.headers.get('X-Cron-Secret', '')
+    if not expected or not hmac.compare_digest(given, expected):
+        return {'status': 'forbidden'}, 403
+    job()
+    return {'status': 'ok', 'ran_at': datetime.now(timezone.utc).isoformat()}
+
 
 def start_scheduler():
     # Check if the job is already scheduled

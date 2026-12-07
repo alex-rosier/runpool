@@ -1,0 +1,22 @@
+name: Update pool scores
+
+on:
+  schedule:
+    # Every 15 minutes, March through October (UTC). Off-season runs would do nothing.
+    - cron: '*/15 * * 3-10 *'
+  workflow_dispatch: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger score update
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL || 'https://pooldraft.co' }}
+        run: |
+          code=$(curl -s -o /tmp/out.json -w '%{http_code}' -X POST \
+            -H "X-Cron-Secret: $CRON_SECRET" --max-time 240 "$APP_URL/cron/update-scores")
+          cat /tmp/out.json; echo
+          test "$code" = "200"
