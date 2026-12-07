@@ -1320,6 +1320,9 @@ def reset_password(token):
         return redirect(url_for('forgot_password'))
     if request.method == 'POST':
         new_password = request.form.get('new_password') or ''
+        if new_password != (request.form.get('confirm_password') or ''):
+            flash("The passwords don't match. Please try again.", 'error')
+            return render_template('reset_password.html', token=token)
         if policy.test(new_password):
             flash('Password is not strong enough. Please choose a stronger password.', 'error')
             return render_template('reset_password.html', token=token)

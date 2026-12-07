@@ -41,3 +41,4 @@ Flask + SQLAlchemy 1.4 in one file (`app.py`), Jinja templates, MLB-StatsAPI, Re
 - 2026-12-07: Alex attached persistent storage for the database on Render. Deploy test: tracker data must survive a redeploy.
 - 2026-12-07: Homepage: league band removed; 'What is a 13 run pool?'; hero shows Dana hitting 13 then a 'Dana won the pool!' trophy toast (CSS only, reduced-motion safe). Create-pool loading screen: bat swing + ball runs the 0-13 cells, 2.7 s minimum. MAIL_SERVER / MAIL_PORT env vars (default Gmail; works with Resend SMTP).
 - 2026-12-07: /privacy page (accounts, pools, GA, AdSense cookies + opt-outs, Render/Google/Resend, no money, deletion by email to hello@pooldraft.co). Footer links Privacy + Contact; in sitemap. Email via Resend (Alex set env vars); DNS records go in Namecheap.
+- 2026-12-07: Reset + forgot password pages rebuilt as centered cards (.pd-auth in brand.css); reset needs a matching confirm field (checked in browser and on the server).

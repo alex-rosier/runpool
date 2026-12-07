@@ -126,3 +126,18 @@ def test_no_fake_social_proof(setup):
 
 def test_session_cookie_blocks_cross_site_posts():
     assert app.config['SESSION_COOKIE_SAMESITE'] == 'Lax'
+
+
+def test_reset_requires_matching_passwords(setup):
+    c, ids = setup
+    with app.app_context():
+        user = User.query.get(ids['other'])
+        token = user.get_reset_token()
+        old = user.password
+    c.post(f'/reset_password/{token}', data={'new_password': 'newpass123', 'confirm_password': 'different1'})
+    with app.app_context():
+        assert User.query.get(ids['other']).password == old
+    r = c.post(f'/reset_password/{token}', data={'new_password': 'newpass123', 'confirm_password': 'newpass123'})
+    assert r.status_code == 302
+    with app.app_context():
+        assert User.query.get(ids['other']).password != old
