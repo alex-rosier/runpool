@@ -2,24 +2,7 @@
 {% block title %}13 Run Pool History: Every MLB Season Since 2000, Simulated | PoolDraft{% endblock %}
 {% block description %}We replayed {{ "{:,}".format(h.pools_simulated) }} 13 run pools across every MLB season since 2000. The typical pool lasts {{ h.days_to_winner.median }} days, 13 is the hardest number, and some teams win 10x more often than others.{% endblock %}
 {% block content %}
-<style>
-  .hist { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.55; }
-  .hist h1 { font-size: 2rem; margin-bottom: .25rem; }
-  .hist .lede { font-size: 1.1rem; color: #444; }
-  .hist h2 { font-size: 1.35rem; margin-top: 2.2rem; }
-  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0; }
-  .stat { border: 1px solid #dde3ee; border-radius: 10px; padding: 14px; background: #f8fafd; }
-  .stat .num { font-size: 1.8rem; font-weight: 700; color: #1f3a93; }
-  .stat .lbl { font-size: .9rem; color: #555; }
-  .hist table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
-  .hist th, .hist td { padding: 6px 8px; border-bottom: 1px solid #e6e9ef; text-align: left; }
-  .hist td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .bar { height: 10px; background: #1f3a93; border-radius: 5px; min-width: 2px; }
-  .cta { margin: 28px 0; padding: 18px; border-radius: 10px; background: #1f3a93; color: #fff; }
-  .cta a { color: #fff; font-weight: 700; text-decoration: underline; }
-  .note { font-size: .85rem; color: #666; }
-</style>
-<div class="hist">
+<div class="hist content-page">
   <h1>13 Run Pool History: Every Season Since 2000</h1>
   <p class="lede">We replayed every MLB regular season from 2000 to 2025 as a 13 run pool, starting a new pool on every day of each season: {{ "{:,}".format(h.pools_simulated) }} pools in all. Here is how long they last, which numbers hold everyone up, and which teams you want.</p>
 

@@ -70,3 +70,22 @@ def test_history_page_renders_and_is_in_sitemap(client):
     assert html.count('<tr><td>') >= 30 + 14  # all 30 teams and every run total
     assert 'noindex' not in html
     assert '/13-run-pool-history' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_rules_page(client):
+    r = client.get('/13-run-pool-rules')
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200 and 'FAQPage' in html and 'Tiebreakers' in html
+
+
+def test_every_team_page_renders(client):
+    for name, slug in appmod.app.jinja_env.globals.get('team_links', []) or [(None, appmod.team_slug(t)) for t in appmod.TEAM_NAMES]:
+        r = client.get(f'/13-run-pool/{slug}')
+        assert r.status_code == 200, slug
+        assert 'Retrosheet' in r.get_data(as_text=True)
+    assert client.get('/13-run-pool/not-a-team').status_code == 404
+
+
+def test_sitemap_lists_team_and_rules_pages(client):
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert '/13-run-pool-rules' in xml and '/13-run-pool/new-york-yankees' in xml and '/13-run-pool/st-louis-cardinals' in xml
