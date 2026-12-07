@@ -1,0 +1,26 @@
+<footer class="pd-footer">
+  <div class="pd-footer-inner">
+    <div class="pd-footer-cols">
+      <div>
+        <a class="pd-footer-brand" href="{{ url_for('home') }}">PoolDraft</a>
+        <p>Free 13 run baseball pools that score themselves.</p>
+        <a class="pd-footer-cta" href="{{ url_for('start') }}">Start a pool</a>
+      </div>
+      <div>
+        <h4>Play</h4>
+        <a href="{{ url_for('rules_page') }}">13 run pool rules</a>
+        <a href="{{ url_for('guide_page') }}">How to run a 13 run pool</a>
+        <a href="{{ url_for('printable_sheet') }}">Printable 13 run pool sheet</a>
+        <a href="{{ url_for('standings_today') }}">13 run pool standings today</a>
+      </div>
+      <div>
+        <h4>Teams and odds</h4>
+        <a href="{{ url_for('history_page') }}">13 run pool odds by team</a>
+        <a href="{{ url_for('team_page', slug='toronto-blue-jays') }}">Toronto Blue Jays</a>
+        <a href="{{ url_for('team_page', slug='new-york-yankees') }}">New York Yankees</a>
+        <a href="{{ url_for('team_page', slug='los-angeles-dodgers') }}">Los Angeles Dodgers</a>
+      </div>
+    </div>
+    <p class="pd-footer-fine">PoolDraft runs the game for entertainment. It never handles entry fees or prizes. Historical data was obtained free of charge from and is copyrighted by Retrosheet.</p>
+  </div>
+</footer>

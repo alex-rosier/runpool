@@ -15,6 +15,7 @@ from flask_login import LoginManager, UserMixin, login_user, login_required, log
 from flask_bcrypt import Bcrypt
 from datetime import datetime, date, timedelta
 import secrets
+import threading
 import pdp
 import json
 
@@ -307,6 +308,18 @@ class TeamGameRunTotal(db.Model):
 
 
 
+class LeagueScore(db.Model):
+    """One row per team per final regular-season MLB game, for the public tracker."""
+    __tablename__ = 'league_score'
+    id = db.Column(db.Integer, primary_key=True)
+    game_pk = db.Column(db.Integer, nullable=False)
+    game_date = db.Column(db.Date, nullable=False, index=True)
+    season = db.Column(db.Integer, nullable=False, index=True)
+    team = db.Column(db.String(8), nullable=False)
+    runs = db.Column(db.Integer, nullable=False)
+    __table_args__ = (db.UniqueConstraint('game_pk', 'team', name='uq_league_score_game_team'),)
+
+
 def create_tables():
     db.create_all()
     if not Team.query.first():
@@ -369,7 +382,18 @@ def redirect_to_canonical_host():
 
 @app.context_processor
 def inject_analytics():
-    return {'ga_measurement_id': GA_MEASUREMENT_ID}
+    return {'ga_measurement_id': GA_MEASUREMENT_ID,
+            # AdSense: set ADSENSE_CLIENT (ca-pub-...) once the site is approved; ADSENSE_SLOT for manual units.
+            'adsense_client': os.getenv('ADSENSE_CLIENT', ''), 'adsense_slot': os.getenv('ADSENSE_SLOT', '')}
+
+
+@app.route('/ads.txt')
+def ads_txt():
+    client = os.getenv('ADSENSE_CLIENT', '')
+    if not client:
+        return '', 404
+    pub = client.replace('ca-', '', 1)
+    return f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", 200, {'Content-Type': 'text/plain'}
 
 
 @app.route('/robots.txt')
@@ -383,7 +407,8 @@ def robots_txt():
     return body, 200, {'Content-Type': 'text/plain'}
 
 
-SITEMAP_PATHS = ['/home', '/13-run-pool-rules', '/13-run-pool-history', '/register_email', '/login']
+SITEMAP_PATHS = ['/home', '/start', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
+                 '/13-run-pool-sheet', '/13-run-pool-history']
 
 
 @app.route('/sitemap.xml')
@@ -478,6 +503,175 @@ def team_page(slug):
 def rules_page():
     h = load_history()
     return render_template('rules.html', h=h)
+
+
+@app.route('/how-to-run-a-13-run-pool')
+def guide_page():
+    return render_template('guide.html', h=load_history())
+
+
+@app.route('/13-run-pool-sheet')
+def printable_sheet():
+    """Free printable 13 run pool sheet (all 30 teams, 0-13 grid). Lead magnet for 'template' searches."""
+    title = (request.args.get('name') or '').strip()[:60]
+    teams = sorted(TEAM_NAMES.values())
+    return render_template('sheet.html', title=title, teams=teams)
+
+
+# ---------------------------------------------------------------------------
+# League-wide tracker: every MLB team's 13 run card, run as back-to-back pools
+# from Opening Day. Powers /13-run-pool-standings-today. Separate from user pools.
+# ---------------------------------------------------------------------------
+
+def store_league_schedule(mlb_schedule):
+    """Save final regular-season results from a statsapi.schedule() list. Returns rows added."""
+    added = 0
+    for g in mlb_schedule or []:
+        try:
+            if g.get('status') not in FINAL_STATUSES or g.get('game_type', 'R') != 'R':
+                continue
+            gdate = datetime.strptime(g['game_date'], '%Y-%m-%d').date()
+            for side in ('away', 'home'):
+                abbrev = TEAM_NAME_MAPPING.get(g[f'{side}_name'])
+                if not abbrev:
+                    continue
+                if LeagueScore.query.filter_by(game_pk=g['game_id'], team=abbrev).first():
+                    continue
+                db.session.add(LeagueScore(game_pk=g['game_id'], game_date=gdate, season=gdate.year,
+                                           team=abbrev, runs=int(g[f'{side}_score'])))
+                added += 1
+        except Exception as e:
+            print(f"League tracker: skipped game {g.get('game_id')}: {e}")
+    db.session.commit()
+    return added
+
+
+def update_league_scores(season=None, today=None):
+    """Fetch finals from the last stored day (or the season's start) through today in ONE API call."""
+    today = today or datetime.now().date()
+    season = season or today.year
+    last = db.session.query(db.func.max(LeagueScore.game_date)).filter(LeagueScore.season == season).scalar()
+    start = last or date(season, 2, 15)
+    end = min(today, date(season, 11, 15))
+    if start > end:
+        return 0
+    try:
+        sched = statsapi.schedule(start_date=start.strftime('%m/%d/%Y'), end_date=end.strftime('%m/%d/%Y'), sportId=1)
+    except Exception as e:
+        print(f"League tracker fetch failed: {e}")
+        return 0
+    return store_league_schedule(sched)
+
+
+_league_backfill = {'started': set()}
+_league_lock = threading.Lock()
+
+
+def ensure_league_season(season):
+    """First visit with no data for a season: backfill it in a background thread (one API call)."""
+    if LeagueScore.query.filter_by(season=season).first():
+        return True
+    with _league_lock:
+        if season in _league_backfill['started']:
+            return False
+        _league_backfill['started'].add(season)
+
+    def run():
+        with app.app_context():
+            try:
+                update_league_scores(season=season, today=min(datetime.now().date(), date(season, 11, 15)))
+            except Exception as e:
+                print(f"League backfill failed: {e}")
+                _league_backfill['started'].discard(season)
+    threading.Thread(target=run, daemon=True).start()
+    return False
+
+
+def league_pools(rows):
+    """Replay a season as back-to-back 13 run pools.
+
+    rows: (game_date, team, runs) sorted by date. Pool 1 starts on Opening Day. When a team
+    collects 0-13, the pool ends that day (ties: fewest games, then all tied teams share it)
+    and the next pool starts the following day. Returns (finished_pools, current_pool).
+    """
+    by_day = {}
+    for d, team, runs in rows:
+        by_day.setdefault(d, []).append((team, runs))
+    days = sorted(by_day)
+    finished, i = [], 0
+    while i < len(days):
+        start = days[i]
+        hits, gp, first_seen = {}, {}, {}
+        done = None
+        while i < len(days):
+            d = days[i]
+            for team, runs in by_day[d]:
+                gp[team] = gp.get(team, 0) + 1
+                if 0 <= runs <= 13:
+                    h = hits.setdefault(team, set())
+                    if runs not in h:
+                        h.add(runs)
+                        first_seen.setdefault(team, {})[runs] = d
+            complete = [t for t in hits if len(hits[t]) == 14]
+            i += 1
+            if complete:
+                best = min(gp[t] for t in complete)
+                winners = sorted(t for t in complete if gp[t] == best)
+                done = {'start': start, 'end': d, 'winners': winners, 'games': best,
+                        'days': (d - start).days + 1}
+                break
+        pool = {'start': start, 'hits': hits, 'gp': gp, 'first_seen': first_seen,
+                'last_day': days[i - 1] if i else start}
+        if done:
+            pool.update(done)
+            finished.append(pool)
+        else:
+            return finished, pool
+    return finished, None
+
+
+def league_board(pool, latest_day):
+    teams = sorted(set(TEAM_NAME_MAPPING.values()))
+    board = []
+    for t in teams:
+        hits = pool['hits'].get(t, set()) if pool else set()
+        new = {n for n, d in (pool['first_seen'].get(t, {}) if pool else {}).items() if d == latest_day}
+        board.append({'abbrev': t, 'team': ABBREV_TO_FULL.get(t, t), 'hits': hits, 'new': new,
+                      'count': len(hits), 'gp': pool['gp'].get(t, 0) if pool else 0,
+                      'missing': [n for n in range(14) if n not in hits]})
+    board.sort(key=lambda r: (-r['count'], r['gp'], r['team']))
+    prev, rank = None, 0
+    for i, r in enumerate(board):
+        if (r['count'], r['gp']) != prev:
+            rank, prev = i + 1, (r['count'], r['gp'])
+        r['rank'] = rank
+    for r in board:
+        r['tied'] = sum(1 for x in board if x['rank'] == r['rank']) > 1
+    return board
+
+
+@app.route('/13-run-pool-standings-today')
+def standings_today():
+    """Public, indexable, updates every 20 minutes in season: the whole league as one running pool."""
+    today = datetime.now().date()
+    in_season = 3 <= today.month <= 10
+    season = today.year if in_season else (today.year - 1 if today.month < 3 else today.year)
+    if in_season and not LeagueScore.query.filter_by(season=season).first() and today < date(season, 4, 1):
+        season -= 1  # before the first final of the year, show last season
+    ready = ensure_league_season(season)
+    rows = (db.session.query(LeagueScore.game_date, LeagueScore.team, LeagueScore.runs)
+            .filter(LeagueScore.season == season).order_by(LeagueScore.game_date).all())
+    finished, current = league_pools(rows)
+    latest_day = rows[-1][0] if rows else None
+    shown = current or (finished[-1] if finished else None)
+    board = league_board(shown, latest_day)
+    last_night = []
+    if latest_day:
+        last_night = sorted(((ABBREV_TO_FULL.get(t, t), r) for d, t, r in rows if d == latest_day), key=lambda x: x[0])
+    season_over = bool(rows) and (not in_season or season < today.year)
+    return render_template('standings_today.html', season=season, ready=ready or bool(rows), board=board,
+                           current=current, finished=finished, latest_day=latest_day, last_night=last_night,
+                           season_over=season_over, today=today)
 
 
 @app.route('/admin/stats')
@@ -614,7 +808,7 @@ def is_pool_owner(game):
 @login_required
 def create_game():
     if request.method == 'POST':
-        pool_name = request.form['pool_name']
+        pool_name = request.form['pool_name'].strip()[:100]
         start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d')
         current_user_team_id = request.form['team_id']
         player_names = request.form.getlist('player_names[]')
@@ -624,6 +818,14 @@ def create_game():
         all_team_ids = [current_user_team_id] + [
             tid for name, tid in zip(player_names, team_ids) if name.strip()
         ]
+        valid_ids = {str(t.id) for t in Team.query.all()}
+        named = [(n.strip()[:80], tid) for n, tid in zip(player_names, team_ids) if n.strip()]
+        if (len(named) > 29 or any(str(tid) not in valid_ids for tid in all_team_ids)
+                or not pool_name.strip()):
+            teams = Team.query.all()
+            flash('Every player needs a different team, and a pool can have at most 30 players.', 'error')
+            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
+            return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
         if len(all_team_ids) != len(set(all_team_ids)):
             teams = Team.query.all()
             flash('Each team can only be picked once. Please assign unique teams to all players.', 'error')
@@ -643,10 +845,10 @@ def create_game():
         db.session.add(current_user_player)
 
         # Create additional players and add them to the game
-        for name, team_id in zip(player_names, team_ids):
-            if name.strip():  # Only process non-empty names
+        for name, team_id in named:
+            if name:
                 # Create NonRegisteredPlayer first
-                non_registered_player = NonRegisteredPlayer(name=name.strip(), team_id=team_id)
+                non_registered_player = NonRegisteredPlayer(name=name, team_id=team_id)
                 db.session.add(non_registered_player)
                 db.session.flush()  # Get the ID without committing
                 
@@ -701,9 +903,8 @@ def create_game():
                 print(f"Warning: Could not fetch historical scores for new game: {score_error}")
                 # Don't fail the game creation if score fetching fails
             
-            flash(f'Game created successfully!', 'success')
-            # Redirect to the scorecard page with the new game token
-            return redirect(url_for('view_scorecard', game_token=game.token))
+            # Straight to the standings with the share panel open: sharing is the next job.
+            return redirect(url_for('view_scorecard', game_token=game.token, created=1))
         except Exception as e:
             print(f"Failed to commit changes to game creation: {e}")
             db.session.rollback()
@@ -817,9 +1018,85 @@ def view_scorecard(game_token):
         through = min(today, latest_date) if latest_date else today
         day_number = (through - game.start_date.date()).days + 1
     any_new = any(r['new'] for r in rows)
+    is_owner = is_pool_owner(game)
+    headline = f"{winner['name']} won with the {winner['team']}." if winner else standings_headline(game, rows)
     return render_template('scorecard.html', game=game, rows=rows, latest_date=latest_date, winner=winner,
-                           started=started, day_number=day_number, any_new=any_new,
-                           is_owner=is_pool_owner(game), show_ads=bool(os.getenv('ADS_ENABLED')))
+                           started=started, day_number=day_number, any_new=any_new, headline=headline,
+                           just_created=bool(request.args.get('created')) and is_owner,
+                           is_owner=is_owner, show_ads=bool(os.getenv('ADS_ENABLED')))
+
+
+OG_FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'fonts')
+
+
+def render_standings_card(title, subtitle, rows, footer='pooldraft.co'):
+    """1200x630 PNG for link previews (iMessage, Slack, WhatsApp...). rows: dicts with name, team, hits, new, count."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw, ImageFont
+    W, H = 1200, 630
+    ink, green, mint, newc, empty, muted = (11, 27, 43), (11, 125, 62), (61, 220, 132), (166, 232, 92), (30, 57, 84), (169, 189, 209)
+    img = Image.new('RGB', (W, H), ink)
+    d = ImageDraw.Draw(img)
+    bold = lambda size: ImageFont.truetype(os.path.join(OG_FONT_DIR, 'Inter-ExtraBold.otf'), size)
+    med = lambda size: ImageFont.truetype(os.path.join(OG_FONT_DIR, 'Inter-Medium.otf'), size)
+
+    def fit(text, font, width):
+        while d.textlength(text, font=font) > width and len(text) > 1:
+            text = text[:-2] + '…'
+        return text
+    d.text((60, 44), 'PoolDraft', font=bold(30), fill=mint)
+    d.text((60, 92), fit(title, bold(58), 1080), font=bold(58), fill=(255, 255, 255))
+    d.text((60, 166), fit(subtitle, med(28), 1080), font=med(28), fill=muted)
+    y, cell, gap = 228, 36, 5
+    grid_x = W - 60 - 14 * cell - 13 * gap - 90
+    for r in rows[:5]:
+        d.rounded_rectangle((44, y - 8, W - 44, y + 62), radius=16, fill=(19, 40, 61))
+        d.text((64, y + 2), fit(r['name'], bold(26), grid_x - 90), font=bold(26), fill=(255, 255, 255))
+        d.text((64, y + 33), fit(r['team'], med(19), grid_x - 90), font=med(19), fill=muted)
+        for n in range(14):
+            x = grid_x + n * (cell + gap)
+            fill, tc = (empty, (127, 149, 171))
+            if n in r['new']:
+                fill, tc = newc, (16, 49, 10)
+            elif n in r['hits']:
+                fill, tc = green, (255, 255, 255)
+            d.rounded_rectangle((x, y + 9, x + cell, y + 9 + cell), radius=7, fill=fill)
+            t = str(n)
+            d.text((x + (cell - d.textlength(t, font=bold(16))) / 2, y + 17), t, font=bold(16), fill=tc)
+        cnt = f"{r['count']}/14"
+        d.text((W - 64 - d.textlength(cnt, font=bold(28)), y + 12), cnt, font=bold(28), fill=(255, 255, 255))
+        y += 78
+    if not rows:
+        d.text((60, 260), 'Standings fill in after the first final score.', font=med(30), fill=muted)
+    d.text((60, H - 56), footer, font=med(22), fill=muted)
+    buf = BytesIO()
+    img.save(buf, 'PNG', optimize=True)
+    return buf.getvalue()
+
+
+@app.route('/game/<string:game_token>/preview.png')
+def scorecard_preview_image(game_token):
+    game = Game.query.filter_by(token=game_token).first_or_404()
+    rows, latest_date = build_standings(game)
+    sub = f"{len(rows)} player{'s' if len(rows) != 1 else ''}"
+    if latest_date:
+        sub += f" · Scores through {latest_date.strftime('%b %-d')}"
+    elif game.start_date:
+        sub += f" · Starts {game.start_date.strftime('%b %-d, %Y')}"
+    png = render_standings_card(game.pool_name, sub, rows, footer='Live standings · pooldraft.co')
+    return png, 200, {'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=900'}
+
+
+def standings_headline(game, rows):
+    """One line for link previews: who's leading, in plain words."""
+    if not rows or rows[0]['count'] == 0:
+        return 'Live 13 run pool standings. Updated after every final.'
+    lead = [r for r in rows if r['rank'] == 1]
+    r = lead[0]
+    if len(lead) > 1:
+        return f"{len(lead)} players tied for the lead with {r['count']} of 14 numbers."
+    need = ', '.join(str(n) for n in r['missing'])
+    return f"{r['name']} ({r['team']}) leads with {r['count']} of 14" + (f", needs {need}." if need else ".")
 
 
 def view_scorecard_classic(game):
@@ -865,11 +1142,24 @@ def add_player(game_id):
     return redirect(url_for('view_game', game_id=game.id))
 
 
+@app.route('/start')
+def start():
+    """One 'Start a pool' button everywhere. Signed in: straight to setup. Otherwise: Google or email."""
+    if current_user.is_authenticated:
+        return redirect(url_for('create_game'))
+    return render_template('start.html')
+
+
 @app.route('/home')
 def home():
     if current_user.is_authenticated:
         return redirect(url_for('dashboard'))
-    return render_template('home.html')
+    if request.args.get('classic'):
+        return render_template('home_classic.html')
+    teams = load_team_stats()['teams']
+    top = sorted(TEAM_NAMES, key=lambda t: -teams[t]['win_share_recent'])[:3]
+    top_teams = [{'name': TEAM_NAMES[t], 'slug': team_slug(t), 'share': teams[t]['win_share_recent']} for t in top]
+    return render_template('home.html', top_teams=top_teams)
 
 
 @app.route('/user_profile', methods=['GET', 'POST'])
@@ -1185,6 +1475,10 @@ def cron_update_scores():
 
     try:
         results = run_score_update_pipeline()
+        try:
+            results['league_rows_added'] = update_league_scores()
+        except Exception as e:
+            results['league_error'] = str(e)
         return {'status': 'success', **results}
     except Exception as e:
         return {'status': 'error', 'message': str(e)}, 500
@@ -1370,9 +1664,18 @@ def get_final_scores(date, game_id, mlb_schedule=None):
             if mlb_game.get('status') not in FINAL_STATUSES:
                 continue  # scheduled, in progress, postponed or suspended
 
-            game_datetime = datetime.strptime(mlb_game['game_datetime'], '%Y-%m-%dT%H:%M:%SZ')
-            if game.start_date is not None and game_datetime <= game.start_date:
-                continue  # played before this pool started
+            if mlb_game.get('game_type', 'R') != 'R':
+                continue  # spring training, exhibitions and postseason don't count; pools are regular season only
+            if game.start_date is not None:
+                if mlb_game.get('game_date'):
+                    # MLB's official (local) game date. The UTC start time can roll past midnight
+                    # for a night game, which would wrongly count a game played the day before the pool started.
+                    if datetime.strptime(mlb_game['game_date'], '%Y-%m-%d').date() < game.start_date.date():
+                        continue
+                else:
+                    game_datetime = datetime.strptime(mlb_game['game_datetime'], '%Y-%m-%dT%H:%M:%SZ')
+                    if game_datetime <= game.start_date:
+                        continue  # played before this pool started
 
             api_game_id = mlb_game['game_id']
             for side in ('away', 'home'):

@@ -98,6 +98,18 @@
                     </div>
                 </div>
             </div>
+            <details class="wizard-paste" id="wizard-paste">
+                <summary>Have a list? Paste all the names at once</summary>
+                <textarea id="wizard-paste-names" class="wizard-input" rows="5" placeholder="One name per line, or separated by commas"></textarea>
+                <div class="wizard-paste-actions">
+                    <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardPasteNames()">Add these names</button>
+                </div>
+            </details>
+            <div class="wizard-random" id="wizard-random" hidden>
+                <span id="wizard-random-text"></span>
+                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardRandomTeams()">Randomly assign open teams</button>
+            </div>
+            <span id="wizard-players-error" class="wizard-error" role="alert" aria-live="polite"></span>
             <div class="wizard-actions">
                 <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()"><span class="wizard-back-arrow">&larr;</span> Back</button>
                 <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardPlayersDone()">Review your pool</button>
@@ -206,19 +218,15 @@
     function showError(fieldId, message) {
         var input = document.getElementById(fieldId);
         var errorEl = document.getElementById(fieldId + '-error');
-        if (input && errorEl) {
-            input.classList.add('wizard-input-error');
-            errorEl.textContent = message;
-        }
+        if (input) input.classList.add('wizard-input-error');
+        if (errorEl) errorEl.textContent = message;
     }
 
     function clearError(fieldId) {
         var input = document.getElementById(fieldId);
         var errorEl = document.getElementById(fieldId + '-error');
-        if (input && errorEl) {
-            input.classList.remove('wizard-input-error');
-            errorEl.textContent = '';
-        }
+        if (input) input.classList.remove('wizard-input-error');
+        if (errorEl) errorEl.textContent = '';
     }
 
     function clearAllErrorsInStep(step) {
@@ -327,7 +335,7 @@
         var taken = new Set();
         if (state.team_id) taken.add(state.team_id);
         state.additionalPlayers.forEach(function(p) {
-            if (p.team_id) taken.add(p.team_id);
+            if (p.team_id) taken.add(String(p.team_id));
         });
         return taken;
     }
@@ -351,11 +359,26 @@
 
             var row = document.createElement('div');
             row.className = 'wizard-roster-row';
+            var teamCell = escapeHtml(fullTeamName);
+            if (!p.team_id) {
+                var takenNow = getTakenTeamIds();
+                teamCell = '<select class="wizard-select wizard-row-team" onchange="window.wizardSetTeam(' + i + ', this.value)" aria-label="Team for ' + escapeHtml(p.name) + '"><option value="">Pick a team</option>' +
+                    TEAMS.filter(function(t) { return !takenNow.has(String(t.id)); }).map(function(t) {
+                        return '<option value="' + t.id + '">' + escapeHtml(t.fullName || t.name) + '</option>';
+                    }).join('') + '</select>';
+            }
             row.innerHTML = '<span class="wizard-roster-row-name">' + escapeHtml(p.name) + '</span>' +
-                '<span class="wizard-roster-row-team">' + escapeHtml(fullTeamName) + '</span>' +
+                '<span class="wizard-roster-row-team">' + teamCell + '</span>' +
                 '<button type="button" class="wizard-remove-player" onclick="window.wizardRemovePlayer(' + i + ')" aria-label="Remove ' + escapeHtml(p.name) + '">×</button>';
             list.appendChild(row);
         });
+
+        var missing = state.additionalPlayers.filter(function(p) { return !p.team_id; }).length;
+        var randomBox = document.getElementById('wizard-random');
+        if (randomBox) {
+            randomBox.hidden = missing === 0;
+            document.getElementById('wizard-random-text').textContent = missing + (missing === 1 ? ' player needs a team.' : ' players need a team.');
+        }
 
         var taken = getTakenTeamIds();
         var sel = document.getElementById('wizard-player-team');
@@ -400,6 +423,10 @@
         }
         if (hasError) return;
 
+        if (state.additionalPlayers.length >= MAX_OTHERS) {
+            showError('wizard-player-name', 'A pool has 30 teams, so it can have 30 players.');
+            return;
+        }
         var taken = getTakenTeamIds();
         if (taken.has(teamId)) {
             showError('wizard-player-team', 'That team is already taken.');
@@ -412,9 +439,52 @@
         renderPlayersList();
     }
 
+    var MAX_OTHERS = 29; // 30 MLB teams, one is the organizer's
+
+    window.wizardSetTeam = function(index, teamId) {
+        state.additionalPlayers[index].team_id = teamId;
+        renderPlayersList();
+    };
+
+    function wizardPasteNames() {
+        clearError('wizard-players');
+        var box = document.getElementById('wizard-paste-names');
+        var names = box.value.split(/[\n,;\t]+/).map(function(n) { return n.trim(); }).filter(Boolean);
+        var room = MAX_OTHERS - state.additionalPlayers.length;
+        if (names.length > room) {
+            showError('wizard-players', 'A pool has 30 teams, so only the first ' + room + ' names were added.');
+            names = names.slice(0, room);
+        }
+        names.forEach(function(n) { state.additionalPlayers.push({ name: n.slice(0, 80), team_id: '' }); });
+        box.value = '';
+        document.getElementById('wizard-paste').open = false;
+        renderPlayersList();
+    }
+
+    function wizardRandomTeams() {
+        var taken = getTakenTeamIds();
+        var open = TEAMS.map(function(t) { return String(t.id); }).filter(function(id) { return !taken.has(id); });
+        for (var i = open.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = open[i]; open[i] = open[j]; open[j] = tmp;
+        }
+        state.additionalPlayers.forEach(function(p) {
+            if (!p.team_id && open.length) p.team_id = open.pop();
+        });
+        renderPlayersList();
+    }
+
     function wizardPlayersDone() {
+        clearError('wizard-players');
+        var missing = state.additionalPlayers.filter(function(p) { return !p.team_id; }).length;
+        if (missing) {
+            showError('wizard-players', 'Give every player a team first. Pick one for each, or use "Randomly assign open teams".');
+            return;
+        }
         goToStep(6);
     }
+    window.wizardPasteNames = wizardPasteNames;
+    window.wizardRandomTeams = wizardRandomTeams;
 
     function renderReviewCard() {
         var container = document.getElementById('wizard-review-card');
