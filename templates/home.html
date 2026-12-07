@@ -1,52 +1,138 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoolDraft: Free 13 Run Pool App for Your Office or Friends</title>
+<meta name="description" content="Run your 13 run baseball pool without the spreadsheet. Assign teams, share one link, and PoolDraft scores every MLB final for you, all season. Free; players don't need an account.">
+<link rel="canonical" href="https://pooldraft.co/home">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+{% if ga_measurement_id %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');</script>
+{% endif %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+ {"@type":"Question","name":"Is PoolDraft free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Creating and running a pool is free, for up to 30 players."}},
+ {"@type":"Question","name":"Do my players need an account?","acceptedAnswer":{"@type":"Answer","text":"No. Only the organizer signs up. Everyone else just opens the pool link."}},
+ {"@type":"Question","name":"Can I start my pool after Opening Day?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pick any start date, even one that has already passed, and PoolDraft fills in every final score since then."}},
+ {"@type":"Question","name":"Does PoolDraft handle entry fees?","acceptedAnswer":{"@type":"Answer","text":"No. PoolDraft only runs the game. Any money is up to your group."}}
+]}
+</script>
+</head>
+<body>
+<header class="hp-header">
+  <div class="hp-wrap hp-topbar">
+    <a class="hp-brand" href="{{ url_for('home') }}">PoolDraft</a>
+    <nav class="hp-nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="{{ url_for('rules_page') }}">Rules</a>
+      <a href="{{ url_for('history_page') }}">Team odds</a>
+      <a href="{{ url_for('login') }}">Log in</a>
+      <a class="hp-btn hp-btn-green hp-btn-sm" href="{{ url_for('google_auth') }}">Start a pool</a>
+    </nav>
+  </div>
 
-{% block content %}
-<div class="entry-page">
-    <div class="entry-card">
-        <div class="entry-hero">
-            <h1 class="entry-title">Create your 13 Run Pool</h1>
-            <p class="entry-subtitle">Pick a team, invite friends, and track MLB scores automatically all season long.</p>
-        </div>
-
-        <div class="entry-steps">
-            <div class="entry-step">
-                <span class="entry-step-number">1</span>
-                <span class="entry-step-text">Pick your MLB team</span>
-            </div>
-            <div class="entry-step">
-                <span class="entry-step-number">2</span>
-                <span class="entry-step-text">Invite friends to your pool</span>
-            </div>
-            <div class="entry-step">
-                <span class="entry-step-number">3</span>
-                <span class="entry-step-text">First to score 0&ndash;13 runs wins</span>
-            </div>
-        </div>
-
-        <div class="entry-actions">
-            <a href="{{ url_for('google_auth') }}" class="entry-google-btn">
-                <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
-                    <g fill="none" fill-rule="evenodd">
-                        <path d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
-                        <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
-                        <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
-                        <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.46.891 11.423 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
-                    </g>
-                </svg>
-                Continue with Google
-            </a>
-
-            <a href="{{ url_for('register_email') }}" class="entry-email-btn">
-                <i class="fas fa-envelope"></i>
-                Sign up with email
-            </a>
-        </div>
-
-        <div class="entry-login-prompt">
-            Already have an account?
-            <a href="{{ url_for('login') }}" class="entry-login-link">Log in</a>
-        </div>
+  <section class="hp-wrap hp-hero">
+    <div class="hp-hero-copy">
+      <p class="hp-kicker">Free 13 run baseball pool</p>
+      <h1>Run your 13 run pool without the spreadsheet.</h1>
+      <p class="hp-lede">You assign the teams and share one link. PoolDraft scores every MLB final for you, all season, and keeps everyone's card up to date.</p>
+      <div class="hp-ctas">
+        <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('google_auth') }}">Start a pool with Google</a>
+        <a class="hp-btn hp-btn-ghost hp-btn-lg" href="{{ url_for('register_email') }}">Sign up with email</a>
+      </div>
+      <p class="hp-fine">Free for up to 30 players · Players don't need an account</p>
     </div>
 
-</div>
-{% endblock %}
+    <figure class="hp-preview" aria-label="Example pool standings">
+      <div class="hp-preview-head"><span>Office 13 Run Pool</span><span>Day 31</span></div>
+      {% set sample = [('1', 'Dana', 'Toronto Blue Jays', [13], [12]), ('2', 'Marcus', 'New York Yankees', [11, 13], []), ('3', 'Priya', 'Houston Astros', [10, 12, 13], [9])] %}
+      {% for rank, name, team, miss, new in sample %}
+      <div class="hp-prow">
+        <div class="hp-prow-top"><span class="hp-prank">{{ rank }}</span><strong>{{ name }}</strong><span class="hp-pteam">{{ team }}</span><span class="hp-pcount">{{ 14 - miss|length }}<small>/14</small></span></div>
+        <div class="hp-pcells">{% for n in range(14) %}<span class="{% if n in new %}is-new{% elif n not in miss %}is-hit{% endif %}">{{ n }}</span>{% endfor %}</div>
+      </div>
+      {% endfor %}
+      <figcaption>Sample pool. Dana needs only 13.</figcaption>
+    </figure>
+  </section>
+</header>
+
+<main>
+  <section class="hp-wrap hp-section">
+    <h2 class="hp-h2">The fun part stays. The busywork goes.</h2>
+    <div class="hp-grid3">
+      <div class="hp-card">
+        <h3>No more box scores</h3>
+        <p>Every final score is checked and marked for you, late West Coast games included. You never update a sheet again.</p>
+      </div>
+      <div class="hp-card">
+        <h3>No more "who's winning?"</h3>
+        <p>Standings sort themselves, show exactly which numbers each team still needs, and name the winner. Ties are settled by the same rules every time.</p>
+      </div>
+      <div class="hp-card">
+        <h3>Everyone can follow along</h3>
+        <p>One link for the whole group. It works on any phone, and nobody has to sign up or download anything.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="hp-band">
+    <div class="hp-wrap hp-section">
+      <h2 class="hp-h2">Set up in about two minutes</h2>
+      <ol class="hp-steps">
+        <li><span>1</span><div><h3>Name your pool and pick a start date</h3><p>Opening Day, or any date. Starting late? Every final since your start date fills in right away.</p></div></li>
+        <li><span>2</span><div><h3>Add your players and give out teams</h3><p>Up to 30 people, one MLB team each. Use your own draw: names from a hat, a draft, whatever your group does.</p></div></li>
+        <li><span>3</span><div><h3>Share the link</h3><p>Text it, email it or drop it in the group chat. From then on, the pool runs itself until someone collects all 14 numbers.</p></div></li>
+      </ol>
+      <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('google_auth') }}">Start your pool, free</a>
+    </div>
+  </section>
+
+  <section class="hp-wrap hp-section hp-split">
+    <div>
+      <h2 class="hp-h2">New to 13 run pools?</h2>
+      <p class="hp-body">Everyone gets one MLB team. After every game, your team's final run total gets crossed off a card of 14 numbers, 0 through 13. The first team to cross off all 14 wins. No picks, no stats, no homework: just a reason to check the score every night. A pool usually takes about seven weeks.</p>
+      <a class="hp-link" href="{{ url_for('rules_page') }}">Read the full rules and tiebreakers →</a>
+    </div>
+    <div class="hp-odds">
+      <h3>Which team do you want?</h3>
+      <p>Best draws since 2015, by share of simulated pools won. An even share is 3.3%.</p>
+      <ol>
+        {% for t in top_teams %}<li><a href="{{ url_for('team_page', slug=t.slug) }}">{{ t.name }}</a><strong>{{ '%.1f'|format(t.share) }}%</strong></li>{% endfor %}
+      </ol>
+      <a class="hp-link" href="{{ url_for('history_page') }}">See all 30 teams →</a>
+    </div>
+  </section>
+
+  <section class="hp-band">
+    <div class="hp-wrap hp-section hp-faq">
+      <h2 class="hp-h2">Questions</h2>
+      <details><summary>Is PoolDraft free?</summary><p>Yes. Creating and running a pool is free, for up to 30 players.</p></details>
+      <details><summary>Do my players need an account?</summary><p>No. Only the organizer signs up. Everyone else just opens the pool link.</p></details>
+      <details><summary>Can I start my pool after Opening Day?</summary><p>Yes. Pick any start date, even one that has already passed, and PoolDraft fills in every final score since then.</p></details>
+      <details><summary>Does PoolDraft handle entry fees?</summary><p>No. PoolDraft only runs the game. Any money is up to your group.</p></details>
+    </div>
+  </section>
+
+  <section class="hp-wrap hp-final">
+    <h2>Opening Day is set for March 25.</h2>
+    <p>Set your pool up now and it starts scoring itself with the first final.</p>
+    <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('google_auth') }}">Start a pool with Google</a>
+    <a class="hp-alt" href="{{ url_for('register_email') }}">or sign up with email</a>
+  </section>
+</main>
+
+<footer class="hp-footer">
+  <div class="hp-wrap">
+    <span>PoolDraft runs the game. It never handles entry fees or prizes.</span>
+    <span>Team odds use data obtained free of charge from and copyrighted by Retrosheet.</span>
+  </div>
+</footer>
+</body>
+</html>

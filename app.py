@@ -810,7 +810,12 @@ def add_player(game_id):
 def home():
     if current_user.is_authenticated:
         return redirect(url_for('dashboard'))
-    return render_template('home.html')
+    if request.args.get('classic'):
+        return render_template('home_classic.html')
+    teams = load_team_stats()['teams']
+    top = sorted(TEAM_NAMES, key=lambda t: -teams[t]['win_share_recent'])[:3]
+    top_teams = [{'name': TEAM_NAMES[t], 'slug': team_slug(t), 'share': teams[t]['win_share_recent']} for t in top]
+    return render_template('home.html', top_teams=top_teams)
 
 
 @app.route('/user_profile', methods=['GET', 'POST'])
