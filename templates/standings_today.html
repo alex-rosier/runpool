@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Run Pool Standings Today: Every MLB Team's Card ({{ season }}) | PoolDraft</title>
+<meta name="description" content="Live 13 run pool standings for all 30 MLB teams: which run totals (0 to 13) each team has scored, who's closest to winning, and last night's scores. Updated after every final.">
+<link rel="canonical" href="https://pooldraft.co/13-run-pool-standings-today">
+<meta property="og:title" content="13 Run Pool Standings Today | PoolDraft">
+<meta property="og:description" content="Every MLB team's 13 run card, updated after every final.">
+<meta property="og:image" content="https://pooldraft.co{{ url_for('static', filename='og/pooldraft.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='standings.css') }}">
+{% if ga_measurement_id %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');</script>
+{% endif %}
+{% include '_ads_head.html' %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+ {"@type":"Question","name":"What are the 13 run pool standings today?","acceptedAnswer":{"@type":"Answer","text":"This page tracks all 30 MLB teams as one running 13 run pool that started on Opening Day {{ season }}. Each time a team collects every final run total from 0 to 13, that pool ends and a new one starts the next day. It updates after every final score."}},
+ {"@type":"Question","name":"Which runs count in a 13 run pool?","acceptedAnswer":{"@type":"Answer","text":"A team's final run total in each regular season game, from 0 to 13. Totals over 13 don't count. Spring training and postseason games don't count."}}
+]}
+</script>
+</head>
+<body>
+<header class="sd-header">
+  <div class="sd-wrap sd-topbar">
+    <a class="sd-brand" href="{{ url_for('home') }}">PoolDraft</a>
+    <nav class="sd-nav">
+      <a href="{{ url_for('history_page') }}">Team odds</a>
+      <a href="{{ url_for('rules_page') }}">Rules</a>
+      <a href="{{ url_for('google_auth') }}" class="pd-nav-cta">Start a pool</a>
+    </nav>
+  </div>
+  <div class="sd-wrap sd-titlebar">
+    <div>
+      <h1>13 run pool standings today</h1>
+      <p class="sd-meta">
+        Every MLB team's card, {{ season }} season{% if latest_day %} · Scores through {{ latest_day.strftime('%A, %B %-d') }}{% endif %}{% if current %} · Pool {{ finished|length + 1 }} started {{ current.start.strftime('%b %-d') }}{% endif %}
+      </p>
+    </div>
+  </div>
+</header>
+
+<main class="sd-wrap sd-main">
+  {% include '_ad_slot.html' %}
+
+  {% if not ready %}
+  <section class="sd-notice">We're loading the {{ season }} season's final scores. Check back in a minute.</section>
+  {% else %}
+
+  {% if season_over %}
+  <section class="sd-notice"><strong>The {{ season }} season is over.</strong> Here's how it played out as back-to-back 13 run pools. This page goes live again with the first regular season final of {{ season + 1 }}.</section>
+  {% endif %}
+
+  {% if not current and finished %}
+  {% set p = finished[-1] %}
+  <section class="sd-winner" aria-label="Latest pool winner">
+    <div class="sd-winner-label">Pool {{ finished|length }} winner</div>
+    <div class="sd-winner-name">{% for t in p.winners %}{{ board | selectattr('abbrev', 'equalto', t) | map(attribute='team') | first }}{% if not loop.last %} and {% endif %}{% endfor %}</div>
+    <p>Collected all 14 numbers on {{ p.end.strftime('%B %-d') }}, day {{ p.days }} of a pool that started {{ p.start.strftime('%B %-d') }}, in {{ p.games }} games.</p>
+  </section>
+  {% endif %}
+
+  <section class="sd-board" aria-label="Standings">
+    <div class="sd-row sd-head" aria-hidden="true">
+      <span class="sd-rank">#</span><span class="sd-player">Team</span><span class="sd-team">Still needs</span><span class="sd-gp">GP</span>
+      <span class="sd-cells">{% for n in range(14) %}<span>{{ n }}</span>{% endfor %}</span>
+      <span class="sd-hits">Hits</span>
+    </div>
+    {% for r in board %}
+    <div class="sd-row{% if r.rank == 1 and r.count > 0 %} sd-lead{% endif %}">
+      <span class="sd-rank">{{ r.rank }}</span>
+      <span class="sd-player">{{ r.team }}</span>
+      <span class="sd-team">{% if r.missing %}{{ r.missing|join(', ') }}{% else %}Done{% endif %}</span>
+      <span class="sd-gp"><span class="sd-mobile-label">GP </span>{{ r.gp }}</span>
+      <span class="sd-cells" aria-label="{{ r.team }} has {{ r.count }} of 14 numbers">
+        {% for n in range(14) %}<span class="sd-cell {% if n in r.new %}is-new{% elif n in r.hits %}is-hit{% endif %}">{{ n }}</span>{% endfor %}
+      </span>
+      <span class="sd-hits"><strong>{{ r.count }}</strong><small>/14</small></span>
+    </div>
+    {% endfor %}
+  </section>
+  <div class="sd-legend">
+    <span><i class="sd-key is-hit"></i>Collected</span>
+    {% if latest_day %}<span><i class="sd-key is-new"></i>New on {{ latest_day.strftime('%b %-d') }}</span>{% endif %}
+    <span><i class="sd-key"></i>Still needed</span>
+  </div>
+
+  <section class="sd-cta">
+    <p>Want this for your own group, with your players' names on it? It's free and it scores itself.</p>
+    <a class="sd-btn sd-btn-green" href="{{ url_for('google_auth') }}">Start your own pool</a>
+  </section>
+
+  {% include '_ad_slot.html' %}
+
+  {% if last_night %}
+  <section class="st-block">
+    <h2>Final scores, {{ latest_day.strftime('%A, %B %-d') }}</h2>
+    <ul class="st-scores">
+      {% for team, runs in last_night %}<li><span>{{ team }}</span><strong class="{% if runs > 13 %}st-over{% endif %}">{{ runs }}</strong></li>{% endfor %}
+    </ul>
+    <p class="st-note">Runs over 13 don't count toward a card.</p>
+  </section>
+  {% endif %}
+
+  {% if finished %}
+  <section class="st-block">
+    <h2>{{ season }} pools so far</h2>
+    <p class="st-note">Pool 1 starts on Opening Day. When a team collects all 14 numbers, that pool ends and the next starts the following day. Ties go to the team with fewer games played.</p>
+    <table class="st-table">
+      <thead><tr><th>Pool</th><th>Dates</th><th>Winner</th><th class="n">Days</th><th class="n">Games</th></tr></thead>
+      <tbody>
+      {% for p in finished %}
+        <tr><td>{{ loop.index }}</td><td>{{ p.start.strftime('%b %-d') }} to {{ p.end.strftime('%b %-d') }}</td>
+            <td>{% for t in p.winners %}{{ board | selectattr('abbrev', 'equalto', t) | map(attribute='team') | first }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+            <td class="n">{{ p.days }}</td><td class="n">{{ p.games }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  <section class="st-block st-prose">
+    <h2>How these standings work</h2>
+    <p>In a 13 run pool, each player gets one MLB team. After every game, the team's final run total, from 0 to 13, gets crossed off its card. The first team to cross off all 14 numbers wins. This page runs the whole league as one pool so you can see how every team is doing right now, even if you're not in a pool yet.</p>
+    <p>Want to know which team to hope for? <a href="{{ url_for('history_page') }}">See every team's odds</a>, based on 2,749 pools replayed from real seasons. New to the game? Read the <a href="{{ url_for('rules_page') }}">rules</a> or the <a href="{{ url_for('guide_page') }}">organizer's guide</a>.</p>
+  </section>
+</main>
+{% include '_footer.html' %}
+</body>
+</html>

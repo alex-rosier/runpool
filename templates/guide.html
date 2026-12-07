@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}How to Run a 13 Run Pool: The Organizer's Guide | PoolDraft{% endblock %}
+{% block description %}Everything you need to run a 13 run baseball pool for your office, family or friends: how many players, how to hand out teams, when to start, tracking scores, tiebreakers and what happens next.{% endblock %}
+{% block content %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to run a 13 run baseball pool",
+  "description": "Set up and run a 13 run pool for up to 30 people, one MLB team each.",
+  "totalTime": "PT10M",
+  "step": [
+    {"@type": "HowToStep", "name": "Gather up to 30 players", "text": "There are 30 MLB teams, so a pool holds up to 30 people with one team each."},
+    {"@type": "HowToStep", "name": "Hand out the teams", "text": "Draw names from a hat, run a quick draft, or assign them yourself. Write down who has which team."},
+    {"@type": "HowToStep", "name": "Pick a start date", "text": "Opening Day is most popular, but a pool can start on any day of the regular season."},
+    {"@type": "HowToStep", "name": "Track every final score", "text": "After each game, cross the team's final run total (0 to 13) off its card. Use a printable sheet or let PoolDraft score it automatically."},
+    {"@type": "HowToStep", "name": "Declare the winner", "text": "The first team to collect all 14 numbers wins. Agree on a tiebreaker before you start."}
+  ]
+}
+</script>
+<div class="content-page">
+  <p class="crumbs"><a href="{{ url_for('home') }}">PoolDraft</a> › Organizer's guide</p>
+  <h1>How to run a 13 run pool</h1>
+  <p class="lede">A 13 run pool is the easiest baseball pool to run: no picks, no stats, no weekly homework. Here's everything an organizer needs, from handing out teams to settling a tie, in about five minutes of reading.</p>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num">30</div><div class="lbl">Players max, one MLB team each</div></div>
+    <div class="stat"><div class="num">~{{ h.days_to_winner.median }} days</div><div class="lbl">Typical pool length</div></div>
+    <div class="stat"><div class="num">{{ '%.0f'|format(h.last_number_needed_pct['13'] + h.last_number_needed_pct['12'] + h.last_number_needed_pct['11']) }}%</div><div class="lbl">of pools end waiting on 11, 12 or 13</div></div>
+  </div>
+
+  <h2>1. Get your group together</h2>
+  <p>There are 30 MLB teams, so a pool holds up to 30 people. Offices, fantasy leagues, families and group chats all work. Fewer players is fine too: unclaimed teams just don't count.</p>
+
+  <h2>2. Hand out the teams</h2>
+  <p>This is the only real decision. Teams aren't equal: in pools replayed from recent seasons, the luckiest teams won close to 1 in 10 pools while a few almost never won. Most groups use one of these:</p>
+  <ul>
+    <li><strong>Random draw.</strong> Names in a hat, or a random picker. Fair and fast, and the most common choice.</li>
+    <li><strong>Draft.</strong> Take turns picking. More fun if your group knows baseball. Check the <a href="{{ url_for('history_page') }}">team odds</a> before your pick.</li>
+    <li><strong>Organizer assigns.</strong> Quickest when people don't care which team they get.</li>
+  </ul>
+
+  <h2>3. Pick a start date</h2>
+  <p>Opening Day is the classic start, and the 2027 regular season is scheduled to open on March 25. But a pool can start any day of the regular season. Many groups run one pool after another all summer: when one ends, the next starts.</p>
+
+  <h2>4. Track the scores</h2>
+  <p>After every game, each team's final run total gets crossed off its card. Runs over 13 don't count, and neither do spring training or postseason games. You have two choices:</p>
+  <ul>
+    <li><strong>By hand.</strong> Print our <a href="{{ url_for('printable_sheet') }}">free 13 run pool sheet</a> and check box scores every morning. About 15 games a day, for about seven weeks.</li>
+    <li><strong>Automatically.</strong> <a href="{{ url_for('google_auth') }}">Start a pool on PoolDraft</a>. It checks every final score, marks every card and sorts the standings. Your players get one link and never need an account.</li>
+  </ul>
+
+  <div class="pd-cta-band">
+    <div><h3>Skip the box scores</h3><p>Set up takes about two minutes. Free for up to 30 players.</p></div>
+    <a class="pd-btn pd-btn-green" href="{{ url_for('google_auth') }}">Start a free pool</a>
+  </div>
+
+  <h2>5. Agree on a tiebreaker before you start</h2>
+  <p>Two teams can finish on the same day. It happened in about {{ '%.0f'|format(h.tie_rate * 100) }}% of the pools we replayed. PoolDraft breaks ties by fewest games played, then by who collected 13 first, then 12, and so on. Whatever you choose, write it down before the first pitch. See the full <a href="{{ url_for('rules_page') }}">rules and tiebreakers</a>.</p>
+
+  <h2>6. Keep people checking in</h2>
+  <p>The fun of a 13 run pool is the nightly sweat: rooting for your team to score exactly 13, or exactly 0. Send the standings link to the group chat when someone gets close. On PoolDraft, the newest numbers are highlighted so everyone can see what changed overnight.</p>
+
+  <h2>A note on money</h2>
+  <p>Many groups play for bragging rights. If yours plays for something more, that's between your group members, and you should check the rules where you live. PoolDraft never collects entry fees or pays prizes.</p>
+
+  <h2>Common questions</h2>
+  <div class="faq">
+    <h3>What's the hardest number?</h3>
+    <p>13. It was the last number someone needed in about {{ '%.0f'|format(h.last_number_needed_pct['13']) }}% of the pools we replayed, more than any other number. 0 is surprisingly tough too.</p>
+    <h3>Can we start after Opening Day?</h3>
+    <p>Yes. Pick any start date. On PoolDraft, a start date in the past is fine: every final since then fills in right away.</p>
+    <h3>What if we have fewer than 30 people?</h3>
+    <p>Only teams that belong to a player count. With 10 players, only those 10 teams are racing.</p>
+  </div>
+
+  <p class="note">Pool lengths, tie rates and odds come from {{ "{:,}".format(h.pools_simulated) }} pools replayed from MLB regular seasons since 2000. The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org">www.retrosheet.org</a>.</p>
+</div>
+{% endblock %}

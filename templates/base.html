@@ -20,44 +20,49 @@
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='content.css') }}">
-<link href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
+<meta property="og:site_name" content="PoolDraft">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pooldraft.co{{ request.path }}">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:image" content="https://pooldraft.co{{ url_for('static', filename='og/pooldraft.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+{% include '_ads_head.html' %}
+{% block head_extra %}{% endblock %}
 </head>
 
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav class="navbar navbar-expand-lg navbar-dark pd-navbar">
     <div class="container">
         <a class="navbar-brand" href="{{ url_for('home') }}">PoolDraft</a>
-        
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-label="Menu">
             <span class="navbar-toggler-icon"></span>
         </button>
-        
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ml-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('home') }}">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('rules_page') }}">Rules</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('history_page') }}">History &amp; odds</a>
-                </li>
+            <ul class="navbar-nav ml-auto align-items-lg-center">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('standings_today') }}">Live tracker</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('history_page') }}">Team odds</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('rules_page') }}">Rules</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('printable_sheet') }}">Printable sheet</a></li>
                 {% if current_user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('create_game') }}">Create Game</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}">My pools</a></li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link nav-dropdown-toggle dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            {{ current_user.name }}
-                        </a>
-                        <div class="dropdown-menu nav-app-dropdown" aria-labelledby="navbarDropdown">
+                        <a class="nav-link nav-dropdown-toggle dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{{ current_user.name }}</a>
+                        <div class="dropdown-menu dropdown-menu-right nav-app-dropdown" aria-labelledby="navbarDropdown">
                             <a class="dropdown-item" href="{{ url_for('user_profile') }}">Profile</a>
                             <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a>
+                            <a class="dropdown-item" href="{{ url_for('logout') }}">Log out</a>
                         </div>
                     </li>
+                    <li class="nav-item"><a class="pd-nav-cta" href="{{ url_for('create_game') }}">New pool</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Log in</a></li>
+                    <li class="nav-item"><a class="pd-nav-cta" href="{{ url_for('google_auth') }}">Start a pool</a></li>
                 {% endif %}
             </ul>
         </div>
@@ -83,6 +88,8 @@
     {% block content %}
     {% endblock %}
 </div>
+
+{% include '_footer.html' %}
 
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>

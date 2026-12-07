@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Free Printable 13 Run Pool Sheet (All 30 Teams) | PoolDraft{% endblock %}
+{% block description %}Print a free 13 run pool sheet with all 30 MLB teams, a 0 to 13 grid and a space for each player's name. Or skip the pen and let PoolDraft score your pool automatically.{% endblock %}
+{% block head_extra %}
+<style>
+.sheet-intro { max-width: 880px; margin: 0 auto; padding: 40px 16px 8px; }
+.sheet-intro h1 { font-size: 2.6rem; line-height: 1.05; }
+.sheet-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin: 20px 0; }
+.sheet-tools label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.sheet-tools input { min-height: 48px; border: 1px solid var(--pd-line); border-radius: 12px; padding: 0 14px; font: 500 16px Archivo, sans-serif; width: 280px; max-width: 100%; }
+.sheet-wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; overflow-x: auto; }
+.sheet { background: #fff; border: 1px solid var(--pd-line); border-radius: 14px; padding: 20px; min-width: 760px; }
+.sheet h2 { margin: 0 0 2px; font-size: 22px; }
+.sheet .sheet-sub { margin: 0 0 12px; color: var(--pd-muted); font-size: 13px; }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.sheet th, .sheet td { border: 1px solid #C9D3DD; padding: 0; height: 22px; text-align: center; }
+.sheet th { background: var(--pd-ground); font-weight: 700; }
+.sheet td.team { text-align: left; padding: 0 6px; white-space: nowrap; font-weight: 600; width: 150px; }
+.sheet td.player { width: 130px; }
+.sheet td.box { width: 26px; }
+.sheet .sheet-foot { margin: 10px 0 0; font-size: 11px; color: var(--pd-muted); }
+.sheet-after { max-width: 880px; margin: 0 auto; padding: 8px 16px 0; }
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  .pd-navbar, .pd-footer, .sheet-intro, .sheet-after, .pd-ad, .flash-toast-container { display: none !important; }
+  .sheet-wrap { padding: 0; max-width: none; overflow: visible; }
+  .sheet { border: 0; padding: 0; min-width: 0; }
+  .sheet th, .sheet td { height: 17px; font-size: 10px; }
+  .sheet th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="sheet-intro">
+  <p class="crumbs"><a href="{{ url_for('home') }}">PoolDraft</a> › Printable sheet</p>
+  <h1>Free printable 13 run pool sheet</h1>
+  <p class="lede">All 30 MLB teams, a box for every number from 0 to 13, and a space for each player's name. Type your pool's name, print it, and you're set. It fits on one landscape page.</p>
+  <form class="sheet-tools" method="get" action="{{ url_for('printable_sheet') }}" onsubmit="return false;">
+    <div><label for="sheet-name">Pool name (optional)</label><input id="sheet-name" name="name" value="{{ title }}" maxlength="60" placeholder="e.g. Office 13 Run Pool" oninput="document.getElementById('sheet-title').textContent = this.value || '13 Run Pool'"></div>
+    <button type="button" class="pd-btn pd-btn-green" onclick="window.print()">Print or save as PDF</button>
+  </form>
+</div>
+
+<div class="sheet-wrap">
+  <div class="sheet">
+    <h2 id="sheet-title">{{ title or '13 Run Pool' }}</h2>
+    <p class="sheet-sub">Start date: ______________ · Cross off each team's final run total after every regular season game. Runs over 13 don't count. First team to cross off all 14 numbers wins.</p>
+    <table>
+      <thead><tr><th>Team</th><th>Player</th>{% for n in range(14) %}<th>{{ n }}</th>{% endfor %}<th>GP</th></tr></thead>
+      <tbody>
+      {% for t in teams %}<tr><td class="team">{{ t }}</td><td class="player"></td>{% for n in range(14) %}<td class="box"></td>{% endfor %}<td class="box"></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="sheet-foot">Tiebreaker: fewest games played. Free sheet from pooldraft.co, where pools score themselves.</p>
+  </div>
+</div>
+
+<div class="sheet-after content-page">
+  <div class="pd-cta-band">
+    <div><h3>Don't want to check box scores every morning?</h3><p>PoolDraft fills in this sheet for you after every final, and your whole group can follow along on one link. Free.</p></div>
+    <a class="pd-btn pd-btn-green" href="{{ url_for('google_auth') }}">Start a free pool</a>
+  </div>
+  {% include '_ad_slot.html' %}
+  <h2>How to use this sheet</h2>
+  <ol>
+    <li>Write each player's name next to their team. Leave teams blank if you have fewer than 30 players.</li>
+    <li>Each morning, look up yesterday's final scores. For every team in your pool, cross off its run total if it's 0 to 13.</li>
+    <li>Add one to GP (games played) for each game, so you can break ties.</li>
+    <li>The first team to cross off all 14 boxes wins. Most pools take about seven weeks.</li>
+  </ol>
+  <p>Need the details? Read the <a href="{{ url_for('rules_page') }}">full rules</a>, the <a href="{{ url_for('guide_page') }}">organizer's guide</a>, or see <a href="{{ url_for('standings_today') }}">today's standings for every team</a>.</p>
+</div>
+{% endblock %}
