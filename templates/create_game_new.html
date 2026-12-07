@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+{% block footer %}{% endblock %}
 {% block content %}
 <div class="create-game-wizard">
     <div class="wizard-progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Create pool progress">
@@ -22,7 +23,11 @@
         <!-- Step 2: Start date -->
         <div class="wizard-step" data-step="2" aria-hidden="true">
             <h2 class="wizard-title">When does your pool start?</h2>
-            <p class="wizard-helper">Regular season games on and after this date</p>
+            <p class="wizard-helper">Regular season games on and after this date count. Past dates fill in right away.</p>
+            <div class="wizard-date-picks">
+                <button type="button" class="wizard-date-pick" data-date="{{ wizard_config.openingDay }}" onclick="wizardPickDate(this)">Opening Day · {{ wizard_config.openingDayLabel }}</button>
+                <button type="button" class="wizard-date-pick" data-date="today" onclick="wizardPickDate(this)">Today</button>
+            </div>
             <div class="wizard-input-wrap wizard-input-wrap-narrow">
                 <div class="wizard-date-wrap">
                     <span id="wizard-date-today-label" class="wizard-date-today-label hidden">Today</span>
@@ -130,12 +135,11 @@
 </div>
 
 <!-- Loading Screen -->
-<div id="loadingScreen" class="loading-screen" style="display: none;">
+<div id="loadingScreen" class="loading-screen pd-loading" style="display: none;" role="status" aria-live="polite">
     <div class="loading-content">
-        <h2 class="loading-title">Creating Your Pool!</h2>
-        <div class="loading-spinner">
-            <div class="spinner-circle"></div>
-        </div>
+        <div class="pd-loading-cells" aria-hidden="true">{% for n in range(14) %}<span style="animation-delay: {{ n * 45 }}ms">{{ n }}</span>{% endfor %}</div>
+        <h2 class="loading-title">Building your pool</h2>
+        <p class="pd-loading-sub">Setting up the standings and checking for scores</p>
     </div>
 </div>
 
@@ -543,7 +547,7 @@
             credentials: 'same-origin',
             redirect: 'follow'
         });
-        var minDelay = new Promise(function(resolve) { setTimeout(resolve, 2000); });
+        var minDelay = new Promise(function(resolve) { setTimeout(resolve, 700); });
 
         Promise.all([fetchPromise, minDelay]).then(function(values) {
             var response = values[0];
@@ -572,6 +576,21 @@
     window.wizardPlayersDone = wizardPlayersDone;
     window.wizardSubmit = wizardSubmit;
 
+    function markDatePick() {
+        var v = document.getElementById('wizard-start-date').value;
+        document.querySelectorAll('.wizard-date-pick').forEach(function(b) {
+            var d = b.dataset.date === 'today' ? getTodayISO() : b.dataset.date;
+            b.classList.toggle('selected', d === v);
+        });
+    }
+    window.wizardPickDate = function(btn) {
+        var input = document.getElementById('wizard-start-date');
+        input.value = btn.dataset.date === 'today' ? getTodayISO() : btn.dataset.date;
+        clearError('wizard-start-date');
+        markDatePick();
+        updateTodayLabel();
+    };
+
     function getTodayISO() {
         var d = new Date();
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -594,8 +613,12 @@
 
         var startDateInput = document.getElementById('wizard-start-date');
         if (startDateInput && !startDateInput.value) {
-            startDateInput.value = getTodayISO();
+            // Before Opening Day, default to it; during the season, default to today.
+            var od = config.openingDay;
+            startDateInput.value = (od && getTodayISO() < od) ? od : getTodayISO();
         }
+        markDatePick();
+        if (startDateInput) startDateInput.addEventListener('change', markDatePick);
 
         var todayLabel = document.getElementById('wizard-date-today-label');
         if (startDateInput && todayLabel) {

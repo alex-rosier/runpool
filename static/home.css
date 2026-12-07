@@ -29,10 +29,10 @@
 .entry-title {
     font-size: 32px;
     font-weight: 700;
-    color: #2C2C2C;
+    color: #0B1B2B;
     margin: 0 0 12px 0;
     line-height: 1.2;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
 }
 
 .entry-subtitle {
@@ -40,7 +40,7 @@
     color: #6b7280;
     margin: 0;
     line-height: 1.5;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
 }
 
 .entry-steps {
@@ -56,8 +56,8 @@
     align-items: center;
     gap: 14px;
     padding: 12px 16px;
-    background: linear-gradient(135deg, #f0f8ff 0%, #e8f4f8 100%);
-    border: 1px solid #b8e0e8;
+    background: linear-gradient(135deg, #F3FAF6 0%, #EAF6EF 100%);
+    border: 1px solid #B9E2C9;
     border-radius: 10px;
 }
 
@@ -65,7 +65,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: #086374;
+    background: #0B7D3E;
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -73,14 +73,14 @@
     font-size: 13px;
     font-weight: 700;
     flex-shrink: 0;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
 }
 
 .entry-step-text {
     font-size: 15px;
     font-weight: 500;
-    color: #2C2C2C;
-    font-family: 'Merriweather Sans', sans-serif;
+    color: #0B1B2B;
+    font-family: Archivo, system-ui, sans-serif;
 }
 
 .entry-actions {
@@ -105,7 +105,7 @@
     text-decoration: none;
     gap: 10px;
     transition: all 0.2s ease;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     cursor: pointer;
 }
 
@@ -128,7 +128,7 @@
     justify-content: center;
     width: 100%;
     padding: 14px 20px;
-    background: #086374;
+    background: #0B7D3E;
     border: none;
     border-radius: 10px;
     color: #ffffff;
@@ -137,13 +137,13 @@
     text-decoration: none;
     gap: 10px;
     transition: all 0.2s ease;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     cursor: pointer;
 }
 
 .entry-email-btn:hover {
-    background: #064d56;
-    box-shadow: 0 4px 12px rgba(8, 99, 116, 0.25);
+    background: #075F2F;
+    box-shadow: 0 4px 12px rgba(11, 125, 62, 0.25);
     transform: translateY(-1px);
     text-decoration: none;
     color: #ffffff;
@@ -156,11 +156,11 @@
 .entry-login-prompt {
     font-size: 14px;
     color: #6b7280;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
 }
 
 .entry-login-link {
-    color: #086374;
+    color: #0B7D3E;
     font-weight: 600;
     text-decoration: none;
     margin-left: 4px;
@@ -168,14 +168,14 @@
 
 .entry-login-link:hover {
     text-decoration: underline;
-    color: #064d56;
+    color: #075F2F;
 }
 
 .entry-social-proof {
     margin-top: 24px;
     font-size: 14px;
     color: #9ca3af;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     text-align: center;
 }
 

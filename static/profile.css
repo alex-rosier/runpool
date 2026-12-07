@@ -96,7 +96,7 @@ input.profile-input:focus,
 select.profile-select:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(8, 99, 116, 0.15);
+    box-shadow: 0 0 0 3px rgba(11, 125, 62, 0.15);
 }
 
 input.profile-input::placeholder {
@@ -140,7 +140,7 @@ input.profile-input::placeholder {
 
 .profile-save-btn:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(8, 99, 116, 0.3);
+    box-shadow: 0 0 0 3px rgba(11, 125, 62, 0.3);
 }
 
 /* Mobile */

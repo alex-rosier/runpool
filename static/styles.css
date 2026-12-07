@@ -1,5 +1,5 @@
 body {
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     background-color: #f8f9fa;
 }
 
@@ -67,8 +67,8 @@ body {
 /* Form Improvements */
 .form-control:focus,
 .form-control:focus {
-    border-color: #086374;
-    box-shadow: 0 0 0 0.2rem rgba(8, 99, 116, 0.25);
+    border-color: #0B7D3E;
+    box-shadow: 0 0 0 0.2rem rgba(11, 125, 62, 0.25);
 }
 
 /* Alert Improvements */
@@ -101,7 +101,7 @@ body {
 
 /* Dashboard Improvements */
 .jumbotron.bg-primary {
-    background: linear-gradient(135deg, #086374 0%, #064d56 100%) !important;
+    background: linear-gradient(135deg, #0B7D3E 0%, #075F2F 100%) !important;
 }
 
 /* Game Cards */
@@ -158,12 +158,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #086374;
+    background: #0B7D3E;
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #064d56;
+    background: #075F2F;
 }
 
 /* Profile Page Specific Styles */
@@ -181,7 +181,7 @@ body {
 
 .form-label {
     font-weight: 600;
-    color: #2C2C2C;
+    color: #0B1B2B;
     margin-bottom: 0.5rem;
 }
 
@@ -192,8 +192,8 @@ body {
 }
 
 .form-control:focus {
-    border-color: #086374;
-    box-shadow: 0 0 0 0.2rem rgba(8, 99, 116, 0.25);
+    border-color: #0B7D3E;
+    box-shadow: 0 0 0 0.2rem rgba(11, 125, 62, 0.25);
     transform: translateY(-1px);
 }
 
@@ -291,7 +291,7 @@ body {
 .login-button {
     width: 100%;
     padding: 15px;
-    background-color: #086374;
+    background-color: #0B7D3E;
     color: #F8F8F8;
     border: none;
     border-radius: 5px;
@@ -301,7 +301,7 @@ body {
 }
 
 .login-button:hover {
-    background-color: #064d56;
+    background-color: #075F2F;
 }
 
 .additional-links {
@@ -320,7 +320,7 @@ body {
 }
 
 .signup-link {
-    color: #086374;
+    color: #0B7D3E;
     text-decoration: none;
     font-weight: bold;
 }
@@ -331,9 +331,9 @@ body {
 
  .welcome-back {
     text-align: center;
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-size: 36px;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     font-weight: 700;
     margin-bottom: 10px; /* Adjust as needed */
     margin: 0;
@@ -342,7 +342,7 @@ body {
 .login-resume {
     color: #414141;
     font-size: 22px;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     font-weight: 300;
     line-height: 40px;
     margin-bottom: 20px; /* Adjust as needed */
@@ -374,7 +374,7 @@ body {
 }
 
 .title {
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-size: 32px;
     font-weight: 700;
     margin-bottom: 12px;
@@ -400,7 +400,7 @@ body {
     border: 2px solid #e9ecef;
     border-radius: 12px;
     font-size: 16px;
-    color: #2C2C2C;
+    color: #0B1B2B;
     background: #ffffff;
     box-sizing: border-box;
     transition: all 0.2s ease;
@@ -409,8 +409,8 @@ body {
 
 .input-container-password input:focus {
     outline: none;
-    border-color: #086374;
-    box-shadow: 0 0 0 4px rgba(8, 99, 116, 0.1);
+    border-color: #0B7D3E;
+    box-shadow: 0 0 0 4px rgba(11, 125, 62, 0.1);
     transform: translateY(-1px);
 }
 
@@ -429,11 +429,11 @@ body {
     padding: 16px;
     background: #f8f9fa;
     border-radius: 8px;
-    border-left: 4px solid #086374;
+    border-left: 4px solid #0B7D3E;
 }
 
 .register-button {
-    background: linear-gradient(135deg, #086374 0%, #064d56 100%);
+    background: linear-gradient(135deg, #0B7D3E 0%, #075F2F 100%);
     color: white;
     font-size: 16px;
     font-weight: 600;
@@ -450,9 +450,9 @@ body {
 }
 
 .register-button:hover {
-    background: linear-gradient(135deg, #064d56 0%, #043a42 100%);
+    background: linear-gradient(135deg, #075F2F 0%, #043a42 100%);
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(8, 99, 116, 0.3);
+    box-shadow: 0 8px 25px rgba(11, 125, 62, 0.3);
 }
 
 .register-button:active {
@@ -468,7 +468,7 @@ body {
 }
 
 .login-link {
-    color: #086374;
+    color: #0B7D3E;
     font-weight: 600;
     text-decoration: none;
     font-size: 16px;
@@ -477,7 +477,7 @@ body {
 }
 
 .login-link:hover {
-    color: #064d56;
+    color: #075F2F;
     text-decoration: underline;
 }
 
@@ -525,7 +525,7 @@ body {
     width: 100%;
     max-width: 320px;
     padding: 16px 24px;
-    background: #086374;
+    background: #0B7D3E;
     border: none;
     border-radius: 12px;
     color: white;
@@ -535,13 +535,13 @@ body {
     margin: 0 auto 24px auto;
     height: 56px;
     cursor: pointer;
-    box-shadow: 0 2px 4px rgba(8, 99, 116, 0.2);
+    box-shadow: 0 2px 4px rgba(11, 125, 62, 0.2);
 }
 
 .email-signup-button:hover {
-    background: #064d56;
+    background: #075F2F;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(8, 99, 116, 0.3);
+    box-shadow: 0 4px 12px rgba(11, 125, 62, 0.3);
 }
 
 .email-signup-button i {
@@ -701,7 +701,7 @@ body {
 .password-reset-button {
     width: 100%;
     padding: 15px;
-    background-color: #086374;
+    background-color: #0B7D3E;
     color: #F8F8F8;
     border: none;
     border-radius: 10px;
@@ -711,7 +711,7 @@ body {
 }
 
 .password-reset-button:hover {
-    background-color: #064d56;
+    background-color: #075F2F;
 }
 
 .back-to-login {
@@ -719,7 +719,7 @@ body {
 }
 
 .back-link {
-    color: #086374;
+    color: #0B7D3E;
     text-decoration: none;
     font-weight: bold;
     font-size: 18px;
@@ -752,7 +752,7 @@ body {
 .add-player-button {
     background: none;
     border: none;
-    color: #086374;
+    color: #0B7D3E;
     cursor: pointer;
     margin-bottom: 20px;
 }
@@ -760,7 +760,7 @@ body {
 .continue-button {
     width: 100%;
     padding: 15px;
-    background-color: #086374;
+    background-color: #0B7D3E;
     color: #F8F8F8;
     border: none;
     border-radius: 10px;
@@ -769,7 +769,7 @@ body {
 }
 
 .continue-button:hover {
-    background-color: #064d56;
+    background-color: #075F2F;
 }
 
 .back-link-container {
@@ -777,7 +777,7 @@ body {
 }
 
 .back-link {
-    color: #086374;
+    color: #0B7D3E;
     text-decoration: none;
     font-size: 18px;
 }
@@ -810,15 +810,15 @@ body {
 .current-user-container {
     margin-bottom: 20px;
     padding: 15px;
-    background-color: #f0f8ff;
-    border: 2px solid #086374;
+    background-color: #F3FAF6;
+    border: 2px solid #0B7D3E;
     border-radius: 8px;
 }
 
 .current-user-container label {
     display: block;
     margin-bottom: 8px;
-    color: #086374;
+    color: #0B7D3E;
     font-size: 18px;
     font-weight: bold;
     text-align: left;
@@ -827,7 +827,7 @@ body {
 .current-user-container select {
     width: 100%;
     padding: 12px;
-    border: 1px solid #086374;
+    border: 1px solid #0B7D3E;
     border-radius: 0.625rem;
     font-size: 16px;
     height: 4.625rem;
@@ -857,9 +857,9 @@ body {
 }
 
 .game-title {
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-size: 36px;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     font-weight: 700;
     margin-bottom: 10px;
 }
@@ -867,7 +867,7 @@ body {
 .game-date {
     color: #414141;
     font-size: 22px;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     font-weight: 300;
     line-height: 40px;
 }
@@ -879,7 +879,7 @@ body {
 .scorecard-button {
     display: inline-block;
     padding: 12px 24px;
-    background-color: #086374;
+    background-color: #0B7D3E;
     color: #F8F8F8;
     text-decoration: none;
     border-radius: 8px;
@@ -889,11 +889,11 @@ body {
 }
 
 .scorecard-button:hover {
-    background-color: #064d56;
+    background-color: #075F2F;
 }
 
 .section-title {
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-size: 24px;
     font-weight: 600;
     margin-bottom: 20px;
@@ -925,14 +925,14 @@ body {
 }
 
 .player-name {
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-size: 18px;
     font-weight: 600;
     margin-bottom: 5px;
 }
 
 .player-team {
-    color: #086374;
+    color: #0B7D3E;
     font-size: 16px;
     font-weight: 500;
     margin-bottom: 5px;
@@ -966,7 +966,7 @@ body {
 .add-player-button {
     width: 100%;
     padding: 15px;
-    background-color: #086374;
+    background-color: #0B7D3E;
     color: #F8F8F8;
     border: none;
     border-radius: 10px;
@@ -977,7 +977,7 @@ body {
 }
 
 .add-player-button:hover {
-    background-color: #064d56;
+    background-color: #075F2F;
 }
 
 .danger-zone {
@@ -1040,9 +1040,9 @@ body {
 }
 
 .scorecard-title {
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-size: 36px;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     font-weight: 700;
     margin-bottom: 10px;
 }
@@ -1050,7 +1050,7 @@ body {
 .game-date {
     color: #414141;
     font-size: 22px;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     font-weight: 300;
     line-height: 40px;
 }
@@ -1073,7 +1073,7 @@ body {
 
 .scorecard-table th {
     background-color: #F8F8F8;
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-weight: 600;
     padding: 15px 12px;
     text-align: center;
@@ -1114,19 +1114,19 @@ body {
 
 .team-name {
     font-weight: 600;
-    color: #086374;
+    color: #0B7D3E;
     text-align: left !important;
 }
 
 .player-name {
     text-align: left !important;
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-weight: 500;
 }
 
 .player-score {
     font-weight: 600;
-    color: #2C2C2C;
+    color: #0B1B2B;
 }
 
 .games-played {
@@ -1305,7 +1305,7 @@ body {
 }
 
 .back-link {
-    color: #086374;
+    color: #0B7D3E;
     text-decoration: none;
     font-size: 16px;
     font-weight: 500;
@@ -1342,9 +1342,9 @@ body {
 }
 
 .loading-title {
-    color: #2C2C2C;
+    color: #0B1B2B;
     font-size: 36px;
-    font-family: 'Merriweather Sans', sans-serif;
+    font-family: Archivo, system-ui, sans-serif;
     font-weight: 700;
     margin-bottom: 40px;
 }
@@ -1359,7 +1359,7 @@ body {
     width: 80px;
     height: 80px;
     border: 8px solid #e0e0e0;
-    border-top: 8px solid #086374;
+    border-top: 8px solid #0B7D3E;
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }

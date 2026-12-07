@@ -64,7 +64,46 @@ def test_runs_over_13_count_as_games_not_numbers():
 
 
 def test_tracker_page_renders_with_data(ctx):
-    appmod.store_league_schedule([g(1, 'Boston Red Sox', 3, 'New York Yankees', 2, day='2026-06-01')])
+    appmod.store_league_schedule([g(1, 'Boston Red Sox', 3, 'New York Yankees', 2, day='2026-06-01'),
+                                  g(2, 'Texas Rangers', 5, 'Houston Astros', 4, day='2026-09-27')])
     html = app.test_client().get('/13-run-pool-standings-today', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
     assert '13 run pool standings today' in html.lower()
     assert 'Boston Red Sox' in html
+
+
+def raw_week(pk, day, away, ar, home, hr, state='Final', gtype='R'):
+    return {'dates': [{'date': day, 'games': [{'gamePk': pk, 'gameType': gtype, 'officialDate': day,
+            'status': {'detailedState': state},
+            'teams': {'away': {'team': {'name': away}, 'score': ar}, 'home': {'team': {'name': home}, 'score': hr}}}]}]}
+
+
+def test_season_backfill_fetches_one_week_at_a_time(ctx):
+    calls = []
+
+    def fetch(a, b):
+        calls.append((a, b))
+        assert (b - a).days <= 6
+        return raw_week(len(calls), a.isoformat(), 'Boston Red Sox', len(calls) % 14, 'New York Yankees', 1)
+    added = appmod.update_league_scores(season=2026, today=date(2026, 4, 30), fetch=fetch)
+    assert calls[0][0] == date(2026, 3, 1) and calls[-1][1] == date(2026, 4, 30)
+    assert added == 2 * len(calls)
+    # Rerun picks up from the last stored day and adds nothing new for games already stored.
+    calls.clear()
+    appmod.update_league_scores(season=2026, today=date(2026, 4, 30), fetch=lambda a, b: {'dates': []})
+    assert LeagueScore.query.count() == added
+
+
+def test_schedule_rows_skip_unfinished_games(ctx):
+    rows = appmod.schedule_to_rows(raw_week(9, '2026-05-01', 'Athletics', 4, 'Seattle Mariners', 2, state='In Progress'))
+    assert appmod.store_league_schedule(rows) == 0
+    rows = appmod.schedule_to_rows(raw_week(9, '2026-05-01', 'Athletics', 4, 'Seattle Mariners', 2))
+    assert appmod.store_league_schedule(rows) == 2
+    assert LeagueScore.query.filter_by(team='OAK').one().runs == 4
+
+
+def test_page_shows_loading_until_backfill_finishes(ctx, monkeypatch):
+    started = []
+    appmod._league_backfill['running'].clear()
+    monkeypatch.setattr(appmod.threading, 'Thread', lambda target, daemon: type('T', (), {'start': lambda self: started.append(1)})())
+    html = app.test_client().get('/13-run-pool-standings-today', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
+    assert 'loading the' in html and started == [1]

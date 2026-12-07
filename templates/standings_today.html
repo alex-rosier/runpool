@@ -64,7 +64,7 @@
   <section class="sd-winner" aria-label="Latest pool winner">
     <div class="sd-winner-label">Pool {{ finished|length }} winner</div>
     <div class="sd-winner-name">{% for t in p.winners %}{{ board | selectattr('abbrev', 'equalto', t) | map(attribute='team') | first }}{% if not loop.last %} and {% endif %}{% endfor %}</div>
-    <p>Collected all 14 numbers on {{ p.end.strftime('%B %-d') }}, day {{ p.days }} of a pool that started {{ p.start.strftime('%B %-d') }}, in {{ p.games }} games.</p>
+    <p>Hit all 14 numbers on {{ p.end.strftime('%B %-d') }}, day {{ p.days }} of a pool that started {{ p.start.strftime('%B %-d') }}, in {{ p.games }} games.</p>
   </section>
   {% endif %}
 
@@ -88,7 +88,7 @@
     {% endfor %}
   </section>
   <div class="sd-legend">
-    <span><i class="sd-key is-hit"></i>Collected</span>
+    <span><i class="sd-key is-hit"></i>Hit</span>
     {% if latest_day %}<span><i class="sd-key is-new"></i>New on {{ latest_day.strftime('%b %-d') }}</span>{% endif %}
     <span><i class="sd-key"></i>Still needed</span>
   </div>

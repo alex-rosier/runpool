@@ -73,3 +73,56 @@ a:hover { color: var(--pd-green-dark); }
 .wizard-random[hidden] { display: none; }
 .wizard-row-team { min-height: 38px; padding: 4px 8px; font-size: 14px; max-width: 100%; }
 #wizard-players-error { display: block; margin-top: 6px; }
+
+/* ---- Create-pool wizard: new look, no page scroll ---- */
+.create-game-wizard { min-height: 0 !important; padding-top: 56px !important; padding-bottom: 40px !important; max-width: 620px !important; }
+.wizard-input, .wizard-select, .wizard-row-team, .wizard-paste textarea {
+  font-family: Archivo, system-ui, sans-serif !important; font-size: 17px !important; color: var(--pd-ink) !important;
+  border: 1.5px solid #D5DEE7 !important; border-radius: 12px !important; background-color: #fff !important; min-height: 54px;
+}
+.wizard-input::placeholder, .wizard-paste textarea::placeholder { color: #8796A5; }
+.wizard-input:hover, .wizard-select:hover { border-color: #AFC0CF !important; }
+.wizard-input:focus, .wizard-select:focus, .wizard-paste textarea:focus, .wizard-row-team:focus {
+  outline: none; border-color: var(--pd-green) !important; box-shadow: 0 0 0 4px rgba(11,125,62,0.14) !important;
+}
+.wizard-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230B1B2B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 16px center !important; }
+.wizard-helper { font-size: 16px; color: var(--pd-muted) !important; }
+.wizard-choice-btn { font-family: Archivo, system-ui, sans-serif !important; border: 1.5px solid #D5DEE7 !important; border-radius: 14px !important; color: var(--pd-ink) !important; }
+.wizard-choice-btn:hover { border-color: var(--pd-green) !important; background: #F3FAF6 !important; }
+.wizard-choice-btn.selected { border: 2px solid var(--pd-green) !important; background: #E3F4EA !important; color: var(--pd-green-dark) !important; }
+.wizard-btn { font-family: Archivo, system-ui, sans-serif !important; border-radius: 12px !important; }
+.wizard-btn-secondary { border: 1.5px solid #D5DEE7 !important; color: var(--pd-ink) !important; background: #fff !important; font-weight: 700 !important; }
+.wizard-btn-secondary:hover { border-color: var(--pd-green) !important; color: var(--pd-green-dark) !important; }
+.wizard-btn-link { color: var(--pd-muted) !important; }
+
+/* Roster */
+.wizard-roster-builder, .wizard-paste, .wizard-random { width: 100%; max-width: 560px !important; box-sizing: border-box; }
+.wizard-roster-builder { border: 1.5px solid #D5DEE7 !important; border-radius: 16px !important; }
+.wizard-roster-header { background: var(--pd-ground) !important; color: var(--pd-muted) !important; }
+.wizard-roster-row { background: #fff !important; border: 1px solid var(--pd-line) !important; border-radius: 12px !important; }
+.wizard-roster-row-creator { background: #F3FAF6 !important; border-color: #B9E2C9 !important; }
+.wizard-roster-row-team { color: var(--pd-ink-2) !important; }
+.wizard-paste { margin: 0 auto 12px !important; background: #fff !important; border: 1.5px dashed #C9D6E2 !important; border-radius: 16px !important; padding: 14px 16px !important; text-align: left; }
+.wizard-paste[open] { border-style: solid !important; }
+.wizard-paste summary { list-style: none; display: flex; align-items: center; gap: 8px; }
+.wizard-paste summary::-webkit-details-marker { display: none; }
+.wizard-paste summary::before { content: "+"; display: inline-flex; width: 22px; height: 22px; border-radius: 6px; background: #E3F4EA; color: var(--pd-green); align-items: center; justify-content: center; font-weight: 800; }
+.wizard-paste[open] summary::before { content: "−"; }
+.wizard-paste textarea { min-height: 120px !important; padding: 12px 14px !important; line-height: 1.5; }
+.wizard-paste-actions { text-align: left; }
+.wizard-random { margin: 0 auto 12px !important; background: #FFF8E1 !important; }
+
+/* Start date quick picks */
+.wizard-date-picks { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px 0 16px; }
+.wizard-date-pick { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #D5DEE7; background: #fff; font: 600 14px Archivo, system-ui, sans-serif; color: var(--pd-ink); cursor: pointer; }
+.wizard-date-pick:hover { border-color: var(--pd-green); }
+.wizard-date-pick.selected { border-color: var(--pd-green); background: #E3F4EA; color: var(--pd-green-dark); }
+
+/* "Building your pool" screen */
+.pd-loading { background: var(--pd-ink) !important; }
+.pd-loading .loading-title { color: #fff !important; font-family: Archivo, system-ui, sans-serif !important; font-weight: 800; font-stretch: 112%; font-size: 34px !important; margin: 28px 0 8px !important; }
+.pd-loading-sub { color: #A9BDD1; margin: 0; font-size: 16px; }
+.pd-loading-cells { display: grid; grid-template-columns: repeat(14, 30px); gap: 5px; justify-content: center; }
+.pd-loading-cells span { height: 30px; border-radius: 7px; background: #1E3954; color: #7F95AB; display: flex; align-items: center; justify-content: center; font: 700 12px Archivo, sans-serif; animation: pd-fill 0.9s ease forwards; }
+@keyframes pd-fill { 0%, 30% { background: #1E3954; color: #7F95AB; } 60% { background: #A6E85C; color: #10310A; } 100% { background: #0B7D3E; color: #fff; } }
+@media (max-width: 520px) { .pd-loading-cells { grid-template-columns: repeat(7, 32px); } }
