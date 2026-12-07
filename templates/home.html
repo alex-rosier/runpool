@@ -6,10 +6,18 @@
 <title>PoolDraft: Free 13 Run Pool App for Your Office or Friends</title>
 <meta name="description" content="Run your 13 run baseball pool without the spreadsheet. Assign teams, share one link, and PoolDraft scores every MLB final for you, all season. Free; players don't need an account.">
 <link rel="canonical" href="https://pooldraft.co/home">
+<meta property="og:site_name" content="PoolDraft">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pooldraft.co/home">
+<meta property="og:title" content="PoolDraft: free 13 run pools that score themselves">
+<meta property="og:description" content="Assign teams, share one link, and every MLB final gets marked for you. Free for up to 30 players.">
+<meta property="og:image" content="https://pooldraft.co{{ url_for('static', filename='og/pooldraft.png') }}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 {% if ga_measurement_id %}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
@@ -30,6 +38,7 @@
     <a class="hp-brand" href="{{ url_for('home') }}">PoolDraft</a>
     <nav class="hp-nav" aria-label="Main">
       <a href="#how">How it works</a>
+      <a href="{{ url_for('standings_today') }}">Live tracker</a>
       <a href="{{ url_for('rules_page') }}">Rules</a>
       <a href="{{ url_for('history_page') }}">Team odds</a>
       <a href="{{ url_for('login') }}">Log in</a>
@@ -46,7 +55,7 @@
         <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('google_auth') }}">Start a pool with Google</a>
         <a class="hp-btn hp-btn-ghost hp-btn-lg" href="{{ url_for('register_email') }}">Sign up with email</a>
       </div>
-      <p class="hp-fine">Free for up to 30 players · Players don't need an account</p>
+      <p class="hp-fine">Free for up to 30 players · Players don't need an account · No app to download</p>
     </div>
 
     <figure class="hp-preview" aria-label="Example pool standings">
@@ -110,6 +119,27 @@
     </div>
   </section>
 
+  <section class="hp-wrap hp-section">
+    <h2 class="hp-h2">Free tools for every 13 run pool</h2>
+    <div class="hp-grid3">
+      <a class="hp-card hp-card-link" href="{{ url_for('standings_today') }}">
+        <h3>Standings today, every team</h3>
+        <p>All 30 MLB teams' cards, updated after every final. See who's close before your pool even starts.</p>
+        <span class="hp-link">Open the live tracker →</span>
+      </a>
+      <a class="hp-card hp-card-link" href="{{ url_for('printable_sheet') }}">
+        <h3>Printable pool sheet</h3>
+        <p>Prefer pen and paper? All 30 teams and a 0 to 13 grid on one landscape page.</p>
+        <span class="hp-link">Print the sheet →</span>
+      </a>
+      <a class="hp-card hp-card-link" href="{{ url_for('guide_page') }}">
+        <h3>Organizer's guide</h3>
+        <p>How to hand out teams, when to start, and how to settle a tie before anyone argues.</p>
+        <span class="hp-link">Read the guide →</span>
+      </a>
+    </div>
+  </section>
+
   <section class="hp-band">
     <div class="hp-wrap hp-section hp-faq">
       <h2 class="hp-h2">Questions</h2>
@@ -128,11 +158,6 @@
   </section>
 </main>
 
-<footer class="hp-footer">
-  <div class="hp-wrap">
-    <span>PoolDraft runs the game. It never handles entry fees or prizes.</span>
-    <span>Team odds use data obtained free of charge from and copyrighted by Retrosheet.</span>
-  </div>
-</footer>
+{% include '_footer.html' %}
 </body>
 </html>

@@ -806,7 +806,7 @@ def is_pool_owner(game):
 @login_required
 def create_game():
     if request.method == 'POST':
-        pool_name = request.form['pool_name']
+        pool_name = request.form['pool_name'].strip()[:100]
         start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d')
         current_user_team_id = request.form['team_id']
         player_names = request.form.getlist('player_names[]')
@@ -816,6 +816,14 @@ def create_game():
         all_team_ids = [current_user_team_id] + [
             tid for name, tid in zip(player_names, team_ids) if name.strip()
         ]
+        valid_ids = {str(t.id) for t in Team.query.all()}
+        named = [(n.strip()[:80], tid) for n, tid in zip(player_names, team_ids) if n.strip()]
+        if (len(named) > 29 or any(str(tid) not in valid_ids for tid in all_team_ids)
+                or not pool_name.strip()):
+            teams = Team.query.all()
+            flash('Every player needs a different team, and a pool can have at most 30 players.', 'error')
+            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
+            return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
         if len(all_team_ids) != len(set(all_team_ids)):
             teams = Team.query.all()
             flash('Each team can only be picked once. Please assign unique teams to all players.', 'error')
@@ -835,10 +843,10 @@ def create_game():
         db.session.add(current_user_player)
 
         # Create additional players and add them to the game
-        for name, team_id in zip(player_names, team_ids):
-            if name.strip():  # Only process non-empty names
+        for name, team_id in named:
+            if name:
                 # Create NonRegisteredPlayer first
-                non_registered_player = NonRegisteredPlayer(name=name.strip(), team_id=team_id)
+                non_registered_player = NonRegisteredPlayer(name=name, team_id=team_id)
                 db.session.add(non_registered_player)
                 db.session.flush()  # Get the ID without committing
                 
@@ -893,9 +901,8 @@ def create_game():
                 print(f"Warning: Could not fetch historical scores for new game: {score_error}")
                 # Don't fail the game creation if score fetching fails
             
-            flash(f'Game created successfully!', 'success')
-            # Redirect to the scorecard page with the new game token
-            return redirect(url_for('view_scorecard', game_token=game.token))
+            # Straight to the standings with the share panel open: sharing is the next job.
+            return redirect(url_for('view_scorecard', game_token=game.token, created=1))
         except Exception as e:
             print(f"Failed to commit changes to game creation: {e}")
             db.session.rollback()
@@ -1009,9 +1016,85 @@ def view_scorecard(game_token):
         through = min(today, latest_date) if latest_date else today
         day_number = (through - game.start_date.date()).days + 1
     any_new = any(r['new'] for r in rows)
+    is_owner = is_pool_owner(game)
+    headline = f"{winner['name']} won with the {winner['team']}." if winner else standings_headline(game, rows)
     return render_template('scorecard.html', game=game, rows=rows, latest_date=latest_date, winner=winner,
-                           started=started, day_number=day_number, any_new=any_new,
-                           is_owner=is_pool_owner(game), show_ads=bool(os.getenv('ADS_ENABLED')))
+                           started=started, day_number=day_number, any_new=any_new, headline=headline,
+                           just_created=bool(request.args.get('created')) and is_owner,
+                           is_owner=is_owner, show_ads=bool(os.getenv('ADS_ENABLED')))
+
+
+OG_FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'fonts')
+
+
+def render_standings_card(title, subtitle, rows, footer='pooldraft.co'):
+    """1200x630 PNG for link previews (iMessage, Slack, WhatsApp...). rows: dicts with name, team, hits, new, count."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw, ImageFont
+    W, H = 1200, 630
+    ink, green, mint, newc, empty, muted = (11, 27, 43), (11, 125, 62), (61, 220, 132), (166, 232, 92), (30, 57, 84), (169, 189, 209)
+    img = Image.new('RGB', (W, H), ink)
+    d = ImageDraw.Draw(img)
+    bold = lambda size: ImageFont.truetype(os.path.join(OG_FONT_DIR, 'Inter-ExtraBold.otf'), size)
+    med = lambda size: ImageFont.truetype(os.path.join(OG_FONT_DIR, 'Inter-Medium.otf'), size)
+
+    def fit(text, font, width):
+        while d.textlength(text, font=font) > width and len(text) > 1:
+            text = text[:-2] + '…'
+        return text
+    d.text((60, 44), 'PoolDraft', font=bold(30), fill=mint)
+    d.text((60, 92), fit(title, bold(58), 1080), font=bold(58), fill=(255, 255, 255))
+    d.text((60, 166), fit(subtitle, med(28), 1080), font=med(28), fill=muted)
+    y, cell, gap = 228, 36, 5
+    grid_x = W - 60 - 14 * cell - 13 * gap - 90
+    for r in rows[:5]:
+        d.rounded_rectangle((44, y - 8, W - 44, y + 62), radius=16, fill=(19, 40, 61))
+        d.text((64, y + 2), fit(r['name'], bold(26), grid_x - 90), font=bold(26), fill=(255, 255, 255))
+        d.text((64, y + 33), fit(r['team'], med(19), grid_x - 90), font=med(19), fill=muted)
+        for n in range(14):
+            x = grid_x + n * (cell + gap)
+            fill, tc = (empty, (127, 149, 171))
+            if n in r['new']:
+                fill, tc = newc, (16, 49, 10)
+            elif n in r['hits']:
+                fill, tc = green, (255, 255, 255)
+            d.rounded_rectangle((x, y + 9, x + cell, y + 9 + cell), radius=7, fill=fill)
+            t = str(n)
+            d.text((x + (cell - d.textlength(t, font=bold(16))) / 2, y + 17), t, font=bold(16), fill=tc)
+        cnt = f"{r['count']}/14"
+        d.text((W - 64 - d.textlength(cnt, font=bold(28)), y + 12), cnt, font=bold(28), fill=(255, 255, 255))
+        y += 78
+    if not rows:
+        d.text((60, 260), 'Standings fill in after the first final score.', font=med(30), fill=muted)
+    d.text((60, H - 56), footer, font=med(22), fill=muted)
+    buf = BytesIO()
+    img.save(buf, 'PNG', optimize=True)
+    return buf.getvalue()
+
+
+@app.route('/game/<string:game_token>/preview.png')
+def scorecard_preview_image(game_token):
+    game = Game.query.filter_by(token=game_token).first_or_404()
+    rows, latest_date = build_standings(game)
+    sub = f"{len(rows)} player{'s' if len(rows) != 1 else ''}"
+    if latest_date:
+        sub += f" · Scores through {latest_date.strftime('%b %-d')}"
+    elif game.start_date:
+        sub += f" · Starts {game.start_date.strftime('%b %-d, %Y')}"
+    png = render_standings_card(game.pool_name, sub, rows, footer='Live standings · pooldraft.co')
+    return png, 200, {'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=900'}
+
+
+def standings_headline(game, rows):
+    """One line for link previews: who's leading, in plain words."""
+    if not rows or rows[0]['count'] == 0:
+        return 'Live 13 run pool standings. Updated after every final.'
+    lead = [r for r in rows if r['rank'] == 1]
+    r = lead[0]
+    if len(lead) > 1:
+        return f"{len(lead)} players tied for the lead with {r['count']} of 14 numbers."
+    need = ', '.join(str(n) for n in r['missing'])
+    return f"{r['name']} ({r['team']}) leads with {r['count']} of 14" + (f", needs {need}." if need else ".")
 
 
 def view_scorecard_classic(game):

@@ -97,3 +97,7 @@ a { color: var(--green); }
   .hp-h2 { font-size: 30px; margin-bottom: 22px; }
   .hp-final h2 { font-size: 34px; }
 }
+.hp-card-link { display: block; text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+.hp-card-link:hover { border-color: var(--green); transform: translateY(-2px); color: inherit; }
+.hp-card-link .hp-link { display: inline-block; margin-top: 14px; }
+.pd-footer { margin-top: 0; }
