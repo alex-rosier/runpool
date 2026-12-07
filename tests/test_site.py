@@ -60,3 +60,13 @@ def test_admin_stats_requires_admin(client, monkeypatch):
         s['_user_id'] = str(admin_id)
     r = client.get('/admin/stats')
     assert r.status_code == 200 and 'Accounts' in r.get_data(as_text=True)
+
+
+def test_history_page_renders_and_is_in_sitemap(client):
+    r = client.get('/13-run-pool-history')
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200
+    assert '13 Run Pool History' in html and 'Retrosheet' in html
+    assert html.count('<tr><td>') >= 30 + 14  # all 30 teams and every run total
+    assert 'noindex' not in html
+    assert '/13-run-pool-history' in client.get('/sitemap.xml').get_data(as_text=True)
