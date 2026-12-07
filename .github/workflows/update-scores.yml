@@ -1,0 +1,23 @@
+name: Update pool scores
+
+on:
+  schedule:
+    # Every 20 minutes during game hours (17:00-06:59 UTC = 1pm-3am ET), March-October.
+    # Kept under GitHub's 2,000 free Actions minutes/month for private repos (~1,300 used).
+    - cron: '*/20 17-23,0-6 * 3-10 *'
+  workflow_dispatch: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger score update
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL || 'https://pooldraft.co' }}
+        run: |
+          code=$(curl -s -o /tmp/out.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" --max-time 240 "$APP_URL/cron/update-scores")
+          cat /tmp/out.json; echo
+          test "$code" = "200"
