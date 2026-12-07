@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}13 Run Pool Rules: How It Works, Setup and Tiebreakers | PoolDraft{% endblock %}
+{% block description %}How a 13 run baseball pool works: up to 30 players each get an MLB team, and the first team to score every final total from 0 to 13 wins. Setup, tiebreakers, and answers to common questions.{% endblock %}
+{% block content %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "How long does a 13 run pool last?",
+     "acceptedAnswer": {"@type": "Answer", "text": "About {{ h.days_to_winner.median }} days. Across {{ h.pools_simulated }} pools replayed from MLB seasons since 2000, 8 in 10 ended between day {{ h.days_to_winner.p10 }} and day {{ h.days_to_winner.p90 }}."}},
+    {"@type": "Question", "name": "Do extra-inning games count in a 13 run pool?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Only the final score counts, including runs scored in extra innings."}},
+    {"@type": "Question", "name": "What happens if two teams finish on the same day?",
+     "acceptedAnswer": {"@type": "Answer", "text": "That happens in about {{ (h.tie_rate * 100)|round(1) }}% of pools. PoolDraft breaks the tie by fewest games played, then by whichever team hit 13 first, then 12, and so on. Many pools split the prize instead; agree on a rule before the pool starts."}},
+    {"@type": "Question", "name": "Do runs over 13 count?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No. A team that scores 14 or more runs in a game marks nothing that day."}},
+    {"@type": "Question", "name": "What if fewer than 30 people want to play?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Give some players two teams, or leave teams unassigned. If an unassigned team finishes first, most pools keep going until an owned team finishes."}}
+  ]
+}
+</script>
+<div class="content-page faq">
+  <h1>13 Run Pool Rules</h1>
+  <p class="lede">A 13 run pool is a season-long baseball pool. Each player gets one MLB team. Every time your team finishes a game, you mark off its final run total. The first team to mark off every number from <strong>0 to 13</strong> wins.</p>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Up to 30 players, one team each.</strong> Teams are drawn at random, or players draft them in a random order.</li>
+    <li><strong>Each team has a card with 14 numbers:</strong> 0, 1, 2 … 13.</li>
+    <li><strong>After every game, mark the team's final score.</strong> Won 5–3? Mark 5. Lost 0–2? Mark 0. Repeats don't count twice.</li>
+    <li><strong>Scores of 14 or more mark nothing.</strong> Extra innings count; only the final score matters.</li>
+    <li><strong>First team to mark all 14 numbers wins.</strong> It usually takes about {{ h.days_to_winner.median }} days, or roughly {{ h.winner_games_played.median|int }} games.</li>
+  </ol>
+
+  <div class="cta">Skip the spreadsheet. <a href="{{ url_for('register_email') }}">Start a free 13 run pool on PoolDraft</a>. Draw teams, share one link, and the cards update automatically after every final.</div>
+
+  <h2>Tiebreakers</h2>
+  <p>About {{ (h.tie_rate * 100)|round(1) }}% of pools end with two teams finishing on the same day. Pick a rule before you start. PoolDraft uses this order:</p>
+  <ol>
+    <li>Fewest games played to complete the card.</li>
+    <li>Whichever team hit 13 first; if still tied, 12, then 11, and so on.</li>
+  </ol>
+  <p>Common alternatives: split the prize, or the team whose final game ended first.</p>
+
+  <h2>Setting up a pool</h2>
+  <ol>
+    <li><strong>Pick a start date.</strong> Opening Day is popular, and pools can restart right after one ends.</li>
+    <li><strong>Collect players</strong> (up to 30). With fewer, give some players two teams.</li>
+    <li><strong>Assign teams fairly.</strong> Teams are not equal: since 2015 the best draws won about 9% of pools and the worst almost none (<a href="{{ url_for('history_page') }}">see every team's odds</a>). A random draw is the simplest fair method.</li>
+    <li><strong>Share the standings.</strong> On PoolDraft, everyone follows one link with no account needed.</li>
+  </ol>
+
+  <h2>Common questions</h2>
+  <h3>How long does a 13 run pool last?</h3>
+  <p>About {{ h.days_to_winner.median }} days. Across {{ "{:,}".format(h.pools_simulated) }} pools replayed from MLB seasons since 2000, 8 in 10 ended between day {{ h.days_to_winner.p10 }} and day {{ h.days_to_winner.p90 }}.</p>
+  <h3>Which number is hardest to get?</h3>
+  <p>13. Teams score exactly 13 runs in only {{ h.run_total_pct['13'] }}% of games, and 12 isn't much easier ({{ h.run_total_pct['12'] }}%). Zero is sneaky too: a good offense rarely gets shut out.</p>
+  <h3>Do doubleheaders count?</h3>
+  <p>Yes. Each game of a doubleheader is its own final score.</p>
+  <h3>What about postponed or suspended games?</h3>
+  <p>A game counts on the day it becomes final. A suspended game marks its number when it's completed.</p>
+  <h3>Do runs over 13 count?</h3>
+  <p>No. A team that scores 14 or more in a game marks nothing that day.</p>
+  <h3>Is a 13 run pool legal?</h3>
+  <p>Rules on money pools vary by state and workplace. PoolDraft only tracks the game; it never handles entry fees or prizes.</p>
+
+  <h2>Teams</h2>
+  <ul class="team-grid">
+    {% for tname, slug in team_links %}<li><a href="{{ url_for('team_page', slug=slug) }}">{{ tname }}</a></li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

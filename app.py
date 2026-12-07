@@ -358,12 +358,13 @@ def robots_txt():
     return body, 200, {'Content-Type': 'text/plain'}
 
 
-SITEMAP_PATHS = ['/home', '/13-run-pool-history', '/register_email', '/login']
+SITEMAP_PATHS = ['/home', '/13-run-pool-rules', '/13-run-pool-history', '/register_email', '/login']
 
 
 @app.route('/sitemap.xml')
 def sitemap_xml():
-    urls = ''.join(f"<url><loc>https://{CANONICAL_HOST}{p}</loc></url>" for p in SITEMAP_PATHS)
+    paths = SITEMAP_PATHS + [f"/13-run-pool/{team_slug(t)}" for t in sorted(TEAM_NAMES)]
+    urls = ''.join(f"<url><loc>https://{CANONICAL_HOST}{p}</loc></url>" for p in paths)
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
     return xml, 200, {'Content-Type': 'application/xml'}
 
@@ -409,6 +410,49 @@ def history_page():
     return render_template('history.html', h=h, team_rows=team_rows, max_share=max_share,
                            run_rows=run_rows, last_rows=last_rows,
                            opening=list(reversed(h['opening_day_pools'])), team_names=TEAM_NAMES)
+
+
+def team_slug(abbrev):
+    return TEAM_NAMES[abbrev].lower().replace('.', '').replace(' ', '-')
+
+
+SLUG_TO_TEAM = {team_slug(t): t for t in TEAM_NAMES}
+
+
+def load_team_stats():
+    if 'teams' not in _history_cache:
+        with open(os.path.join(app.root_path, 'static', 'data', 'teams.json')) as f:
+            _history_cache['teams'] = json.load(f)
+    return _history_cache['teams']
+
+
+@app.context_processor
+def inject_team_links():
+    return {'team_links': sorted(((TEAM_NAMES[t], team_slug(t)) for t in TEAM_NAMES))}
+
+
+@app.route('/13-run-pool/<slug>')
+def team_page(slug):
+    abbrev = SLUG_TO_TEAM.get(slug)
+    if not abbrev:
+        return render_template('404.html'), 404
+    data = load_team_stats()
+    t = data['teams'][abbrev]
+    ranked = sorted(TEAM_NAMES, key=lambda x: -data['teams'][x]['win_share_recent'])
+    rank = ranked.index(abbrev) + 1
+    league = data['league_run_pct_since_2015']
+    numbers = [{'n': n, 'team': t['run_pct_since_2015'][str(n)], 'league': league[str(n)]} for n in range(14)]
+    best_high = max(t['high_numbers_vs_league'].items(), key=lambda kv: kv[1])
+    worst_high = min(t['high_numbers_vs_league'].items(), key=lambda kv: kv[1])
+    return render_template('team.html', abbrev=abbrev, name=TEAM_NAMES[abbrev], t=t, rank=rank,
+                           numbers=numbers, best_high=best_high, worst_high=worst_high,
+                           fair_share=round(100 / 30, 1))
+
+
+@app.route('/13-run-pool-rules')
+def rules_page():
+    h = load_history()
+    return render_template('rules.html', h=h)
 
 
 @app.route('/admin/stats')

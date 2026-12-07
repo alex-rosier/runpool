@@ -1,0 +1,21 @@
+/* Shared styles for public content pages (history, rules, teams). */
+  .content-page { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.55; }
+  .content-page h1 { font-size: 2rem; margin-bottom: .25rem; }
+  .content-page .lede { font-size: 1.1rem; color: #444; }
+  .content-page h2 { font-size: 1.35rem; margin-top: 2.2rem; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0; }
+  .stat { border: 1px solid #dde3ee; border-radius: 10px; padding: 14px; background: #f8fafd; }
+  .stat .num { font-size: 1.8rem; font-weight: 700; color: #1f3a93; }
+  .stat .lbl { font-size: .9rem; color: #555; }
+  .content-page table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+  .content-page th, .content-page td { padding: 6px 8px; border-bottom: 1px solid #e6e9ef; text-align: left; }
+  .content-page th.n, .content-page td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { height: 10px; background: #1f3a93; border-radius: 5px; min-width: 2px; }
+  .cta { margin: 28px 0; padding: 18px; border-radius: 10px; background: #1f3a93; color: #fff; }
+  .cta a { color: #fff; font-weight: 700; text-decoration: underline; }
+  .note { font-size: .85rem; color: #666; }
+
+  .content-page .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 16px; padding-left: 0; list-style: none; }
+  .content-page .faq h3 { font-size: 1.05rem; margin-top: 1.2rem; }
+  .content-page ol li, .content-page ul li { margin-bottom: .35rem; }
+  .content-page .crumbs { font-size: .9rem; color: #666; }

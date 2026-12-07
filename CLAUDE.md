@@ -30,3 +30,4 @@ Flask + SQLAlchemy 1.4 in one file (`app.py`), Jinja templates, MLB-StatsAPI, Re
 - 2026-12-06: Found Render deploys from `v4`, not `first-render-try`. Re-applied all fixes on `v4`; tests now committed (.gitignore had excluded test_*.py).
 - 2026-12-06: Added GA4 (G-01QFJ80D84), 301s from pools.calculatorwise.com / www to pooldraft.co, robots.txt, sitemap.xml, favicon, page titles, created_at on user/game (auto-added at startup), /admin/stats (ADMIN_EMAILS env var in Render).
 - 2026-12-06: Added /13-run-pool-history (Retrosheet 2000–2025, 2,749 simulated pools; tools/history_sim.py regenerates static/data/history.json). Retrosheet attribution notice is required on any page using this data.
+- 2026-12-06: Added /13-run-pool-rules (FAQ schema) and 30 team pages at /13-run-pool/<team-slug> (static/data/teams.json from tools/history_teams.py). Nav brand is now PoolDraft; shared styles in static/content.css.

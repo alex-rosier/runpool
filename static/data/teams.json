@@ -1,0 +1,1053 @@
+{
+ "league_run_pct_since_2015": {
+  "0": 6.23,
+  "1": 10.61,
+  "2": 13.1,
+  "3": 13.85,
+  "4": 12.79,
+  "5": 11.35,
+  "6": 8.9,
+  "7": 6.97,
+  "8": 5.15,
+  "9": 3.34,
+  "10": 2.64,
+  "11": 1.82,
+  "12": 1.16,
+  "13": 0.77
+ },
+ "teams": {
+  "ARI": {
+   "win_share_recent": 0.74,
+   "win_share_all_time": 4.2,
+   "rank_recent": 21,
+   "median_days_to_complete": 101.0,
+   "complete_rate": 68.0,
+   "run_pct_since_2015": {
+    "0": 5.27,
+    "1": 9.88,
+    "2": 12.71,
+    "3": 14.23,
+    "4": 13.11,
+    "5": 11.99,
+    "6": 9.42,
+    "7": 6.79,
+    "8": 5.27,
+    "9": 3.49,
+    "10": 2.44,
+    "11": 2.31,
+    "12": 1.12,
+    "13": 0.92
+   },
+   "high_numbers_vs_league": {
+    "9": 1.05,
+    "10": 0.92,
+    "11": 1.27,
+    "12": 0.96,
+    "13": 1.2
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.58
+  },
+  "ATH": {
+   "win_share_recent": 0.05,
+   "win_share_all_time": 3.06,
+   "rank_recent": 27,
+   "median_days_to_complete": 87.0,
+   "complete_rate": 40.0,
+   "run_pct_since_2015": {
+    "0": 5.53,
+    "1": 11.26,
+    "2": 14.1,
+    "3": 15.61,
+    "4": 12.65,
+    "5": 10.41,
+    "6": 8.43,
+    "7": 7.31,
+    "8": 5.53,
+    "9": 2.57,
+    "10": 2.24,
+    "11": 1.45,
+    "12": 0.86,
+    "13": 0.46
+   },
+   "high_numbers_vs_league": {
+    "9": 0.77,
+    "10": 0.85,
+    "11": 0.8,
+    "12": 0.74,
+    "13": 0.6
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2005,
+    2014
+   ],
+   "avg_runs_since_2015": 4.35
+  },
+  "ATL": {
+   "win_share_recent": 4.39,
+   "win_share_all_time": 2.86,
+   "rank_recent": 11,
+   "median_days_to_complete": 77.5,
+   "complete_rate": 50.0,
+   "run_pct_since_2015": {
+    "0": 5.15,
+    "1": 9.56,
+    "2": 12.34,
+    "3": 13.06,
+    "4": 13.32,
+    "5": 12.8,
+    "6": 8.71,
+    "7": 6.79,
+    "8": 6.13,
+    "9": 3.89,
+    "10": 2.64,
+    "11": 1.85,
+    "12": 1.58,
+    "13": 0.92
+   },
+   "high_numbers_vs_league": {
+    "9": 1.16,
+    "10": 1.0,
+    "11": 1.02,
+    "12": 1.36,
+    "13": 1.2
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2003,
+    2018
+   ],
+   "avg_runs_since_2015": 4.7
+  },
+  "BAL": {
+   "win_share_recent": 0.2,
+   "win_share_all_time": 1.44,
+   "rank_recent": 25,
+   "median_days_to_complete": 79.0,
+   "complete_rate": 48.0,
+   "run_pct_since_2015": {
+    "0": 6.72,
+    "1": 10.61,
+    "2": 15.28,
+    "3": 14.1,
+    "4": 11.73,
+    "5": 10.94,
+    "6": 9.16,
+    "7": 5.67,
+    "8": 5.07,
+    "9": 3.75,
+    "10": 2.11,
+    "11": 1.84,
+    "12": 1.05,
+    "13": 0.79
+   },
+   "high_numbers_vs_league": {
+    "9": 1.12,
+    "10": 0.8,
+    "11": 1.02,
+    "12": 0.91,
+    "13": 1.03
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2023
+   ],
+   "avg_runs_since_2015": 4.35
+  },
+  "BOS": {
+   "win_share_recent": 2.76,
+   "win_share_all_time": 10.57,
+   "rank_recent": 15,
+   "median_days_to_complete": 85,
+   "complete_rate": 105.0,
+   "run_pct_since_2015": {
+    "0": 4.35,
+    "1": 10.01,
+    "2": 11.59,
+    "3": 10.8,
+    "4": 13.04,
+    "5": 12.58,
+    "6": 10.28,
+    "7": 6.98,
+    "8": 5.73,
+    "9": 4.55,
+    "10": 3.03,
+    "11": 2.44,
+    "12": 1.19,
+    "13": 1.19
+   },
+   "high_numbers_vs_league": {
+    "9": 1.36,
+    "10": 1.15,
+    "11": 1.34,
+    "12": 1.02,
+    "13": 1.54
+   },
+   "hardest_number": 12,
+   "opening_day_wins": [
+    2010,
+    2012,
+    2013
+   ],
+   "avg_runs_since_2015": 4.96
+  },
+  "CHC": {
+   "win_share_recent": 0.49,
+   "win_share_all_time": 0.47,
+   "rank_recent": 24,
+   "median_days_to_complete": 81.0,
+   "complete_rate": 44.0,
+   "run_pct_since_2015": {
+    "0": 5.86,
+    "1": 10.73,
+    "2": 12.64,
+    "3": 12.64,
+    "4": 13.03,
+    "5": 10.99,
+    "6": 9.35,
+    "7": 7.04,
+    "8": 5.27,
+    "9": 3.29,
+    "10": 3.29,
+    "11": 1.38,
+    "12": 1.05,
+    "13": 0.92
+   },
+   "high_numbers_vs_league": {
+    "9": 0.99,
+    "10": 1.25,
+    "11": 0.76,
+    "12": 0.91,
+    "13": 1.2
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2000
+   ],
+   "avg_runs_since_2015": 4.66
+  },
+  "CIN": {
+   "win_share_recent": 0.49,
+   "win_share_all_time": 0.18,
+   "rank_recent": 23,
+   "median_days_to_complete": 108.5,
+   "complete_rate": 38.0,
+   "run_pct_since_2015": {
+    "0": 6.98,
+    "1": 10.74,
+    "2": 12.38,
+    "3": 14.3,
+    "4": 13.5,
+    "5": 11.2,
+    "6": 9.03,
+    "7": 7.31,
+    "8": 4.48,
+    "9": 3.36,
+    "10": 1.58,
+    "11": 2.24,
+    "12": 0.92,
+    "13": 0.72
+   },
+   "high_numbers_vs_league": {
+    "9": 1.01,
+    "10": 0.6,
+    "11": 1.23,
+    "12": 0.79,
+    "13": 0.94
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.38
+  },
+  "CLE": {
+   "win_share_recent": 8.19,
+   "win_share_all_time": 4.84,
+   "rank_recent": 3,
+   "median_days_to_complete": 69,
+   "complete_rate": 59.0,
+   "run_pct_since_2015": {
+    "0": 6.86,
+    "1": 10.82,
+    "2": 12.6,
+    "3": 13.06,
+    "4": 13.59,
+    "5": 10.82,
+    "6": 8.91,
+    "7": 6.6,
+    "8": 5.15,
+    "9": 3.23,
+    "10": 3.36,
+    "11": 1.85,
+    "12": 1.32,
+    "13": 0.79
+   },
+   "high_numbers_vs_league": {
+    "9": 0.97,
+    "10": 1.27,
+    "11": 1.02,
+    "12": 1.14,
+    "13": 1.03
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2017
+   ],
+   "avg_runs_since_2015": 4.48
+  },
+  "COL": {
+   "win_share_recent": 3.06,
+   "win_share_all_time": 2.58,
+   "rank_recent": 14,
+   "median_days_to_complete": 95,
+   "complete_rate": 67.0,
+   "run_pct_since_2015": {
+    "0": 6.52,
+    "1": 8.96,
+    "2": 11.73,
+    "3": 15.35,
+    "4": 12.32,
+    "5": 11.86,
+    "6": 8.96,
+    "7": 6.13,
+    "8": 5.73,
+    "9": 3.75,
+    "10": 3.16,
+    "11": 2.11,
+    "12": 1.25,
+    "13": 0.99
+   },
+   "high_numbers_vs_league": {
+    "9": 1.12,
+    "10": 1.2,
+    "11": 1.16,
+    "12": 1.08,
+    "13": 1.28
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2001
+   ],
+   "avg_runs_since_2015": 4.63
+  },
+  "CWS": {
+   "win_share_recent": 7.11,
+   "win_share_all_time": 5.64,
+   "rank_recent": 7,
+   "median_days_to_complete": 89.0,
+   "complete_rate": 52.0,
+   "run_pct_since_2015": {
+    "0": 6.39,
+    "1": 12.0,
+    "2": 13.25,
+    "3": 16.08,
+    "4": 12.85,
+    "5": 10.28,
+    "6": 7.58,
+    "7": 6.66,
+    "8": 5.34,
+    "9": 3.16,
+    "10": 2.77,
+    "11": 1.45,
+    "12": 0.86,
+    "13": 0.73
+   },
+   "high_numbers_vs_league": {
+    "9": 0.95,
+    "10": 1.05,
+    "11": 0.8,
+    "12": 0.74,
+    "13": 0.94
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2002,
+    2006,
+    2021
+   ],
+   "avg_runs_since_2015": 4.25
+  },
+  "DET": {
+   "win_share_recent": 1.48,
+   "win_share_all_time": 4.77,
+   "rank_recent": 19,
+   "median_days_to_complete": 102.0,
+   "complete_rate": 34.0,
+   "run_pct_since_2015": {
+    "0": 8.46,
+    "1": 11.04,
+    "2": 13.88,
+    "3": 13.42,
+    "4": 14.14,
+    "5": 10.91,
+    "6": 8.33,
+    "7": 6.61,
+    "8": 3.7,
+    "9": 3.24,
+    "10": 2.58,
+    "11": 1.45,
+    "12": 0.86,
+    "13": 0.66
+   },
+   "high_numbers_vs_league": {
+    "9": 0.97,
+    "10": 0.98,
+    "11": 0.8,
+    "12": 0.74,
+    "13": 0.86
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2007,
+    2008,
+    2015
+   ],
+   "avg_runs_since_2015": 4.16
+  },
+  "HOU": {
+   "win_share_recent": 8.19,
+   "win_share_all_time": 3.6,
+   "rank_recent": 4,
+   "median_days_to_complete": 90,
+   "complete_rate": 95.0,
+   "run_pct_since_2015": {
+    "0": 5.14,
+    "1": 10.08,
+    "2": 12.38,
+    "3": 13.37,
+    "4": 11.2,
+    "5": 10.87,
+    "6": 9.82,
+    "7": 6.98,
+    "8": 5.6,
+    "9": 3.82,
+    "10": 3.1,
+    "11": 2.64,
+    "12": 1.58,
+    "13": 1.19
+   },
+   "high_numbers_vs_league": {
+    "9": 1.14,
+    "10": 1.17,
+    "11": 1.45,
+    "12": 1.36,
+    "13": 1.54
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.87
+  },
+  "KC": {
+   "win_share_recent": 0.0,
+   "win_share_all_time": 2.31,
+   "rank_recent": null,
+   "median_days_to_complete": 100,
+   "complete_rate": 17.0,
+   "run_pct_since_2015": {
+    "0": 7.91,
+    "1": 10.67,
+    "2": 14.03,
+    "3": 15.74,
+    "4": 13.24,
+    "5": 10.08,
+    "6": 8.17,
+    "7": 7.05,
+    "8": 4.15,
+    "9": 3.03,
+    "10": 2.17,
+    "11": 1.32,
+    "12": 1.12,
+    "13": 0.33
+   },
+   "high_numbers_vs_league": {
+    "9": 0.91,
+    "10": 0.82,
+    "11": 0.73,
+    "12": 0.96,
+    "13": 0.43
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.16
+  },
+  "LAA": {
+   "win_share_recent": 8.59,
+   "win_share_all_time": 6.84,
+   "rank_recent": 2,
+   "median_days_to_complete": 88,
+   "complete_rate": 49.0,
+   "run_pct_since_2015": {
+    "0": 6.19,
+    "1": 10.67,
+    "2": 14.16,
+    "3": 14.76,
+    "4": 12.58,
+    "5": 11.99,
+    "6": 7.38,
+    "7": 7.18,
+    "8": 4.55,
+    "9": 3.23,
+    "10": 2.7,
+    "11": 2.11,
+    "12": 1.25,
+    "13": 0.79
+   },
+   "high_numbers_vs_league": {
+    "9": 0.97,
+    "10": 1.02,
+    "11": 1.16,
+    "12": 1.08,
+    "13": 1.03
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.35
+  },
+  "LAD": {
+   "win_share_recent": 4.64,
+   "win_share_all_time": 2.4,
+   "rank_recent": 10,
+   "median_days_to_complete": 86.5,
+   "complete_rate": 48.0,
+   "run_pct_since_2015": {
+    "0": 4.61,
+    "1": 9.41,
+    "2": 11.13,
+    "3": 13.3,
+    "4": 9.94,
+    "5": 12.64,
+    "6": 9.81,
+    "7": 8.23,
+    "8": 6.32,
+    "9": 5.2,
+    "10": 3.49,
+    "11": 1.91,
+    "12": 1.18,
+    "13": 0.79
+   },
+   "high_numbers_vs_league": {
+    "9": 1.56,
+    "10": 1.32,
+    "11": 1.05,
+    "12": 1.02,
+    "13": 1.02
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.97
+  },
+  "MIA": {
+   "win_share_recent": 0.0,
+   "win_share_all_time": 0.22,
+   "rank_recent": null,
+   "median_days_to_complete": 101.0,
+   "complete_rate": 46.0,
+   "run_pct_since_2015": {
+    "0": 8.44,
+    "1": 12.07,
+    "2": 15.04,
+    "3": 15.11,
+    "4": 12.4,
+    "5": 10.49,
+    "6": 8.38,
+    "7": 5.74,
+    "8": 3.69,
+    "9": 2.97,
+    "10": 1.72,
+    "11": 1.78,
+    "12": 1.06,
+    "13": 0.33
+   },
+   "high_numbers_vs_league": {
+    "9": 0.89,
+    "10": 0.65,
+    "11": 0.98,
+    "12": 0.91,
+    "13": 0.43
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.01
+  },
+  "MIL": {
+   "win_share_recent": 2.07,
+   "win_share_all_time": 1.13,
+   "rank_recent": 17,
+   "median_days_to_complete": 81,
+   "complete_rate": 31.0,
+   "run_pct_since_2015": {
+    "0": 6.58,
+    "1": 10.6,
+    "2": 12.77,
+    "3": 12.77,
+    "4": 12.84,
+    "5": 11.78,
+    "6": 9.22,
+    "7": 8.16,
+    "8": 4.94,
+    "9": 3.55,
+    "10": 2.5,
+    "11": 1.58,
+    "12": 0.92,
+    "13": 0.39
+   },
+   "high_numbers_vs_league": {
+    "9": 1.06,
+    "10": 0.95,
+    "11": 0.87,
+    "12": 0.79,
+    "13": 0.51
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.47
+  },
+  "MIN": {
+   "win_share_recent": 0.15,
+   "win_share_all_time": 1.62,
+   "rank_recent": 26,
+   "median_days_to_complete": 101.0,
+   "complete_rate": 50.0,
+   "run_pct_since_2015": {
+    "0": 4.74,
+    "1": 9.88,
+    "2": 13.5,
+    "3": 13.44,
+    "4": 13.44,
+    "5": 10.74,
+    "6": 9.75,
+    "7": 7.44,
+    "8": 5.73,
+    "9": 3.56,
+    "10": 2.64,
+    "11": 1.78,
+    "12": 1.38,
+    "13": 0.53
+   },
+   "high_numbers_vs_league": {
+    "9": 1.06,
+    "10": 1.0,
+    "11": 0.98,
+    "12": 1.19,
+    "13": 0.68
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.63
+  },
+  "NYM": {
+   "win_share_recent": 4.74,
+   "win_share_all_time": 2.11,
+   "rank_recent": 9,
+   "median_days_to_complete": 112,
+   "complete_rate": 45.0,
+   "run_pct_since_2015": {
+    "0": 6.65,
+    "1": 10.14,
+    "2": 13.83,
+    "3": 13.64,
+    "4": 13.11,
+    "5": 12.19,
+    "6": 8.3,
+    "7": 7.11,
+    "8": 5.01,
+    "9": 2.64,
+    "10": 2.44,
+    "11": 1.71,
+    "12": 0.99,
+    "13": 0.86
+   },
+   "high_numbers_vs_league": {
+    "9": 0.79,
+    "10": 0.92,
+    "11": 0.94,
+    "12": 0.85,
+    "13": 1.11
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2022
+   ],
+   "avg_runs_since_2015": 4.41
+  },
+  "NYY": {
+   "win_share_recent": 7.26,
+   "win_share_all_time": 7.29,
+   "rank_recent": 6,
+   "median_days_to_complete": 85.5,
+   "complete_rate": 100.0,
+   "run_pct_since_2015": {
+    "0": 4.61,
+    "1": 10.28,
+    "2": 11.73,
+    "3": 11.99,
+    "4": 12.25,
+    "5": 12.45,
+    "6": 9.09,
+    "7": 8.63,
+    "8": 5.27,
+    "9": 3.43,
+    "10": 3.36,
+    "11": 2.24,
+    "12": 1.71,
+    "13": 1.25
+   },
+   "high_numbers_vs_league": {
+    "9": 1.03,
+    "10": 1.27,
+    "11": 1.23,
+    "12": 1.47,
+    "13": 1.62
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2025
+   ],
+   "avg_runs_since_2015": 4.88
+  },
+  "PHI": {
+   "win_share_recent": 2.37,
+   "win_share_all_time": 3.36,
+   "rank_recent": 16,
+   "median_days_to_complete": 99,
+   "complete_rate": 45.0,
+   "run_pct_since_2015": {
+    "0": 6.46,
+    "1": 10.61,
+    "2": 12.85,
+    "3": 13.64,
+    "4": 15.61,
+    "5": 10.14,
+    "6": 7.71,
+    "7": 7.84,
+    "8": 4.74,
+    "9": 3.49,
+    "10": 1.78,
+    "11": 1.84,
+    "12": 1.38,
+    "13": 0.79
+   },
+   "high_numbers_vs_league": {
+    "9": 1.05,
+    "10": 0.67,
+    "11": 1.02,
+    "12": 1.19,
+    "13": 1.03
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2009
+   ],
+   "avg_runs_since_2015": 4.42
+  },
+  "PIT": {
+   "win_share_recent": 0.0,
+   "win_share_all_time": 0.0,
+   "rank_recent": null,
+   "median_days_to_complete": 90,
+   "complete_rate": 9.0,
+   "run_pct_since_2015": {
+    "0": 8.04,
+    "1": 12.79,
+    "2": 14.63,
+    "3": 12.99,
+    "4": 11.87,
+    "5": 11.6,
+    "6": 8.9,
+    "7": 5.74,
+    "8": 4.81,
+    "9": 2.64,
+    "10": 2.31,
+    "11": 1.32,
+    "12": 0.92,
+    "13": 0.59
+   },
+   "high_numbers_vs_league": {
+    "9": 0.79,
+    "10": 0.87,
+    "11": 0.73,
+    "12": 0.79,
+    "13": 0.77
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.11
+  },
+  "SD": {
+   "win_share_recent": 3.16,
+   "win_share_all_time": 2.51,
+   "rank_recent": 13,
+   "median_days_to_complete": 70,
+   "complete_rate": 35.0,
+   "run_pct_since_2015": {
+    "0": 7.31,
+    "1": 10.94,
+    "2": 15.02,
+    "3": 14.1,
+    "4": 12.71,
+    "5": 11.13,
+    "6": 8.5,
+    "7": 6.85,
+    "8": 4.41,
+    "9": 2.17,
+    "10": 2.5,
+    "11": 1.25,
+    "12": 0.99,
+    "13": 1.05
+   },
+   "high_numbers_vs_league": {
+    "9": 0.65,
+    "10": 0.95,
+    "11": 0.69,
+    "12": 0.85,
+    "13": 1.37
+   },
+   "hardest_number": 12,
+   "opening_day_wins": [
+    2020
+   ],
+   "avg_runs_since_2015": 4.23
+  },
+  "SEA": {
+   "win_share_recent": 1.68,
+   "win_share_all_time": 1.71,
+   "rank_recent": 18,
+   "median_days_to_complete": 118,
+   "complete_rate": 29.0,
+   "run_pct_since_2015": {
+    "0": 5.34,
+    "1": 10.47,
+    "2": 13.18,
+    "3": 14.89,
+    "4": 13.11,
+    "5": 10.21,
+    "6": 10.34,
+    "7": 6.85,
+    "8": 5.2,
+    "9": 3.82,
+    "10": 2.64,
+    "11": 1.65,
+    "12": 0.79,
+    "13": 0.59
+   },
+   "high_numbers_vs_league": {
+    "9": 1.14,
+    "10": 1.0,
+    "11": 0.91,
+    "12": 0.68,
+    "13": 0.77
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2019
+   ],
+   "avg_runs_since_2015": 4.46
+  },
+  "SF": {
+   "win_share_recent": 0.59,
+   "win_share_all_time": 1.02,
+   "rank_recent": 22,
+   "median_days_to_complete": 92,
+   "complete_rate": 61.0,
+   "run_pct_since_2015": {
+    "0": 7.25,
+    "1": 12.12,
+    "2": 13.5,
+    "3": 14.16,
+    "4": 11.99,
+    "5": 11.66,
+    "6": 8.37,
+    "7": 5.93,
+    "8": 4.68,
+    "9": 3.29,
+    "10": 2.17,
+    "11": 1.78,
+    "12": 0.99,
+    "13": 1.05
+   },
+   "high_numbers_vs_league": {
+    "9": 0.99,
+    "10": 0.82,
+    "11": 0.98,
+    "12": 0.85,
+    "13": 1.37
+   },
+   "hardest_number": 12,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.28
+  },
+  "STL": {
+   "win_share_recent": 5.92,
+   "win_share_all_time": 9.93,
+   "rank_recent": 8,
+   "median_days_to_complete": 97.5,
+   "complete_rate": 50.0,
+   "run_pct_since_2015": {
+    "0": 6.79,
+    "1": 10.29,
+    "2": 12.47,
+    "3": 13.59,
+    "4": 12.93,
+    "5": 11.87,
+    "6": 9.43,
+    "7": 6.2,
+    "8": 5.21,
+    "9": 3.43,
+    "10": 2.51,
+    "11": 1.91,
+    "12": 1.39,
+    "13": 0.73
+   },
+   "high_numbers_vs_league": {
+    "9": 1.03,
+    "10": 0.95,
+    "11": 1.05,
+    "12": 1.19,
+    "13": 0.94
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2004,
+    2016
+   ],
+   "avg_runs_since_2015": 4.49
+  },
+  "TB": {
+   "win_share_recent": 4.15,
+   "win_share_all_time": 2.18,
+   "rank_recent": 12,
+   "median_days_to_complete": 79,
+   "complete_rate": 47.0,
+   "run_pct_since_2015": {
+    "0": 5.6,
+    "1": 11.2,
+    "2": 11.26,
+    "3": 14.16,
+    "4": 14.62,
+    "5": 10.94,
+    "6": 8.04,
+    "7": 7.44,
+    "8": 6.19,
+    "9": 3.29,
+    "10": 2.5,
+    "11": 1.65,
+    "12": 1.52,
+    "13": 0.46
+   },
+   "high_numbers_vs_league": {
+    "9": 0.99,
+    "10": 0.95,
+    "11": 0.91,
+    "12": 1.3,
+    "13": 0.6
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.52
+  },
+  "TEX": {
+   "win_share_recent": 7.26,
+   "win_share_all_time": 4.64,
+   "rank_recent": 5,
+   "median_days_to_complete": 68,
+   "complete_rate": 31.0,
+   "run_pct_since_2015": {
+    "0": 5.86,
+    "1": 10.8,
+    "2": 13.5,
+    "3": 12.98,
+    "4": 11.73,
+    "5": 11.07,
+    "6": 9.09,
+    "7": 7.71,
+    "8": 5.99,
+    "9": 2.7,
+    "10": 3.36,
+    "11": 1.98,
+    "12": 1.25,
+    "13": 0.46
+   },
+   "high_numbers_vs_league": {
+    "9": 0.81,
+    "10": 1.27,
+    "11": 1.09,
+    "12": 1.08,
+    "13": 0.6
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2011
+   ],
+   "avg_runs_since_2015": 4.57
+  },
+  "TOR": {
+   "win_share_recent": 9.08,
+   "win_share_all_time": 6.09,
+   "rank_recent": 1,
+   "median_days_to_complete": 86,
+   "complete_rate": 75.0,
+   "run_pct_since_2015": {
+    "0": 4.94,
+    "1": 9.35,
+    "2": 12.38,
+    "3": 13.18,
+    "4": 13.11,
+    "5": 11.99,
+    "6": 9.68,
+    "7": 8.04,
+    "8": 5.47,
+    "9": 2.77,
+    "10": 3.23,
+    "11": 2.04,
+    "12": 1.52,
+    "13": 0.92
+   },
+   "high_numbers_vs_league": {
+    "9": 0.83,
+    "10": 1.22,
+    "11": 1.12,
+    "12": 1.3,
+    "13": 1.2
+   },
+   "hardest_number": 13,
+   "opening_day_wins": [
+    2015
+   ],
+   "avg_runs_since_2015": 4.73
+  },
+  "WAS": {
+   "win_share_recent": 1.18,
+   "win_share_all_time": 0.44,
+   "rank_recent": 20,
+   "median_days_to_complete": 99,
+   "complete_rate": 53.0,
+   "run_pct_since_2015": {
+    "0": 6.32,
+    "1": 10.28,
+    "2": 13.04,
+    "3": 15.02,
+    "4": 11.86,
+    "5": 11.79,
+    "6": 8.96,
+    "7": 6.19,
+    "8": 5.01,
+    "9": 2.9,
+    "10": 2.9,
+    "11": 1.65,
+    "12": 0.86,
+    "13": 0.92
+   },
+   "high_numbers_vs_league": {
+    "9": 0.87,
+    "10": 1.1,
+    "11": 0.91,
+    "12": 0.74,
+    "13": 1.2
+   },
+   "hardest_number": 12,
+   "opening_day_wins": [],
+   "avg_runs_since_2015": 4.53
+  }
+ }
+}
