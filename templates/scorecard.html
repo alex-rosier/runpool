@@ -1,114 +1,107 @@
-{% extends "base.html" %}
-{% block title %}{{ game.pool_name }} standings | PoolDraft{% endblock %}
-{% block robots %}<meta name="robots" content="noindex">{% endblock %}
-
-{% block content %}
-
-<div class="scorecard-container">
-    <div class="scorecard-header">
-        <div class="scorecard-title">{{ game.pool_name }} MLB Pool</div>
-        <div class="game-date">This pool is for regular season games on and after {{ game.start_date.strftime('%B %d, %Y') }}</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ game.pool_name }} standings | PoolDraft</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='standings.css') }}">
+{% if ga_measurement_id %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');</script>
+{% endif %}
+</head>
+<body>
+<header class="sd-header">
+  <div class="sd-wrap sd-topbar">
+    <a class="sd-brand" href="{{ url_for('home') }}">PoolDraft</a>
+    <nav class="sd-nav">
+      <a href="{{ url_for('rules_page') }}">Rules</a>
+      <a href="{{ url_for('history_page') }}">Team odds</a>
+    </nav>
+  </div>
+  <div class="sd-wrap sd-titlebar">
+    <div>
+      <h1>{{ game.pool_name }}</h1>
+      <p class="sd-meta">
+        {% if day_number %}Day {{ day_number }} · {% endif %}Regular season games from {{ game.start_date.strftime('%b %-d, %Y') }} · {{ rows|length }} player{{ '' if rows|length == 1 else 's' }}{% if latest_date %} · Scores through {{ latest_date.strftime('%b %-d') }}{% endif %}
+      </p>
     </div>
-
-    <div class="scorecard-table-container">
-        <table class="scorecard-table">
-            <thead>
-                <tr>
-                    <th class="name-header">Member</th>
-                    <th class="team-header">Team</th>
-                    <th class="gp-header">GP</th>
-                    <th class="runs-header" colspan="14">Runs</th>
-                    <th class="matches-header">Matches</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% if players %}
-                    {% for player in players %}
-                    <tr class="player-row">
-                        <td class="player-name">
-                            {% if player.user %}
-                                {{ player.user.name }}
-                            {% elif player.non_registered_player %}
-                                {{ player.non_registered_player.name }}
-                            {% endif %}
-                        </td>
-                        <td class="team-name">{{ player.team.name if player.team else 'N/A' }}</td>
-                        <td class="games-played">
-                            {% if player.team %}
-                                {{ player.team.games_played(game.id) }}
-                            {% else %}
-                                0
-                            {% endif %}
-                        </td>
-                        {% for run_total in range(14) %}
-                        <td class="run-total-cell {% if player.team and player.team.id in team_run_totals and run_total in team_run_totals[player.team.id] %}match-cell{% else %}no-match-cell{% endif %}">
-                            <span class="run-number">{{ run_total }}</span>
-                        </td>
-                        {% endfor %}
-                        <td class="matches-count">
-                            {% if player.team and player.team.id in team_run_totals %}
-                                {{ team_run_totals[player.team.id]|length }}
-                            {% else %}
-                                0
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                {% else %}
-                    <tr class="no-players">
-                        <td colspan="17" class="no-players-message">No players have joined this pool yet.</td>
-                    </tr>
-                {% endif %}
-            </tbody>
-        </table>
+    <div class="sd-actions">
+      <button type="button" class="sd-btn sd-btn-dark" onclick="shareGame()">Share link</button>
+      {% if is_owner %}
+        <a class="sd-btn sd-btn-light" href="{{ url_for('view_game', game_id=game.id) }}">Edit players</a>
+      {% endif %}
     </div>
+  </div>
+</header>
 
-    <div class="scorecard-actions">
-        {% if is_owner %}
-            <a href="{{ url_for('view_game', game_id=game.id) }}" class="action-button edit-button">
-                <i class="fas fa-edit"></i>
-                <span>Edit your game</span>
-            </a>
-            <a href="#" class="action-button share-button" onclick="shareGame()">
-                <i class="fas fa-share-alt"></i>
-                <span>Share game Link</span>
-            </a>
-            <a href="#" class="action-button print-button" onclick="window.print()">
-                <i class="fas fa-print"></i>
-                <span>Print your scoresheet</span>
-            </a>
-            <a href="{{ url_for('create_game') }}" class="action-button new-pool-button">
-                <i class="fas fa-th"></i>
-                <span>Start a new pool</span>
-            </a>
-        {% else %}
-            <a href="#" class="action-button share-button" onclick="shareGame()">
-                <i class="fas fa-share-alt"></i>
-                <span>Share this pool</span>
-            </a>
-            <a href="{{ url_for('home') }}" class="action-button new-pool-button">
-                <i class="fas fa-th"></i>
-                <span>Start your own pool</span>
-            </a>
-        {% endif %}
+<main class="sd-wrap sd-main">
+  {% if show_ads %}<div class="sd-ad sd-ad-top" aria-label="Advertisement"></div>{% endif %}
+
+  {% if winner %}
+  <section class="sd-winner" aria-label="Pool winner">
+    <div class="sd-winner-label">Pool winner</div>
+    <div class="sd-winner-name">{{ winner.name }} · {{ winner.team }}</div>
+    <p>Collected all 14 numbers{% if winner.end_date %} on {{ winner.end_date.strftime('%B %-d') }}{% endif %}{% if winner.games %}, in {{ winner.games }} games{% endif %}{% if winner.day %}. Day {{ winner.day }} of the pool{% endif %}.</p>
+  </section>
+  {% elif not started %}
+  <section class="sd-notice">This pool starts {{ game.start_date.strftime('%A, %B %-d') }}. Standings fill in after the first final score.</section>
+  {% endif %}
+
+  <section class="sd-board" aria-label="Standings">
+    <div class="sd-row sd-head" aria-hidden="true">
+      <span class="sd-rank">#</span><span class="sd-player">Player</span><span class="sd-team">Team</span><span class="sd-gp">GP</span>
+      <span class="sd-cells">{% for n in range(14) %}<span>{{ n }}</span>{% endfor %}</span>
+      <span class="sd-hits">Hits</span>
     </div>
-</div>
+    {% for r in rows %}
+    <div class="sd-row{% if r.rank == 1 and r.count > 0 %} sd-lead{% endif %}">
+      <span class="sd-rank">{% if r.tied %}T-{% endif %}{{ r.rank }}</span>
+      <span class="sd-player">{{ r.name }}</span>
+      <span class="sd-team">{{ r.team }}</span>
+      <span class="sd-gp"><span class="sd-mobile-label">GP </span>{{ r.gp }}</span>
+      <span class="sd-cells" aria-label="{{ r.name }} has {{ r.count }} of 14 numbers{% if r.missing %}, needs {{ r.missing|join(', ') }}{% endif %}">
+        {% for n in range(14) %}<span class="sd-cell {% if n in r.new %}is-new{% elif n in r.hits %}is-hit{% endif %}">{{ n }}</span>{% endfor %}
+      </span>
+      <span class="sd-hits"><strong>{{ r.count }}</strong><small>/14</small></span>
+    </div>
+    {% else %}
+    <p class="sd-empty">No players in this pool yet.</p>
+    {% endfor %}
+  </section>
+
+  <div class="sd-legend">
+    <span><i class="sd-key is-hit"></i>Collected</span>
+    {% if any_new %}<span><i class="sd-key is-new"></i>New on {{ latest_date.strftime('%b %-d') }}</span>{% endif %}
+    <span><i class="sd-key"></i>Still needed</span>
+  </div>
+  <p class="sd-rules">Sorted by numbers collected, then fewest games played. Final scores only; runs over 13 don't count. <a href="{{ url_for('rules_page') }}">Full rules</a></p>
+
+  {% if show_ads %}<div class="sd-ad sd-ad-bottom" aria-label="Advertisement"></div>{% endif %}
+
+  {% if not is_owner %}
+  <section class="sd-cta">
+    <p>Run a 13 run pool for your own group, free.</p>
+    <a class="sd-btn sd-btn-green" href="{{ url_for('home') }}">Start your own pool</a>
+  </section>
+  {% endif %}
+  <p class="sd-classic"><a href="?classic=1">Classic view</a></p>
+</main>
 
 <script>
 function shareGame() {
-    const gameUrl = window.location.href;
-    if (navigator.share) {
-        navigator.share({
-            title: '{{ game.pool_name }} MLB Pool',
-            url: gameUrl
-        });
-    } else {
-        // Fallback for browsers that don't support navigator.share
-        navigator.clipboard.writeText(gameUrl).then(function() {
-            alert('Game link copied to clipboard!');
-        });
-    }
+  var url = window.location.href.split('?')[0];
+  if (navigator.share) {
+    navigator.share({ title: {{ game.pool_name|tojson }}, url: url }).catch(function () {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(function () { alert('Pool link copied.'); });
+  }
 }
 </script>
-
-{% endblock %}
+</body>
+</html>
