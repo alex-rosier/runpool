@@ -985,9 +985,7 @@ def view_game(game_id):
 
     scorecard_token = request.args.get('scorecard_token', '')
     taken_team_ids = [p.team_id for p in players]
-    for team in teams:
-        print(f'Team {team.name} games played: {team.games_played(game_id)}')
-    return render_template('game.html', game=game, teams=teams, players=players, taken_team_ids=taken_team_ids, scorecard_token=scorecard_token)
+    return render_template('game.html', game=game, teams=teams, players=players, taken_team_ids=taken_team_ids, scorecard_token=scorecard_token, team_full=ABBREV_TO_FULL, today_date=datetime.now().date())
 
 
 def build_standings(game):

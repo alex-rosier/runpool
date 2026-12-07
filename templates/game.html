@@ -1,183 +1,95 @@
 {% extends "base.html" %}
-
+{% block title %}Edit {{ game.pool_name }} | PoolDraft{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
+{% set link = url_for('view_scorecard', game_token=game.token, _external=True) %}
+<div class="pe">
+  <a class="pe-back" href="{{ url_for('dashboard') }}">← My pools</a>
 
-<div class="edit-game-container">
-    <div class="game-header">
-        <div class="game-title">{{ game.pool_name }}</div>
-        <div class="game-date">{{ game.start_date.strftime('%B %d, %Y') }}</div>
+  <header class="pe-head">
+    <div>
+      <h1>{{ game.pool_name }}</h1>
+      <p class="pe-meta">{{ 'Started' if game.start_date.date() <= today_date else 'Starts' }} {{ game.start_date.strftime('%B %-d, %Y') }} · {{ players|length }} of 30 players</p>
     </div>
-    
-    <div class="scorecard-link">
-        <a href="{{ url_for('view_scorecard', game_token=game.token) }}" class="scorecard-button">View Live Scorecard</a>
+    <div class="pe-actions">
+      <button type="button" class="pd-btn pd-btn-ghost pe-btn-sm" onclick="copyPoolLink(this)">Copy link</button>
+      <a class="pd-btn pd-btn-green pe-btn-sm" href="{{ url_for('view_scorecard', game_token=game.token) }}">View standings</a>
     </div>
+  </header>
 
-    <div class="game-content">
-        <div class="section-title">Current Players</div>
-        
-        <div class="players-list">
-            {% for player in players %}
-            <div class="player-card">
-                <div class="player-info">
-                    <div class="player-name">{{ player.user.name if player.user else player.non_registered_player.name }}</div>
-                    <div class="player-team">{{ player.team.name }}</div>
-                    <div class="player-score">Score: {{ player.score if player.score else 0 }}</div>
-                </div>
-                <div class="player-actions">
-                    <button type="button" 
-                            class="btn btn-outline-danger btn-sm delete-player-btn" 
-                            data-player-id="{{ player.id }}"
-                            data-player-name="{% if player.user %}{{ player.user.name }}{% elif player.non_registered_player %}{{ player.non_registered_player.name }}{% endif %}"
-                            data-team-name="{{ player.team.name }}"
-                            title="Remove player from game">
-                        Remove
-                    </button>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
+  <section class="pe-card">
+    <div class="pe-card-head"><h2>Players</h2><span>{{ players|length }}</span></div>
+    <ul class="pe-list">
+      {% for player in players %}
+      {% set pname = player.user.name if player.user else (player.non_registered_player.name if player.non_registered_player else 'Unknown') %}
+      <li class="pe-row">
+        <span class="pe-name">{{ pname }}{% if player.user and player.user.id == current_user.id %} <em>You</em>{% endif %}</span>
+        <span class="pe-team"><b>{{ player.team.name }}</b>{{ team_full.get(player.team.name, player.team.name) }}</span>
+        <button type="button" class="pe-remove" title="Remove {{ pname }}" aria-label="Remove {{ pname }}"
+                onclick="confirmRemove('{{ url_for('delete_player', game_id=game.id, player_id=player.id) }}', {{ pname|tojson|forceescape }})">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </li>
+      {% else %}
+      <li class="pe-empty">No players yet.</li>
+      {% endfor %}
+    </ul>
 
-        <div class="section-title">Add New Player</div>
-        {% if taken_team_ids|length >= teams|length %}
-        <p class="text-muted">All teams have been picked. Cannot add more players.</p>
-        {% else %}
-        <form method="post" action="{{ url_for('add_player', game_id=game.id) }}" class="add-player-form">
-            <div class="form-row">
-                <div class="input-container">
-                    <label for="player_name">Player Name</label>
-                    <input type="text" name="player_name" id="player_name" required>
-                </div>
-                <div class="input-container">
-                    <label for="team_id">Team</label>
-                    <select name="team_id" id="team_id" required>
-                        <option value="">Select a team</option>
-                        {% for team in teams %}
-                        {% if team.id not in taken_team_ids %}
-                        <option value="{{ team.id }}">{{ team.name }}</option>
-                        {% endif %}
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-            <button type="submit" class="add-player-button">Add Player</button>
-        </form>
-        {% endif %}
+    {% if taken_team_ids|length >= teams|length %}
+    <p class="pe-full">All 30 teams are taken, so this pool is full.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('add_player', game_id=game.id) }}" class="pe-add">
+      <label class="pe-sr" for="player_name">Player name</label>
+      <input type="text" name="player_name" id="player_name" placeholder="Player name" maxlength="80" required>
+      <label class="pe-sr" for="team_id">Team</label>
+      <select name="team_id" id="team_id" required>
+        <option value="">Pick a team</option>
+        {% for team in teams|sort(attribute='name') %}{% if team.id not in taken_team_ids %}
+        <option value="{{ team.id }}">{{ team_full.get(team.name, team.name) }}</option>
+        {% endif %}{% endfor %}
+      </select>
+      <button type="submit" class="pd-btn pd-btn-green pe-btn-sm">Add player</button>
+    </form>
+    {% endif %}
+  </section>
 
-        <div class="danger-zone">
-            <div class="section-title danger-title">Danger Zone</div>
-            <button type="button" class="delete-game-button delete-game-btn" data-game-id="{{ game.id }}" data-game-name="{{ game.pool_name }}">
-                Delete Game
-            </button>
-        </div>
+  <section class="pe-danger">
+    <div>
+      <h2>Delete this pool</h2>
+      <p>Removes the pool, its players and its standings for everyone. This can't be undone.</p>
     </div>
+    <button type="button" class="pe-delete" onclick="document.getElementById('pe-delete-dialog').showModal()">Delete pool</button>
+  </section>
 </div>
 
-<!-- Delete Game Confirmation Modal -->
-<div class="modal fade" id="deleteGameModal" tabindex="-1" role="dialog" aria-labelledby="deleteGameModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="deleteGameModalLabel">
-                    <i class="fas fa-exclamation-triangle mr-2"></i>Delete Game
-                </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-2">Are you sure you want to delete "<span id="gameNameDisplay"></span>"?</p>
-                <p class="text-muted mb-0">This action cannot be undone.</p>
-            </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    <i class="fas fa-times mr-2"></i>Cancel
-                </button>
-                <form id="deleteGameForm" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-trash mr-2"></i>Delete
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<dialog class="pe-dialog" id="pe-remove-dialog">
+  <h3>Remove <span id="pe-remove-name"></span>?</h3>
+  <p>They'll come off the standings and their team will be open again.</p>
+  <form method="post" id="pe-remove-form">
+    <button type="button" class="pd-btn pd-btn-ghost pe-btn-sm" onclick="this.closest('dialog').close()">Cancel</button>
+    <button type="submit" class="pd-btn pe-btn-sm pe-btn-danger">Remove</button>
+  </form>
+</dialog>
 
-<!-- Delete Player Confirmation Modal -->
-<div class="modal fade" id="deletePlayerModal" tabindex="-1" role="dialog" aria-labelledby="deletePlayerModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="deletePlayerModalLabel">
-                    <i class="fas fa-exclamation-triangle mr-2"></i>Remove Player
-                </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-2">Are you sure you want to remove "<span id="playerNameDisplay"></span>" from the game?</p>
-                <p class="text-muted mb-0">This action cannot be undone.</p>
-            </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    <i class="fas fa-times mr-2"></i>Cancel
-                </button>
-                <form id="deletePlayerForm" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-user-slash mr-2"></i>Remove
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<dialog class="pe-dialog" id="pe-delete-dialog">
+  <h3>Delete "{{ game.pool_name }}"?</h3>
+  <p>Everyone with the link loses access. This can't be undone.</p>
+  <form method="post" action="{{ url_for('delete_game', game_id=game.id) }}">
+    <button type="button" class="pd-btn pd-btn-ghost pe-btn-sm" onclick="this.closest('dialog').close()">Cancel</button>
+    <button type="submit" class="pd-btn pe-btn-sm pe-btn-danger">Delete pool</button>
+  </form>
+</dialog>
 
-<!-- JavaScript for Delete Confirmation -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Handle delete game button clicks
-    document.querySelectorAll('.delete-game-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            const gameId = this.getAttribute('data-game-id');
-            const gameName = this.getAttribute('data-game-name');
-            
-            // Update modal content
-            document.getElementById('deleteGameModalLabel').innerHTML = 
-                '<i class="fas fa-exclamation-triangle mr-2"></i>Delete ' + gameName;
-            
-            // Update modal body to show the specific game name
-            document.getElementById('gameNameDisplay').textContent = gameName;
-            
-            // Update form action
-            document.getElementById('deleteGameForm').action = '/game/' + gameId + '/delete';
-            
-            // Show modal
-            $('#deleteGameModal').modal('show');
-        });
-    });
-
-    // Handle delete player button clicks
-    document.querySelectorAll('.delete-player-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            const playerId = this.getAttribute('data-player-id');
-            const playerName = this.getAttribute('data-player-name');
-            const teamName = this.getAttribute('data-team-name');
-
-            // Update modal content
-            document.getElementById('deletePlayerModalLabel').innerHTML = 
-                '<i class="fas fa-exclamation-triangle mr-2"></i>Remove ' + playerName;
-            
-            // Update modal body to show the specific player name
-            document.getElementById('playerNameDisplay').textContent = playerName;
-            
-            // Update form action
-            document.getElementById('deleteGameForm').action = '/game/{{ game.id }}/delete_player/' + playerId;
-            
-            // Show modal
-            $('#deletePlayerModal').modal('show');
-        });
-    });
-});
+function confirmRemove(action, name) {
+  document.getElementById('pe-remove-form').action = action;
+  document.getElementById('pe-remove-name').textContent = name;
+  document.getElementById('pe-remove-dialog').showModal();
+}
+function copyPoolLink(btn) {
+  var url = {{ link|tojson }};
+  var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done); else { window.prompt('Copy this link', url); }
+}
 </script>
-
 {% endblock %}
