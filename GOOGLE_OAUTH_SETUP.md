@@ -23,7 +23,7 @@ Client ID
 540994768188-emlnofsnvs4d9dem28e9b43obm6gr55k.apps.googleusercontent.com
 
 Client secret
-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
+GOCSPX-REDACTED (rotated; real value lives only in Render env vars)
 
 ### 2. **Update Your Environment Variables**
 
