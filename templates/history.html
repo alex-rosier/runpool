@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}13 Run Pool History: Every MLB Season Since 2000, Simulated | PoolDraft{% endblock %}
+{% block description %}We replayed {{ "{:,}".format(h.pools_simulated) }} 13 run pools across every MLB season since 2000. The typical pool lasts {{ h.days_to_winner.median }} days, 13 is the hardest number, and some teams win 10x more often than others.{% endblock %}
+{% block content %}
+<style>
+  .hist { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.55; }
+  .hist h1 { font-size: 2rem; margin-bottom: .25rem; }
+  .hist .lede { font-size: 1.1rem; color: #444; }
+  .hist h2 { font-size: 1.35rem; margin-top: 2.2rem; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0; }
+  .stat { border: 1px solid #dde3ee; border-radius: 10px; padding: 14px; background: #f8fafd; }
+  .stat .num { font-size: 1.8rem; font-weight: 700; color: #1f3a93; }
+  .stat .lbl { font-size: .9rem; color: #555; }
+  .hist table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+  .hist th, .hist td { padding: 6px 8px; border-bottom: 1px solid #e6e9ef; text-align: left; }
+  .hist td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { height: 10px; background: #1f3a93; border-radius: 5px; min-width: 2px; }
+  .cta { margin: 28px 0; padding: 18px; border-radius: 10px; background: #1f3a93; color: #fff; }
+  .cta a { color: #fff; font-weight: 700; text-decoration: underline; }
+  .note { font-size: .85rem; color: #666; }
+</style>
+<div class="hist">
+  <h1>13 Run Pool History: Every Season Since 2000</h1>
+  <p class="lede">We replayed every MLB regular season from 2000 to 2025 as a 13 run pool, starting a new pool on every day of each season: {{ "{:,}".format(h.pools_simulated) }} pools in all. Here is how long they last, which numbers hold everyone up, and which teams you want.</p>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num">{{ h.days_to_winner.median }} days</div><div class="lbl">Typical pool length (median). 8 in 10 pools end between day {{ h.days_to_winner.p10 }} and day {{ h.days_to_winner.p90 }}.</div></div>
+    <div class="stat"><div class="num">{{ h.winner_games_played.median|int }} games</div><div class="lbl">Games the winning team usually needs to collect all 14 numbers.</div></div>
+    <div class="stat"><div class="num">{{ h.run_total_pct['13'] }}%</div><div class="lbl">Share of games where a team scores exactly 13. It's the hardest number on the card.</div></div>
+    <div class="stat"><div class="num">{{ (h.tie_rate * 100)|round(1) }}%</div><div class="lbl">Pools where two teams finish on the same day, so have a tiebreaker ready.</div></div>
+  </div>
+
+  <div class="cta">Running a pool this season? <a href="{{ url_for('register_email') }}">Start a free 13 run pool on PoolDraft</a>. Share one link, and standings update automatically after every final.</div>
+
+  <h2>Which teams win 13 run pools most often?</h2>
+  <p>Share of simulated pools each team won. High-scoring offenses and hitter-friendly parks get to 11, 12 and 13 sooner. In an even draw, every team would win about 3.3%.</p>
+  <table>
+    <thead><tr><th>Team</th><th>Since 2015</th><th></th><th class="n">2000–2025</th></tr></thead>
+    <tbody>
+    {% for r in team_rows %}
+      <tr><td>{{ r.name }}</td><td class="n">{{ '%.1f'|format(r.recent) }}%</td>
+          <td style="width:40%"><div class="bar" style="width: {{ (100 * r.recent / max_share)|round(1) }}%"></div></td>
+          <td class="n">{{ '%.1f'|format(r.all_time) }}%</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Since 2015 = {{ "{:,}".format(h.recent.pools) }} pools from the 2015–2025 seasons. Franchises that moved or were renamed are shown under their current name.</p>
+
+  <h2>How often does a team score each number?</h2>
+  <p>Out of every MLB team-game since 2000. Low numbers come quickly; the pool is decided by who gets 11, 12 and 13.</p>
+  <table>
+    <thead><tr><th>Runs in a game</th><th class="n">How often</th><th></th></tr></thead>
+    <tbody>
+    {% for k, v in run_rows %}
+      <tr><td>{{ k }}</td><td class="n">{{ v }}%</td><td style="width:50%"><div class="bar" style="width: {{ (v / 14 * 100)|round(1) }}%"></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>The last number the winner needed</h2>
+  <p>When a team completes its card, this is the number that finished it. A surprising share end on 0: a shutout is rarer than you think for a good offense.</p>
+  <table>
+    <thead><tr><th>Final number</th><th class="n">Share of wins</th></tr></thead>
+    <tbody>
+    {% for k, v in last_rows[:8] %}<tr><td>{{ k }}</td><td class="n">{{ v }}%</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Opening Day pool winners by season</h2>
+  <p>If your pool had started on Opening Day, this team would have won.</p>
+  <table>
+    <thead><tr><th>Season</th><th>Winner</th><th class="n">Finished</th><th class="n">Days</th></tr></thead>
+    <tbody>
+    {% for p in opening %}
+      <tr><td>{{ p.year }}</td><td>{% for t in p.winners %}{{ team_names[t] }}{% if not loop.last %} &amp; {% endif %}{% endfor %}</td>
+          <td class="n">{{ p.finish }}</td><td class="n">{{ p.days }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>How we did this</h2>
+  <p>We took the final score of every regular-season game from 2000 through 2025 and played it forward as a 13 run pool: each team marks off every final run total from 0 to 13, and the first team to mark all 14 wins. We started a new pool on every day of each season (up to 10 weeks before the season ended) so the results don't hinge on one start date. 2020 (60-game season) only counts for the Opening Day table, and 2024 is missing from our source data.</p>
+  <p class="note">The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org">www.retrosheet.org</a>.</p>
+</div>
+{% endblock %}

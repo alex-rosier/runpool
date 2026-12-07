@@ -1,0 +1,568 @@
+{
+ "seasons": [
+  2000,
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2021,
+  2022,
+  2023,
+  2025
+ ],
+ "pools_simulated": 2749,
+ "days_to_winner": {
+  "mean": 50.6,
+  "median": 50,
+  "p10": 36,
+  "p90": 66,
+  "min": 20,
+  "max": 98
+ },
+ "winner_games_played": {
+  "mean": 45.0,
+  "median": 44.0
+ },
+ "tie_rate": 0.0287,
+ "run_total_pct": {
+  "0": 5.92,
+  "1": 10.2,
+  "2": 12.86,
+  "3": 13.86,
+  "4": 13.01,
+  "5": 11.33,
+  "6": 9.27,
+  "7": 7.06,
+  "8": 5.16,
+  "9": 3.62,
+  "10": 2.66,
+  "11": 1.85,
+  "12": 1.19,
+  "13": 0.75,
+  "14+": 1.26
+ },
+ "last_number_needed_pct": {
+  "0": 9.0,
+  "1": 2.6,
+  "2": 0.7,
+  "3": 1.1,
+  "4": 0.8,
+  "5": 0.6,
+  "6": 3.8,
+  "7": 3.2,
+  "8": 4.0,
+  "9": 12.7,
+  "10": 11.6,
+  "11": 13.6,
+  "12": 16.8,
+  "13": 19.5
+ },
+ "most_missing_at_finish": {
+  "13": 59819,
+  "12": 49667,
+  "11": 37684,
+  "10": 27166,
+  "9": 17511,
+  "8": 9036,
+  "0": 7996,
+  "7": 3973,
+  "6": 1894,
+  "1": 1562,
+  "5": 745,
+  "3": 513,
+  "4": 474,
+  "2": 473
+ },
+ "team_win_share_pct": {
+  "BOS": 10.57,
+  "STL": 9.93,
+  "NYY": 7.29,
+  "LAA": 6.84,
+  "TOR": 6.09,
+  "CWS": 5.64,
+  "CLE": 4.84,
+  "DET": 4.77,
+  "TEX": 4.64,
+  "ARI": 4.2,
+  "HOU": 3.6,
+  "PHI": 3.36,
+  "ATH": 3.06,
+  "ATL": 2.86,
+  "COL": 2.58,
+  "SD": 2.51,
+  "LAD": 2.4,
+  "KC": 2.31,
+  "TB": 2.18,
+  "NYM": 2.11,
+  "SEA": 1.71,
+  "MIN": 1.62,
+  "BAL": 1.44,
+  "MIL": 1.13,
+  "SF": 1.02,
+  "CHC": 0.47,
+  "WAS": 0.44,
+  "MIA": 0.22,
+  "CIN": 0.18
+ },
+ "team_13_rate_pct": {
+  "ARI": 0.94,
+  "ATH": 0.68,
+  "ATL": 0.89,
+  "BAL": 0.68,
+  "BOS": 1.04,
+  "CHC": 0.71,
+  "CIN": 0.53,
+  "CLE": 0.73,
+  "COL": 0.96,
+  "CWS": 0.99,
+  "DET": 0.63,
+  "HOU": 0.79,
+  "KC": 0.53,
+  "LAA": 0.73,
+  "LAD": 0.58,
+  "MIA": 0.51,
+  "MIL": 0.48,
+  "MIN": 0.53,
+  "NYM": 0.68,
+  "NYY": 1.12,
+  "PHI": 0.76,
+  "PIT": 0.51,
+  "SD": 0.71,
+  "SEA": 0.71,
+  "SF": 0.89,
+  "STL": 1.12,
+  "TB": 0.51,
+  "TEX": 0.89,
+  "TOR": 1.09,
+  "WAS": 0.63
+ },
+ "opening_day_pools": [
+  {
+   "year": 2000,
+   "start": "2000-03-29",
+   "finish": "2000-05-06",
+   "days": 39,
+   "winners": [
+    "CHC"
+   ],
+   "games_played": {
+    "CHC": 32
+   },
+   "last_number": {
+    "CHC": 9
+   }
+  },
+  {
+   "year": 2001,
+   "start": "2001-04-01",
+   "finish": "2001-05-20",
+   "days": 50,
+   "winners": [
+    "COL"
+   ],
+   "games_played": {
+    "COL": 43
+   },
+   "last_number": {
+    "COL": 7
+   }
+  },
+  {
+   "year": 2002,
+   "start": "2002-03-31",
+   "finish": "2002-05-11",
+   "days": 42,
+   "winners": [
+    "CWS"
+   ],
+   "games_played": {
+    "CWS": 37
+   },
+   "last_number": {
+    "CWS": 3
+   }
+  },
+  {
+   "year": 2003,
+   "start": "2003-03-30",
+   "finish": "2003-05-24",
+   "days": 56,
+   "winners": [
+    "ATL"
+   ],
+   "games_played": {
+    "ATL": 49
+   },
+   "last_number": {
+    "ATL": 10
+   }
+  },
+  {
+   "year": 2004,
+   "start": "2004-03-30",
+   "finish": "2004-05-20",
+   "days": 52,
+   "winners": [
+    "STL"
+   ],
+   "games_played": {
+    "STL": 41
+   },
+   "last_number": {
+    "STL": 11
+   }
+  },
+  {
+   "year": 2005,
+   "start": "2005-04-03",
+   "finish": "2005-06-05",
+   "days": 64,
+   "winners": [
+    "ATH"
+   ],
+   "games_played": {
+    "ATH": 56
+   },
+   "last_number": {
+    "ATH": 12
+   }
+  },
+  {
+   "year": 2006,
+   "start": "2006-04-02",
+   "finish": "2006-06-16",
+   "days": 76,
+   "winners": [
+    "CWS"
+   ],
+   "games_played": {
+    "CWS": 67
+   },
+   "last_number": {
+    "CWS": 12
+   }
+  },
+  {
+   "year": 2007,
+   "start": "2007-04-01",
+   "finish": "2007-06-08",
+   "days": 69,
+   "winners": [
+    "DET"
+   ],
+   "games_played": {
+    "DET": 60
+   },
+   "last_number": {
+    "DET": 0
+   }
+  },
+  {
+   "year": 2008,
+   "start": "2008-03-25",
+   "finish": "2008-05-21",
+   "days": 58,
+   "winners": [
+    "DET"
+   ],
+   "games_played": {
+    "DET": 46
+   },
+   "last_number": {
+    "DET": 9
+   }
+  },
+  {
+   "year": 2009,
+   "start": "2009-04-05",
+   "finish": "2009-05-05",
+   "days": 31,
+   "winners": [
+    "PHI"
+   ],
+   "games_played": {
+    "PHI": 24
+   },
+   "last_number": {
+    "PHI": 10
+   }
+  },
+  {
+   "year": 2010,
+   "start": "2010-04-04",
+   "finish": "2010-06-12",
+   "days": 70,
+   "winners": [
+    "BOS"
+   ],
+   "games_played": {
+    "BOS": 64
+   },
+   "last_number": {
+    "BOS": 10
+   }
+  },
+  {
+   "year": 2011,
+   "start": "2011-03-31",
+   "finish": "2011-05-28",
+   "days": 59,
+   "winners": [
+    "TEX"
+   ],
+   "games_played": {
+    "TEX": 52
+   },
+   "last_number": {
+    "TEX": 10
+   }
+  },
+  {
+   "year": 2012,
+   "start": "2012-03-28",
+   "finish": "2012-05-21",
+   "days": 55,
+   "winners": [
+    "BOS"
+   ],
+   "games_played": {
+    "BOS": 42
+   },
+   "last_number": {
+    "BOS": 8
+   }
+  },
+  {
+   "year": 2013,
+   "start": "2013-03-31",
+   "finish": "2013-06-01",
+   "days": 63,
+   "winners": [
+    "BOS"
+   ],
+   "games_played": {
+    "BOS": 57
+   },
+   "last_number": {
+    "BOS": 11
+   }
+  },
+  {
+   "year": 2014,
+   "start": "2014-03-22",
+   "finish": "2014-05-18",
+   "days": 58,
+   "winners": [
+    "ATH"
+   ],
+   "games_played": {
+    "ATH": 44
+   },
+   "last_number": {
+    "ATH": 13
+   }
+  },
+  {
+   "year": 2015,
+   "start": "2015-04-05",
+   "finish": "2015-06-21",
+   "days": 78,
+   "winners": [
+    "DET",
+    "TOR"
+   ],
+   "games_played": {
+    "DET": 69,
+    "TOR": 71
+   },
+   "last_number": {
+    "DET": 12,
+    "TOR": 9
+   }
+  },
+  {
+   "year": 2016,
+   "start": "2016-04-03",
+   "finish": "2016-05-28",
+   "days": 56,
+   "winners": [
+    "STL"
+   ],
+   "games_played": {
+    "STL": 50
+   },
+   "last_number": {
+    "STL": 9
+   }
+  },
+  {
+   "year": 2017,
+   "start": "2017-04-02",
+   "finish": "2017-05-28",
+   "days": 57,
+   "winners": [
+    "CLE"
+   ],
+   "games_played": {
+    "CLE": 48
+   },
+   "last_number": {
+    "CLE": 10
+   }
+  },
+  {
+   "year": 2018,
+   "start": "2018-03-29",
+   "finish": "2018-05-14",
+   "days": 47,
+   "winners": [
+    "ATL"
+   ],
+   "games_played": {
+    "ATL": 40
+   },
+   "last_number": {
+    "ATL": 6
+   }
+  },
+  {
+   "year": 2019,
+   "start": "2019-03-20",
+   "finish": "2019-04-23",
+   "days": 35,
+   "winners": [
+    "SEA"
+   ],
+   "games_played": {
+    "SEA": 26
+   },
+   "last_number": {
+    "SEA": 3
+   }
+  },
+  {
+   "year": 2020,
+   "start": "2020-07-23",
+   "finish": "2020-09-02",
+   "days": 42,
+   "winners": [
+    "SD"
+   ],
+   "games_played": {
+    "SD": 38
+   },
+   "last_number": {
+    "SD": 11
+   }
+  },
+  {
+   "year": 2021,
+   "start": "2021-04-01",
+   "finish": "2021-05-15",
+   "days": 45,
+   "winners": [
+    "CWS"
+   ],
+   "games_played": {
+    "CWS": 38
+   },
+   "last_number": {
+    "CWS": 1
+   }
+  },
+  {
+   "year": 2022,
+   "start": "2022-04-07",
+   "finish": "2022-06-02",
+   "days": 57,
+   "winners": [
+    "NYM"
+   ],
+   "games_played": {
+    "NYM": 53
+   },
+   "last_number": {
+    "NYM": 0
+   }
+  },
+  {
+   "year": 2023,
+   "start": "2023-03-30",
+   "finish": "2023-05-05",
+   "days": 37,
+   "winners": [
+    "BAL"
+   ],
+   "games_played": {
+    "BAL": 32
+   },
+   "last_number": {
+    "BAL": 9
+   }
+  },
+  {
+   "year": 2025,
+   "start": "2025-03-18",
+   "finish": "2025-05-24",
+   "days": 68,
+   "winners": [
+    "NYY"
+   ],
+   "games_played": {
+    "NYY": 51
+   },
+   "last_number": {
+    "NYY": 13
+   }
+  }
+ ],
+ "recent": {
+  "seasons": "2015-2025 (no 2020, no 2024)",
+  "pools": 1013,
+  "median_days": 50,
+  "team_win_share_pct": {
+   "TOR": 9.08,
+   "LAA": 8.59,
+   "CLE": 8.19,
+   "HOU": 8.19,
+   "TEX": 7.26,
+   "NYY": 7.26,
+   "CWS": 7.11,
+   "STL": 5.92,
+   "NYM": 4.74,
+   "LAD": 4.64,
+   "ATL": 4.39,
+   "TB": 4.15,
+   "SD": 3.16,
+   "COL": 3.06,
+   "BOS": 2.76,
+   "PHI": 2.37,
+   "MIL": 2.07,
+   "SEA": 1.68,
+   "DET": 1.48,
+   "WAS": 1.18,
+   "ARI": 0.74,
+   "SF": 0.59,
+   "CIN": 0.49,
+   "CHC": 0.49,
+   "BAL": 0.2,
+   "MIN": 0.15,
+   "ATH": 0.05
+  }
+ }
+}

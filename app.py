@@ -358,7 +358,7 @@ def robots_txt():
     return body, 200, {'Content-Type': 'text/plain'}
 
 
-SITEMAP_PATHS = ['/home', '/register_email', '/login']
+SITEMAP_PATHS = ['/home', '/13-run-pool-history', '/register_email', '/login']
 
 
 @app.route('/sitemap.xml')
@@ -371,6 +371,44 @@ def sitemap_xml():
 @app.route('/favicon.ico')
 def favicon():
     return redirect(url_for('static', filename='favicon.svg'), code=301)
+
+
+TEAM_NAMES = {
+    'ARI': 'Arizona Diamondbacks', 'ATH': 'Athletics', 'ATL': 'Atlanta Braves', 'BAL': 'Baltimore Orioles',
+    'BOS': 'Boston Red Sox', 'CHC': 'Chicago Cubs', 'CIN': 'Cincinnati Reds', 'CLE': 'Cleveland Guardians',
+    'COL': 'Colorado Rockies', 'CWS': 'Chicago White Sox', 'DET': 'Detroit Tigers', 'HOU': 'Houston Astros',
+    'KC': 'Kansas City Royals', 'LAA': 'Los Angeles Angels', 'LAD': 'Los Angeles Dodgers', 'MIA': 'Miami Marlins',
+    'MIL': 'Milwaukee Brewers', 'MIN': 'Minnesota Twins', 'NYM': 'New York Mets', 'NYY': 'New York Yankees',
+    'PHI': 'Philadelphia Phillies', 'PIT': 'Pittsburgh Pirates', 'SD': 'San Diego Padres', 'SEA': 'Seattle Mariners',
+    'SF': 'San Francisco Giants', 'STL': 'St. Louis Cardinals', 'TB': 'Tampa Bay Rays', 'TEX': 'Texas Rangers',
+    'TOR': 'Toronto Blue Jays', 'WAS': 'Washington Nationals',
+}
+_history_cache = {}
+
+
+def load_history():
+    if 'data' not in _history_cache:
+        path = os.path.join(app.root_path, 'static', 'data', 'history.json')
+        with open(path) as f:
+            _history_cache['data'] = json.load(f)
+    return _history_cache['data']
+
+
+@app.route('/13-run-pool-history')
+def history_page():
+    """Public, indexable: every season since 2000 replayed as 13-run pools (Retrosheet data)."""
+    h = load_history()
+    all_time = h['team_win_share_pct']
+    recent = h['recent']['team_win_share_pct']
+    teams = sorted(TEAM_NAMES, key=lambda t: -recent.get(t, 0))
+    team_rows = [{'abbrev': t, 'name': TEAM_NAMES[t], 'recent': recent.get(t, 0.0), 'all_time': all_time.get(t, 0.0)}
+                 for t in teams]
+    max_share = max(r['recent'] for r in team_rows) or 1
+    run_rows = [(k, v) for k, v in h['run_total_pct'].items()]
+    last_rows = sorted(((int(k), v) for k, v in h['last_number_needed_pct'].items()), key=lambda x: -x[1])
+    return render_template('history.html', h=h, team_rows=team_rows, max_share=max_share,
+                           run_rows=run_rows, last_rows=last_rows,
+                           opening=list(reversed(h['opening_day_pools'])), team_names=TEAM_NAMES)
 
 
 @app.route('/admin/stats')
