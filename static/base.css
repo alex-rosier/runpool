@@ -1,21 +1,21 @@
 /* Design Tokens */
 :root {
-    --color-primary: #086374;
-    --color-primary-hover: #064d56;
-    --color-text: #2C2C2C;
+    --color-primary: #0B7D3E;
+    --color-primary-hover: #075F2F;
+    --color-text: #0B1B2B;
     --color-text-muted: #6b7280;
     --color-placeholder: #9ca3af;
     --color-border: #e1e5e9;
     --color-surface: #ffffff;
     --color-background: #f8f9fa;
-    --color-accent-light: #d4edf3;
-    --color-accent-border: #b8e0e8;
+    --color-accent-light: #E3F4EA;
+    --color-accent-border: #B9E2C9;
     --color-error: #dc3545;
     --radius-control: 10px;
     --radius-card: 12px;
     --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05);
     --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.08);
-    --font-family: 'Merriweather Sans', sans-serif;
+    --font-family: Archivo, system-ui, sans-serif;
 }
 
 /* Base Styles */
@@ -147,7 +147,7 @@ select:focus,
 textarea:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(8, 99, 116, 0.1);
+    box-shadow: 0 0 0 3px rgba(11, 125, 62, 0.1);
 }
 
 .form-control::placeholder,

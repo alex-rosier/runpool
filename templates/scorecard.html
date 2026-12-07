@@ -75,7 +75,7 @@
   <section class="sd-winner" aria-label="Pool winner">
     <div class="sd-winner-label">Pool winner</div>
     <div class="sd-winner-name">{{ winner.name }} · {{ winner.team }}</div>
-    <p>Collected all 14 numbers{% if winner.end_date %} on {{ winner.end_date.strftime('%B %-d') }}{% endif %}{% if winner.games %}, in {{ winner.games }} games{% endif %}{% if winner.day %}. Day {{ winner.day }} of the pool{% endif %}.</p>
+    <p>Hit all 14 numbers{% if winner.end_date %} on {{ winner.end_date.strftime('%B %-d') }}{% endif %}{% if winner.games %}, in {{ winner.games }} games{% endif %}{% if winner.day %}. Day {{ winner.day }} of the pool{% endif %}.</p>
   </section>
   {% elif not started %}
   <section class="sd-notice">This pool starts {{ game.start_date.strftime('%A, %B %-d') }}. Standings fill in after the first final score.</section>
@@ -104,11 +104,11 @@
   </section>
 
   <div class="sd-legend">
-    <span><i class="sd-key is-hit"></i>Collected</span>
+    <span><i class="sd-key is-hit"></i>Hit</span>
     {% if any_new %}<span><i class="sd-key is-new"></i>New on {{ latest_date.strftime('%b %-d') }}</span>{% endif %}
     <span><i class="sd-key"></i>Still needed</span>
   </div>
-  <p class="sd-rules">Sorted by numbers collected, then fewest games played. Final scores only; runs over 13 don't count. <a href="{{ url_for('rules_page') }}">Full rules</a></p>
+  <p class="sd-rules">Sorted by numbers hit, then fewest games played. Final scores only; runs over 13 don't count. <a href="{{ url_for('rules_page') }}">Full rules</a></p>
 
   {% if show_ads %}<div class="sd-ad sd-ad-bottom" aria-label="Advertisement"></div>{% endif %}
 

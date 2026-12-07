@@ -363,6 +363,8 @@ with app.app_context():
 
 
 CANONICAL_HOST = 'pooldraft.co'
+# Next regular-season Opening Day. Update each winter (2027 schedule: Thursday, March 25).
+OPENING_DAY = date(2027, 3, 25)
 LEGACY_HOSTS = {'pools.calculatorwise.com', 'www.pooldraft.co', 'runpool.onrender.com'}
 GA_MEASUREMENT_ID = os.getenv('GA_MEASUREMENT_ID', 'G-01QFJ80D84')
 
@@ -546,43 +548,78 @@ def store_league_schedule(mlb_schedule):
     return added
 
 
-def update_league_scores(season=None, today=None):
-    """Fetch finals from the last stored day (or the season's start) through today in ONE API call."""
+LEAGUE_FIELDS = ('dates,date,games,gamePk,gameType,officialDate,status,detailedState,'
+                 'teams,away,home,team,name,score')
+
+
+def schedule_to_rows(raw):
+    """Flatten a raw /schedule response (only the fields above) into store_league_schedule() rows."""
+    out = []
+    for d in (raw or {}).get('dates', []):
+        for g in d.get('games', []):
+            try:
+                out.append({'game_id': g['gamePk'], 'game_type': g.get('gameType', 'R'),
+                            'game_date': g.get('officialDate') or d.get('date'),
+                            'status': (g.get('status') or {}).get('detailedState'),
+                            'away_name': g['teams']['away']['team']['name'], 'away_score': g['teams']['away'].get('score', 0),
+                            'home_name': g['teams']['home']['team']['name'], 'home_score': g['teams']['home'].get('score', 0)})
+            except (KeyError, TypeError):
+                continue
+    return out
+
+
+def update_league_scores(season=None, today=None, fetch=None):
+    """Fetch finals from the last stored day (or the season's start) through today, ONE WEEK PER REQUEST.
+
+    Uses the bare /schedule endpoint with only the fields we need. statsapi.schedule() hydrates
+    pitchers and line scores for every game: a whole season that way ran a 512 MB instance out of memory.
+    """
     today = today or datetime.now().date()
     season = season or today.year
     last = db.session.query(db.func.max(LeagueScore.game_date)).filter(LeagueScore.season == season).scalar()
-    start = last or date(season, 2, 15)
-    end = min(today, date(season, 11, 15))
-    if start > end:
-        return 0
-    try:
-        sched = statsapi.schedule(start_date=start.strftime('%m/%d/%Y'), end_date=end.strftime('%m/%d/%Y'), sportId=1)
-    except Exception as e:
-        print(f"League tracker fetch failed: {e}")
-        return 0
-    return store_league_schedule(sched)
+    start = last or date(season, 3, 1)
+    end = min(today, date(season, 10, 31))
+    fetch = fetch or (lambda a, b: statsapi.get('schedule', {
+        'sportId': 1, 'gameTypes': 'R', 'startDate': a.strftime('%Y-%m-%d'), 'endDate': b.strftime('%Y-%m-%d'),
+        'fields': LEAGUE_FIELDS}))
+    added = 0
+    while start <= end:
+        chunk_end = min(start + timedelta(days=6), end)
+        try:
+            added += store_league_schedule(schedule_to_rows(fetch(start, chunk_end)))
+        except Exception as e:
+            print(f"League tracker fetch failed for {start}..{chunk_end}: {e}")
+            db.session.rollback()
+            break
+        start = chunk_end + timedelta(days=1)
+    return added
 
 
-_league_backfill = {'started': set()}
+_league_backfill = {'running': set()}
 _league_lock = threading.Lock()
 
 
-def ensure_league_season(season):
-    """First visit with no data for a season: backfill it in a background thread (one API call)."""
-    if LeagueScore.query.filter_by(season=season).first():
-        return True
+def ensure_league_season(season, today=None):
+    """True when the season's data is ready to show. If it's missing or a finished season is incomplete,
+    load it in a background thread (one small request per week) and return False until that's done."""
+    today = today or datetime.now().date()
+    last = db.session.query(db.func.max(LeagueScore.game_date)).filter(LeagueScore.season == season).scalar()
+    season_done = today > date(season, 10, 31)
+    if last and (not season_done or last >= date(season, 9, 20)):
+        return season not in _league_backfill['running']
     with _league_lock:
-        if season in _league_backfill['started']:
+        if season in _league_backfill['running']:
             return False
-        _league_backfill['started'].add(season)
+        _league_backfill['running'].add(season)
 
     def run():
         with app.app_context():
             try:
-                update_league_scores(season=season, today=min(datetime.now().date(), date(season, 11, 15)))
+                update_league_scores(season=season, today=min(datetime.now().date(), date(season, 10, 31)))
             except Exception as e:
                 print(f"League backfill failed: {e}")
-                _league_backfill['started'].discard(season)
+            finally:
+                _league_backfill['running'].discard(season)
     threading.Thread(target=run, daemon=True).start()
     return False
 
@@ -659,7 +696,7 @@ def standings_today():
     if in_season and not LeagueScore.query.filter_by(season=season).first() and today < date(season, 4, 1):
         season -= 1  # before the first final of the year, show last season
     ready = ensure_league_season(season)
-    rows = (db.session.query(LeagueScore.game_date, LeagueScore.team, LeagueScore.runs)
+    rows = [] if not ready else (db.session.query(LeagueScore.game_date, LeagueScore.team, LeagueScore.runs)
             .filter(LeagueScore.season == season).order_by(LeagueScore.game_date).all())
     finished, current = league_pools(rows)
     latest_day = rows[-1][0] if rows else None
@@ -669,7 +706,7 @@ def standings_today():
     if latest_day:
         last_night = sorted(((ABBREV_TO_FULL.get(t, t), r) for d, t, r in rows if d == latest_day), key=lambda x: x[0])
     season_over = bool(rows) and (not in_season or season < today.year)
-    return render_template('standings_today.html', season=season, ready=ready or bool(rows), board=board,
+    return render_template('standings_today.html', season=season, ready=ready, board=board,
                            current=current, finished=finished, latest_day=latest_day, last_night=last_night,
                            season_over=season_over, today=today)
 
@@ -824,12 +861,12 @@ def create_game():
                 or not pool_name.strip()):
             teams = Team.query.all()
             flash('Every player needs a different team, and a pool can have at most 30 players.', 'error')
-            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
+            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name, 'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
             return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
         if len(all_team_ids) != len(set(all_team_ids)):
             teams = Team.query.all()
             flash('Each team can only be picked once. Please assign unique teams to all players.', 'error')
-            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
+            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name, 'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
             return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
 
         game = Game(pool_name=pool_name, start_date=start_date, owner_id=current_user.id)
@@ -910,7 +947,7 @@ def create_game():
             db.session.rollback()
             flash('Failed to create game. Please try again.', 'error')
             teams = Team.query.all()
-            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
+            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name, 'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
             return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
 
     # Add the following lines to print all game tokens in the database
@@ -919,7 +956,7 @@ def create_game():
         print(f"Game ID: {g.id}, Game token: {g.token}")
 
     teams = Team.query.all()
-    wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
+    wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name, 'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
     return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
 
 
