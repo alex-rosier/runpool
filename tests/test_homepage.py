@@ -59,7 +59,7 @@ def test_start_page_offers_google_and_email(client):
 def test_homepage_countdown_and_league_band(client):
     from datetime import date
     html = client.get('/home', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
-    assert 'Opening Day is' in html or 'The season is live' in html
+    assert 'Opening Day is' not in html and 'hp-board' not in html and '/14</small>' not in html.split('hp-league')[0]
     assert 'Make this MLB season the best one yet' in html
     assert 'is-new' not in html  # no lime highlight in the hero
     assert 'league-wide pool' not in html  # no data yet: band hidden

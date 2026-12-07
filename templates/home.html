@@ -49,11 +49,7 @@
 
   <section class="hp-wrap hp-hero">
     <div class="hp-hero-copy">
-      {% if days_to_opening > 0 %}
-      <p class="hp-countdown">{% include '_baseball.svg' %}<span><strong>Opening Day is {{ days_to_opening }} day{{ '' if days_to_opening == 1 else 's' }} away.</strong> Set up now and your pool scores from the first pitch.</span></p>
-      {% else %}
-      <p class="hp-countdown">{% include '_baseball.svg' %}<span><strong>The season is live.</strong> Start today and your pool scores from tonight's games.</span></p>
-      {% endif %}
+      <p class="hp-kicker">Free 13 run baseball pool</p>
       <h1>Set up a 13 run pool in seconds, for free.</h1>
       <p class="hp-lede">PoolDraft runs your 13 run pool for you, automatically. Draw teams in seconds, share the link, and the scorecard updates itself after every final score. No more spreadsheets.</p>
       <div class="hp-ctas">
@@ -62,21 +58,15 @@
       <p class="hp-fine">Free for up to 30 players · Players don't need an account · No app to download</p>
     </div>
 
-    <figure class="hp-preview" aria-label="Example pool standings after last night's games">
-      <div class="hp-board">
-        <div class="hp-board-label">Last night · Final</div>
-        <div class="hp-board-line"><span class="hp-board-team">TOR</span><span class="hp-board-runs">12</span><span class="hp-board-vs">at</span><span class="hp-board-team">NYY</span><span class="hp-board-runs">4</span></div>
-      </div>
+    <figure class="hp-preview" aria-label="Example pool standings">
       <div class="hp-preview-head"><span>Office 13 Run Pool</span><span>Day 31</span></div>
       {% set sample = [('1', 'Dana', 'Toronto Blue Jays', [13], 12, 'Needs 13'), ('2', 'Marcus', 'New York Yankees', [11, 13], None, 'Needs 11, 13'), ('3', 'Priya', 'Houston Astros', [10, 12, 13], None, 'Needs 10, 12, 13')] %}
       {% for rank, name, team, miss, marked, needs in sample %}
       <div class="hp-prow">
-        <div class="hp-prow-top"><span class="hp-prank">{{ rank }}</span><strong>{{ name }}</strong><span class="hp-pteam">{{ team }}</span><span class="hp-pcount">{{ 14 - miss|length }}<small>/14</small></span></div>
+        <div class="hp-prow-top"><span class="hp-prank">{{ rank }}</span><strong>{{ name }}</strong><span class="hp-pteam">{{ team }}</span></div>
         <div class="hp-pcells">{% for n in range(14) %}<span class="{% if n == marked %}is-hit is-mark{% elif n not in miss %}is-hit{% endif %}">{{ n }}</span>{% endfor %}</div>
-        <div class="hp-pneeds">{% if marked == 12 %}<b>+12 last night.</b> {% endif %}{{ needs }}</div>
       </div>
       {% endfor %}
-      <figcaption>Sample pool. Toronto scored 12, so Dana's 12 got marked. One number to go.</figcaption>
     </figure>
   </section>
 </header>
@@ -191,8 +181,8 @@
   </section>
 
   <section class="hp-wrap hp-final">
-    <h2>Opening Day is set for March 25.</h2>
-    <p>Set your pool up now and it starts scoring itself with the first final.</p>
+    <h2>Start your pool today.</h2>
+    <p>It's free, takes about two minutes, and scores itself all season.</p>
     <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a pool for free</a>
   </section>
 </main>
