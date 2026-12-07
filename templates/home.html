@@ -48,7 +48,11 @@
 
   <section class="hp-wrap hp-hero">
     <div class="hp-hero-copy">
-      <p class="hp-kicker">Free 13 run baseball pool</p>
+      {% if days_to_opening > 0 %}
+      <p class="hp-countdown">{% include '_baseball.svg' %}<span><strong>Opening Day is {{ days_to_opening }} day{{ '' if days_to_opening == 1 else 's' }} away.</strong> Set up now and your pool scores from the first pitch.</span></p>
+      {% else %}
+      <p class="hp-countdown">{% include '_baseball.svg' %}<span><strong>The season is live.</strong> Start today and your pool scores from tonight's games.</span></p>
+      {% endif %}
       <h1>Set up a 13 run pool in seconds, for free.</h1>
       <p class="hp-lede">PoolDraft runs your 13 run pool for you, automatically. Draw teams in seconds, share the link, and the scorecard updates itself after every final score. No more spreadsheets.</p>
       <div class="hp-ctas">
@@ -57,38 +61,52 @@
       <p class="hp-fine">Free for up to 30 players · Players don't need an account · No app to download</p>
     </div>
 
-    <figure class="hp-preview" aria-label="Example pool standings">
+    <figure class="hp-preview" aria-label="Example pool standings after last night's games">
+      <div class="hp-board">
+        <div class="hp-board-label">Last night · Final</div>
+        <div class="hp-board-line"><span class="hp-board-team">TOR</span><span class="hp-board-runs">12</span><span class="hp-board-vs">at</span><span class="hp-board-team">NYY</span><span class="hp-board-runs">4</span></div>
+      </div>
       <div class="hp-preview-head"><span>Office 13 Run Pool</span><span>Day 31</span></div>
-      {% set sample = [('1', 'Dana', 'Toronto Blue Jays', [13], [12]), ('2', 'Marcus', 'New York Yankees', [11, 13], []), ('3', 'Priya', 'Houston Astros', [10, 12, 13], [9])] %}
-      {% for rank, name, team, miss, new in sample %}
+      {% set sample = [('1', 'Dana', 'Toronto Blue Jays', [13], 12, 'Needs 13'), ('2', 'Marcus', 'New York Yankees', [11, 13], None, 'Needs 11, 13'), ('3', 'Priya', 'Houston Astros', [10, 12, 13], None, 'Needs 10, 12, 13')] %}
+      {% for rank, name, team, miss, marked, needs in sample %}
       <div class="hp-prow">
         <div class="hp-prow-top"><span class="hp-prank">{{ rank }}</span><strong>{{ name }}</strong><span class="hp-pteam">{{ team }}</span><span class="hp-pcount">{{ 14 - miss|length }}<small>/14</small></span></div>
-        <div class="hp-pcells">{% for n in range(14) %}<span class="{% if n in new %}is-new{% elif n not in miss %}is-hit{% endif %}">{{ n }}</span>{% endfor %}</div>
+        <div class="hp-pcells">{% for n in range(14) %}<span class="{% if n == marked %}is-hit is-mark{% elif n not in miss %}is-hit{% endif %}">{{ n }}</span>{% endfor %}</div>
+        <div class="hp-pneeds">{% if marked == 12 %}<b>+12 last night.</b> {% endif %}{{ needs }}</div>
       </div>
       {% endfor %}
-      <figcaption>Sample pool. Dana needs only 13.</figcaption>
+      <figcaption>Sample pool. Toronto scored 12, so Dana's 12 got marked. One number to go.</figcaption>
     </figure>
   </section>
 </header>
 
 <main>
-  <section class="hp-wrap hp-section">
-    <h2 class="hp-h2">The fun part stays. The busywork goes.</h2>
-    <div class="hp-grid3">
-      <div class="hp-card">
-        <h3>No more box scores</h3>
-        <p>Every final score is checked and marked for you, late West Coast games included. You never update a sheet again.</p>
-      </div>
-      <div class="hp-card">
-        <h3>No more "who's winning?"</h3>
-        <p>Standings sort themselves, show exactly which numbers each team still needs, and name the winner. Ties are settled by the same rules every time.</p>
-      </div>
-      <div class="hp-card">
-        <h3>Everyone can follow along</h3>
-        <p>One link for the whole group. It works on any phone, and nobody has to sign up or download anything.</p>
-      </div>
+  <section class="hp-wrap hp-section hp-value">
+    <h2 class="hp-h2">Make this MLB season the best one yet</h2>
+    <div class="hp-points">
+      <div class="hp-point"><span class="hp-point-icon">{% include '_icon_group.svg' %}</span><h3>Set up a game with your friends</h3><p>Office, family or group chat. Up to 30 people, one MLB team each.</p></div>
+      <div class="hp-point"><span class="hp-point-icon">{% include '_icon_auto.svg' %}</span><h3>Scores update automatically</h3><p>Every final, all season. You never check a box score.</p></div>
+      <div class="hp-point"><span class="hp-point-icon">{% include '_icon_phone.svg' %}</span><h3>Everyone can follow along</h3><p>One link. No account, no app, any phone.</p></div>
     </div>
   </section>
+
+  {% if league %}
+  <section class="hp-league">
+    <div class="hp-wrap hp-league-inner">
+      <div class="hp-league-copy">
+        <p class="hp-eyebrow hp-eyebrow-light">{% if league.live %}Right now{% else %}How {{ league.season }} ended{% endif %} in the league-wide pool</p>
+        <h2>{% if league.live %}Who's closest today{% else %}The last pool of {{ league.season }}{% endif %}</h2>
+        <p>We run all 30 MLB teams as one 13 run pool, every day of the season. Scores through {{ league.through.strftime('%B %-d') }}.</p>
+        <a class="hp-link hp-link-light" href="{{ url_for('standings_today') }}">See all 30 teams →</a>
+      </div>
+      <ol class="hp-league-board">
+        {% for r in league.board %}
+        <li><span class="hp-lb-rank">{{ r.rank }}</span><div><strong>{{ r.team }}</strong><small>{% if r.missing %}Needs {{ r.missing|join(', ') }}{% else %}Hit all 14{% endif %}</small></div><span class="hp-lb-count">{{ r.count }}<small>/14</small></span></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+  {% endif %}
 
   <section id="how" class="hp-band">
     <div class="hp-wrap hp-section">

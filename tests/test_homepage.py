@@ -54,3 +54,17 @@ def test_classic_homepage_still_available(client):
 def test_start_page_offers_google_and_email(client):
     html = client.get('/start', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
     assert 'href="/auth/google"' in html and 'action="/register"' in html
+
+
+def test_homepage_countdown_and_league_band(client):
+    from datetime import date
+    html = client.get('/home', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
+    assert 'Opening Day is' in html or 'The season is live' in html
+    assert 'Make this MLB season the best one yet' in html
+    assert 'is-new' not in html  # no lime highlight in the hero
+    assert 'league-wide pool' not in html  # no data yet: band hidden
+    with appmod.app.app_context():
+        appmod.store_league_schedule([{'game_id': 1, 'status': 'Final', 'game_type': 'R', 'game_date': '2026-09-27',
+                                       'away_name': 'Boston Red Sox', 'away_score': 3, 'home_name': 'New York Yankees', 'home_score': 2}])
+    html = client.get('/home', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
+    assert 'league-wide pool' in html and 'Boston Red Sox' in html

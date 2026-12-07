@@ -116,3 +116,52 @@ a { color: var(--green); }
 .hp-flow p { margin: 0; color: var(--ink-2); font-size: 16px; }
 @media (max-width: 960px) { .hp-flow { grid-template-columns: 1fr 1fr; } .hp-flow::before { display: none; } }
 @media (max-width: 560px) { .hp-flow { grid-template-columns: 1fr; } }
+
+/* ---- Hero v3: countdown, baseball scoreboard, live-feeling card ---- */
+.hp-header { position: relative; overflow: hidden; }
+.hp-header::after { /* faint baseball stitches, purely decorative */
+  content: ""; position: absolute; right: -180px; top: 40px; width: 620px; height: 620px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.05); box-shadow: inset 0 0 0 60px rgba(255,255,255,0.015); pointer-events: none; }
+.hp-hero, .hp-topbar { position: relative; z-index: 1; }
+.hp-countdown { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 8px 14px 8px 10px; border-radius: 999px;
+  background: rgba(61,220,132,0.12); border: 1px solid rgba(61,220,132,0.35); color: #D7F5E4; font-size: 15px; line-height: 1.35; }
+.hp-countdown strong { color: #fff; }
+.hp-ball { flex: none; }
+.hp-board { background: #06120C; border: 1px solid #1E3954; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+.hp-board-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #F6C453; margin-bottom: 4px; }
+.hp-board-line { display: flex; align-items: baseline; gap: 10px; font-size: 22px; font-weight: 700; color: #F3F0E6; }
+.hp-board-runs { color: #F6C453; min-width: 28px; }
+.hp-board-vs { font-size: 13px; color: #7F95AB; font-weight: 500; }
+.hp-pcells span.is-mark { position: relative; box-shadow: 0 0 0 2px #fff; animation: hp-mark 2.4s ease-out 0.6s both; }
+@keyframes hp-mark { 0% { background: var(--empty); color: var(--empty-ink); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+  35% { background: var(--green); color: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,0.35); } 100% { background: var(--green); color: #fff; box-shadow: 0 0 0 2px #fff; } }
+.hp-pneeds { margin-top: 8px; font-size: 13px; color: #A9BDD1; }
+.hp-pneeds b { color: #fff; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .hp-pcells span.is-mark { animation: none; } }
+
+/* ---- Section 2: three light points ---- */
+.hp-value .hp-h2 { text-align: center; margin-bottom: 40px; }
+.hp-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.hp-point { text-align: center; padding: 0 12px; }
+.hp-point-icon { display: inline-flex; width: 60px; height: 60px; border-radius: 18px; background: #E3F4EA; color: var(--green); align-items: center; justify-content: center; margin-bottom: 16px; }
+.hp-point h3 { margin: 0 0 6px; font-size: 21px; font-weight: 800; }
+.hp-point p { margin: 0; color: var(--ink-2); }
+@media (max-width: 760px) { .hp-points { grid-template-columns: 1fr; gap: 28px; } }
+
+/* ---- League-wide pool band (real data) ---- */
+.hp-league { background: var(--ink); color: #fff; }
+.hp-league-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; padding-top: 64px; padding-bottom: 64px; }
+.hp-league h2 { color: #fff; font-size: 34px; font-weight: 800; font-stretch: 112%; margin: 0 0 12px; }
+.hp-league p { color: #A9BDD1; margin: 0 0 16px; }
+.hp-eyebrow-light { color: var(--mint) !important; }
+.hp-link-light { color: var(--mint) !important; }
+.hp-league-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hp-league-board li { display: flex; align-items: center; gap: 14px; background: #13283D; border-radius: 14px; padding: 14px 18px; }
+.hp-league-board strong { display: block; color: #fff; font-size: 17px; }
+.hp-league-board small { color: #A9BDD1; font-size: 13px; }
+.hp-league-board div { flex: 1; }
+.hp-lb-rank { font-weight: 800; color: #A9BDD1; width: 18px; }
+.hp-lb-count { font-weight: 800; font-size: 22px; }
+.hp-lb-count small { font-size: 12px; }
+@media (max-width: 860px) { .hp-league-inner { grid-template-columns: 1fr; } }

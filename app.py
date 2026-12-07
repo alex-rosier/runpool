@@ -1196,7 +1196,30 @@ def home():
     teams = load_team_stats()['teams']
     top = sorted(TEAM_NAMES, key=lambda t: -teams[t]['win_share_recent'])[:3]
     top_teams = [{'name': TEAM_NAMES[t], 'slug': team_slug(t), 'share': teams[t]['win_share_recent']} for t in top]
-    return render_template('home.html', top_teams=top_teams)
+    today = datetime.now().date()
+    days_to_opening = (OPENING_DAY - today).days
+    return render_template('home.html', top_teams=top_teams, days_to_opening=days_to_opening,
+                           opening_day=OPENING_DAY, league=league_snapshot())
+
+
+def league_snapshot():
+    """Top of the live league pool for the homepage, from stored data only (never starts a backfill)."""
+    try:
+        season = db.session.query(db.func.max(LeagueScore.season)).scalar()
+        if not season:
+            return None
+        rows = (db.session.query(LeagueScore.game_date, LeagueScore.team, LeagueScore.runs)
+                .filter(LeagueScore.season == season).order_by(LeagueScore.game_date).all())
+        finished, current = league_pools(rows)
+        shown = current or (finished[-1] if finished else None)
+        if not shown:
+            return None
+        board = league_board(shown, rows[-1][0])[:3]
+        return {'season': season, 'through': rows[-1][0], 'pool_number': len(finished) + (1 if current else 0),
+                'board': board, 'live': datetime.now().date().year == season and 3 <= datetime.now().month <= 10}
+    except Exception as e:
+        print(f"league_snapshot failed: {e}")
+        return None
 
 
 @app.route('/user_profile', methods=['GET', 'POST'])
