@@ -33,7 +33,7 @@
     <li><strong>First team to mark all 14 numbers wins.</strong> It usually takes about {{ h.days_to_winner.median }} days, or roughly {{ h.winner_games_played.median|int }} games.</li>
   </ol>
 
-  <div class="cta">Skip the spreadsheet. <a href="{{ url_for('register_email') }}">Start a free 13 run pool on PoolDraft</a>. Draw teams, share one link, and the cards update automatically after every final.</div>
+  <div class="cta">Skip the spreadsheet. <a href="{{ url_for('start') }}">Start a free 13 run pool on PoolDraft</a>. Draw teams, share one link, and the cards update automatically after every final.</div>
 
   <h2>Tiebreakers</h2>
   <p>About {{ (h.tie_rate * 100)|round(1) }}% of pools end with two teams finishing on the same day. Pick a rule before you start. PoolDraft uses this order:</p>

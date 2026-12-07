@@ -101,3 +101,18 @@ a { color: var(--green); }
 .hp-card-link:hover { border-color: var(--green); transform: translateY(-2px); color: inherit; }
 .hp-card-link .hp-link { display: inline-block; margin-top: 14px; }
 .pd-footer { margin-top: 0; }
+
+/* Headings on dark backgrounds (brand.css sets headings to ink) */
+.hp-hero h1, .hp-odds h3 { color: #fff; }
+
+/* How it works: four connected steps */
+.hp-eyebrow { margin: 0 0 10px; color: var(--green); font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+.hp-flow { list-style: none; margin: 0 0 36px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; }
+.hp-flow::before { content: ""; position: absolute; top: 36px; left: 12%; right: 12%; height: 2px; background: repeating-linear-gradient(90deg, #B9D8C5 0 8px, transparent 8px 14px); z-index: 0; }
+.hp-flow li { position: relative; z-index: 1; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px; }
+.hp-flow-icon { width: 52px; height: 52px; border-radius: 14px; background: #E3F4EA; color: var(--green); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.hp-flow-n { display: block; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 4px; }
+.hp-flow h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+.hp-flow p { margin: 0; color: var(--ink-2); font-size: 16px; }
+@media (max-width: 960px) { .hp-flow { grid-template-columns: 1fr 1fr; } .hp-flow::before { display: none; } }
+@media (max-width: 560px) { .hp-flow { grid-template-columns: 1fr; } }

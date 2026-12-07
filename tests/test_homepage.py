@@ -23,8 +23,9 @@ def test_homepage_renders_with_signup_links(client):
     r = client.get('/home', headers={'Host': 'pooldraft.co'})
     assert r.status_code == 200
     html = r.get_data(as_text=True)
-    assert html.count('href="/auth/google"') >= 3
-    assert 'href="/register_email"' in html
+    assert html.count('href="/start"') >= 3
+    assert 'Start a pool for free' in html and 'Sign up with email' not in html
+    assert '<details open><summary>' in html
     assert 'href="/login"' in html
     assert 'Retrosheet' in html
     assert 'never handles entry fees' in html
@@ -48,3 +49,8 @@ def test_classic_homepage_still_available(client):
     r = client.get('/home?classic=1', headers={'Host': 'pooldraft.co'})
     assert r.status_code == 200
     assert 'hp-hero' not in r.get_data(as_text=True)
+
+
+def test_start_page_offers_google_and_email(client):
+    html = client.get('/start', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
+    assert 'href="/auth/google"' in html and 'action="/register"' in html

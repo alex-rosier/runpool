@@ -308,6 +308,18 @@ class TeamGameRunTotal(db.Model):
 
 
 
+class LeagueScore(db.Model):
+    """One row per team per final regular-season MLB game, for the public tracker."""
+    __tablename__ = 'league_score'
+    id = db.Column(db.Integer, primary_key=True)
+    game_pk = db.Column(db.Integer, nullable=False)
+    game_date = db.Column(db.Date, nullable=False, index=True)
+    season = db.Column(db.Integer, nullable=False, index=True)
+    team = db.Column(db.String(8), nullable=False)
+    runs = db.Column(db.Integer, nullable=False)
+    __table_args__ = (db.UniqueConstraint('game_pk', 'team', name='uq_league_score_game_team'),)
+
+
 def create_tables():
     db.create_all()
     if not Team.query.first():
@@ -395,8 +407,8 @@ def robots_txt():
     return body, 200, {'Content-Type': 'text/plain'}
 
 
-SITEMAP_PATHS = ['/home', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
-                 '/13-run-pool-sheet', '/13-run-pool-history', '/register_email']
+SITEMAP_PATHS = ['/home', '/start', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
+                 '/13-run-pool-sheet', '/13-run-pool-history']
 
 
 @app.route('/sitemap.xml')
@@ -510,18 +522,6 @@ def printable_sheet():
 # League-wide tracker: every MLB team's 13 run card, run as back-to-back pools
 # from Opening Day. Powers /13-run-pool-standings-today. Separate from user pools.
 # ---------------------------------------------------------------------------
-
-class LeagueScore(db.Model):
-    """One row per team per final regular-season MLB game, for the public tracker."""
-    __tablename__ = 'league_score'
-    id = db.Column(db.Integer, primary_key=True)
-    game_pk = db.Column(db.Integer, nullable=False)
-    game_date = db.Column(db.Date, nullable=False, index=True)
-    season = db.Column(db.Integer, nullable=False, index=True)
-    team = db.Column(db.String(8), nullable=False)
-    runs = db.Column(db.Integer, nullable=False)
-    __table_args__ = (db.UniqueConstraint('game_pk', 'team', name='uq_league_score_game_team'),)
-
 
 def store_league_schedule(mlb_schedule):
     """Save final regular-season results from a statsapi.schedule() list. Returns rows added."""
@@ -1140,6 +1140,14 @@ def add_player(game_id):
     db.session.commit()
 
     return redirect(url_for('view_game', game_id=game.id))
+
+
+@app.route('/start')
+def start():
+    """One 'Start a pool' button everywhere. Signed in: straight to setup. Otherwise: Google or email."""
+    if current_user.is_authenticated:
+        return redirect(url_for('create_game'))
+    return render_template('start.html')
 
 
 @app.route('/home')

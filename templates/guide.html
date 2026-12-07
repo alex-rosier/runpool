@@ -47,12 +47,12 @@
   <p>After every game, each team's final run total gets crossed off its card. Runs over 13 don't count, and neither do spring training or postseason games. You have two choices:</p>
   <ul>
     <li><strong>By hand.</strong> Print our <a href="{{ url_for('printable_sheet') }}">free 13 run pool sheet</a> and check box scores every morning. About 15 games a day, for about seven weeks.</li>
-    <li><strong>Automatically.</strong> <a href="{{ url_for('google_auth') }}">Start a pool on PoolDraft</a>. It checks every final score, marks every card and sorts the standings. Your players get one link and never need an account.</li>
+    <li><strong>Automatically.</strong> <a href="{{ url_for('start') }}">Start a pool on PoolDraft</a>. It checks every final score, marks every card and sorts the standings. Your players get one link and never need an account.</li>
   </ul>
 
   <div class="pd-cta-band">
     <div><h3>Skip the box scores</h3><p>Set up takes about two minutes. Free for up to 30 players.</p></div>
-    <a class="pd-btn pd-btn-green" href="{{ url_for('google_auth') }}">Start a free pool</a>
+    <a class="pd-btn pd-btn-green" href="{{ url_for('start') }}">Start a free pool</a>
   </div>
 
   <h2>5. Agree on a tiebreaker before you start</h2>
