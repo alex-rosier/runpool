@@ -64,7 +64,7 @@
     </div>
 
     <div class="scorecard-actions">
-        {% if current_user.is_authenticated %}
+        {% if is_owner %}
             <a href="{{ url_for('view_game', game_id=game.id) }}" class="action-button edit-button">
                 <i class="fas fa-edit"></i>
                 <span>Edit your game</span>
@@ -82,9 +82,14 @@
                 <span>Start a new pool</span>
             </a>
         {% else %}
-            <div class="guest-message">
-                <p>Please <a href="{{ url_for('login') }}">login</a> to access game actions.</p>
-            </div>
+            <a href="#" class="action-button share-button" onclick="shareGame()">
+                <i class="fas fa-share-alt"></i>
+                <span>Share this pool</span>
+            </a>
+            <a href="{{ url_for('home') }}" class="action-button new-pool-button">
+                <i class="fas fa-th"></i>
+                <span>Start your own pool</span>
+            </a>
         {% endif %}
     </div>
 </div>

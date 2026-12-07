@@ -83,13 +83,17 @@ def create_app():
     app.config['MAIL_SERVER'] = 'smtp.gmail.com'
     app.config['MAIL_PORT'] = 587
     app.config['MAIL_USE_TLS'] = True
-    app.config['MAIL_USERNAME'] = 'your_email@gmail.com'
-    app.config['MAIL_PASSWORD'] = 'your_email_password'
+    app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME')
+    app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD')
+    app.config['MAIL_DEFAULT_SENDER'] = os.getenv('MAIL_DEFAULT_SENDER') or os.getenv('MAIL_USERNAME')
     mail.init_app(app)
 
     # Secure session configuration
     app.config['SESSION_COOKIE_SECURE'] = True
     app.config['SESSION_COOKIE_HTTPONLY'] = True
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # browsers won't send the session on cross-site form posts
+    app.config['REMEMBER_COOKIE_SAMESITE'] = 'Lax'
+    app.config['REMEMBER_COOKIE_HTTPONLY'] = True
 
     # Only enable debug features in development
     if os.getenv('FLASK_ENV') == 'development':
@@ -178,6 +182,25 @@ class User(db.Model, UserMixin):
     team_id = Column(Integer, ForeignKey('team.id'))  # Add ForeignKey here
     team = relationship("Team", back_populates="users")  # Define the relationship
 
+    def get_reset_token(self):
+        from itsdangerous import URLSafeTimedSerializer
+        s = URLSafeTimedSerializer(app.config['SECRET_KEY'], salt='password-reset')
+        return s.dumps({'user_id': self.id, 'pw': self.password[-8:]})
+
+    @staticmethod
+    def verify_reset_token(token, max_age=3600):
+        from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
+        s = URLSafeTimedSerializer(app.config['SECRET_KEY'], salt='password-reset')
+        try:
+            data = s.loads(token, max_age=max_age)
+        except (BadSignature, SignatureExpired):
+            return None
+        user = User.query.get(data.get('user_id'))
+        # A token stops working once the password changes.
+        if not user or user.password[-8:] != data.get('pw'):
+            return None
+        return user
+
 class Score(db.Model): # Stores scores from real-life MLB games
     id = db.Column(db.Integer, primary_key=True)
     team_id = db.Column(db.Integer, db.ForeignKey('team.id'), nullable=False)
@@ -211,6 +234,7 @@ class Team(db.Model):
 
 class Game(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    owner_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)  # the organizer
     created_at = db.Column(db.DateTime, nullable=True, default=datetime.utcnow)
     pool_name = db.Column(db.String(100), nullable=False)  # Add pool_name field
     start_date = db.Column(db.DateTime, nullable=False)  # Change this line
@@ -302,7 +326,7 @@ def add_missing_columns():
     """db.create_all() never alters existing tables, so add new nullable columns here."""
     from sqlalchemy import inspect, text
     inspector = inspect(db.engine)
-    wanted = {'user': ['created_at'], 'game': ['created_at']}
+    wanted = {'user': ['created_at'], 'game': ['created_at', 'owner_id']}
     for table, columns in wanted.items():
         if table not in inspector.get_table_names():
             continue
@@ -310,8 +334,9 @@ def add_missing_columns():
         for col in columns:
             if col not in existing:
                 quoted = '"user"' if table == 'user' else table
+                col_type = 'INTEGER' if col.endswith('_id') else 'TIMESTAMP'
                 with db.engine.begin() as conn:
-                    conn.execute(text(f'ALTER TABLE {quoted} ADD COLUMN {col} TIMESTAMP'))
+                    conn.execute(text(f'ALTER TABLE {quoted} ADD COLUMN {col} {col_type}'))
                 print(f"Added column {table}.{col}")
 
 
@@ -509,7 +534,7 @@ def register():
         email = request.form['email']
         password = request.form['password']
         confirm_password = request.form['confirm_password']
-        team_id = request.form['team_id']
+        team_id = request.form.get('team_id') or None
 
         # Check if password and confirm password match
         if password != confirm_password:
@@ -570,10 +595,20 @@ def logout():
 
 @app.route('/forgot_password', methods=['GET', 'POST'])
 def forgot_password():
-    if request.method == 'POST':
-        # Implement your password reset logic here
-        pass
     return render_template('forgot_password.html')
+
+def pool_owner_id(game):
+    """The organizer's user id. Older pools have no owner_id: their creator is the first registered player."""
+    if game.owner_id:
+        return game.owner_id
+    first = (Player.query.filter(Player.game_id == game.id, Player.user_id.isnot(None))
+             .order_by(Player.id.asc()).first())
+    return first.user_id if first else None
+
+
+def is_pool_owner(game):
+    return current_user.is_authenticated and pool_owner_id(game) == current_user.id
+
 
 @app.route('/create_game', methods=['GET', 'POST'])
 @login_required
@@ -595,7 +630,7 @@ def create_game():
             wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name}
             return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
 
-        game = Game(pool_name=pool_name, start_date=start_date)
+        game = Game(pool_name=pool_name, start_date=start_date, owner_id=current_user.id)
         print(f"Game before commit: {game.__dict__}")
         db.session.add(game)
         db.session.commit()
@@ -692,6 +727,8 @@ def create_game():
 @login_required
 def view_game(game_id):
     game = Game.query.get_or_404(game_id)
+    if not is_pool_owner(game):
+        return render_template('404.html'), 404
     teams = Team.query.all()
     players = Player.query.filter_by(game_id=game_id).all()
 
@@ -735,7 +772,8 @@ def view_scorecard(game_token):
         team_run_totals[team.id] = run_totals  # Store the run totals in the dictionary
         print(f'Team {team.name} run_totals: {run_totals}')
 
-    return render_template('scorecard.html', game=game, teams=teams, players=players, team_run_totals=team_run_totals)
+    return render_template('scorecard.html', game=game, teams=teams, players=players, team_run_totals=team_run_totals,
+                           is_owner=is_pool_owner(game))
 
 
 
@@ -743,6 +781,8 @@ def view_scorecard(game_token):
 @login_required
 def add_player(game_id):
     game = Game.query.get_or_404(game_id)
+    if not is_pool_owner(game):
+        return render_template('404.html'), 404
     team_id = request.form['team_id']
     player_name = request.form['player_name']
 
@@ -750,15 +790,15 @@ def add_player(game_id):
         flash('That team is already taken. Please choose a different team.', 'error')
         return redirect(url_for('view_game', game_id=game_id))
 
-    user = User.query.filter_by(name=player_name).first()
-    if user:
-        player = Player(user_id=user.id, team_id=team_id, game_id=game.id)  # Add score=0 here
-        print(f"Player's game_id: {player.game_id}")
-    else:
-        non_registered_player = NonRegisteredPlayer(name=player_name, team_id=team_id)
-        db.session.add(non_registered_player)
-        db.session.flush()  # Flush the session to get the non_registered_player.id
-        player = Player(non_registered_player_id=non_registered_player.id, team_id=team_id, game_id=game.id)  # Add score=0 here
+    if not player_name.strip():
+        flash('Please enter a name.', 'error')
+        return redirect(url_for('view_game', game_id=game_id))
+    # Players added by the organizer are always plain names. Matching an existing account by
+    # name could attach a stranger who happens to share it.
+    non_registered_player = NonRegisteredPlayer(name=player_name.strip(), team_id=team_id)
+    db.session.add(non_registered_player)
+    db.session.flush()
+    player = Player(non_registered_player_id=non_registered_player.id, team_id=team_id, game_id=game.id)
 
     db.session.add(player)
     db.session.commit()
@@ -824,35 +864,48 @@ def user_profile():
     return render_template('profile.html', user=current_user, teams=teams)
 
 
+def mail_configured():
+    return bool(app.config.get('MAIL_USERNAME') and app.config.get('MAIL_PASSWORD'))
+
+
 @app.route('/reset_password', methods=['GET', 'POST'])
 def reset_password_request():
-    if request.method == 'POST':
-        email = request.form['email']
-        user = User.query.filter_by(email=email).first()
-        if user:
+    if request.method == 'GET':
+        return redirect(url_for('forgot_password'))
+    email = (request.form.get('email') or '').strip()
+    if not mail_configured():
+        flash("Password reset by email isn't available yet. If you signed up with Google, use Continue with Google.", 'error')
+        return redirect(url_for('forgot_password'))
+    user = User.query.filter_by(email=email).first()
+    if user:
+        try:
             token = user.get_reset_token()
-            msg = Message('Password Reset Request',
-                          sender='noreply@demo.com',
-                          recipients=[user.email])
-            msg.body = f'''To reset your password, visit the following link:
-{url_for('reset_password', token=token, _external=True)}
-If you did not make this request, please ignore this email.
-'''
+            msg = Message('Reset your PoolDraft password', recipients=[user.email])
+            msg.body = ("To reset your password, open this link within an hour:\n"
+                        f"{url_for('reset_password', token=token, _external=True)}\n\n"
+                        "If you didn't ask for this, you can ignore this email.")
             mail.send(msg)
-        return "If an account with this email exists, a password reset link has been sent."
-    return render_template('reset_password_request.html')
+        except Exception as e:
+            print(f"Password reset email failed: {e}")
+    flash('If an account exists for that email, a reset link is on its way.', 'success')
+    return redirect(url_for('login'))
 
 
 @app.route('/reset_password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
     user = User.verify_reset_token(token)
     if not user:
-        return "The token is invalid or has expired."
+        flash('That reset link is invalid or has expired. Please request a new one.', 'error')
+        return redirect(url_for('forgot_password'))
     if request.method == 'POST':
-        new_password = request.form['new_password']
+        new_password = request.form.get('new_password') or ''
+        if policy.test(new_password):
+            flash('Password is not strong enough. Please choose a stronger password.', 'error')
+            return render_template('reset_password.html', token=token)
         user.password = bcrypt.generate_password_hash(new_password).decode('utf-8')
         db.session.commit()
-        return "Your password has been reset."
+        flash('Your password has been reset. Please log in.', 'success')
+        return redirect(url_for('login'))
     return render_template('reset_password.html', token=token)
 
 
@@ -1017,6 +1070,9 @@ def google_callback():
 @app.route('/game/<int:game_id>/delete_player/<int:player_id>', methods=['POST'])
 @login_required
 def delete_player(game_id, player_id):
+    game = Game.query.get_or_404(game_id)
+    if not is_pool_owner(game):
+        return render_template('404.html'), 404
     player = Player.query.get_or_404(player_id)
     if player.game_id == game_id:
         db.session.delete(player)
@@ -1027,6 +1083,8 @@ def delete_player(game_id, player_id):
 @login_required
 def delete_game(game_id):
     game = Game.query.get_or_404(game_id)
+    if not is_pool_owner(game):
+        return render_template('404.html'), 404
 
     # Delete all players associated with the game
     Player.query.filter_by(game_id=game.id).delete()
