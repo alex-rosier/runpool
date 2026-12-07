@@ -385,6 +385,8 @@ def redirect_to_canonical_host():
 @app.context_processor
 def inject_analytics():
     return {'ga_measurement_id': GA_MEASUREMENT_ID,
+            # Render sets RENDER_GIT_COMMIT on each deploy; shown in a meta tag so a deploy can be confirmed.
+            'build_id': (os.getenv('RENDER_GIT_COMMIT') or 'local')[:7],
             # AdSense: set ADSENSE_CLIENT (ca-pub-...) once the site is approved; ADSENSE_SLOT for manual units.
             'adsense_client': os.getenv('ADSENSE_CLIENT', ''), 'adsense_slot': os.getenv('ADSENSE_SLOT', '')}
 
