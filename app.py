@@ -1375,9 +1375,18 @@ def get_final_scores(date, game_id, mlb_schedule=None):
             if mlb_game.get('status') not in FINAL_STATUSES:
                 continue  # scheduled, in progress, postponed or suspended
 
-            game_datetime = datetime.strptime(mlb_game['game_datetime'], '%Y-%m-%dT%H:%M:%SZ')
-            if game.start_date is not None and game_datetime <= game.start_date:
-                continue  # played before this pool started
+            if mlb_game.get('game_type', 'R') != 'R':
+                continue  # spring training, exhibitions and postseason don't count; pools are regular season only
+            if game.start_date is not None:
+                if mlb_game.get('game_date'):
+                    # MLB's official (local) game date. The UTC start time can roll past midnight
+                    # for a night game, which would wrongly count a game played the day before the pool started.
+                    if datetime.strptime(mlb_game['game_date'], '%Y-%m-%d').date() < game.start_date.date():
+                        continue
+                else:
+                    game_datetime = datetime.strptime(mlb_game['game_datetime'], '%Y-%m-%dT%H:%M:%SZ')
+                    if game_datetime <= game.start_date:
+                        continue  # played before this pool started
 
             api_game_id = mlb_game['game_id']
             for side in ('away', 'home'):

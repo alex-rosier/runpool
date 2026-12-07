@@ -149,3 +149,23 @@ def test_pipeline_scores_today_and_rechecks_last_day(pool, monkeypatch):
 @pytest.mark.parametrize('path', ['/all_gamescores', '/test_gamescore', '/manual_update_all_scorecards', '/test_mlb_api'])
 def test_debug_routes_are_gone(pool, path):
     assert app.test_client().get(path).status_code == 404
+
+
+def test_spring_training_and_postseason_do_not_count(pool):
+    with app.app_context():
+        sched = [dict(mlb(10, 'Boston Red Sox', 4, 'New York Yankees', 1), game_type='S'),
+                 dict(mlb(11, 'Chicago Cubs', 2, 'St. Louis Cardinals', 0), game_type='F'),
+                 dict(mlb(12, 'Houston Astros', 9, 'Texas Rangers', 8), game_type='R')]
+        appmod.get_final_scores('04/01/2027', pool, mlb_schedule=sched)
+        assert {s.score for s in GameScore.query.all()} == {9, 8}
+
+
+def test_night_game_before_start_date_does_not_count(pool):
+    # Pool starts Mar 31. A Mar 30 night game starts after midnight UTC on Mar 31.
+    with app.app_context():
+        late = dict(mlb(20, 'Seattle Mariners', 3, 'Los Angeles Dodgers', 2, when='2027-03-31T02:10:00Z'),
+                    game_type='R', game_date='2027-03-30')
+        same_day = dict(mlb(21, 'Boston Red Sox', 5, 'New York Yankees', 4, when='2027-03-31T23:05:00Z'),
+                        game_type='R', game_date='2027-03-31')
+        appmod.get_final_scores('03/31/2027', pool, mlb_schedule=[late, same_day])
+        assert {s.score for s in GameScore.query.all()} == {5, 4}
