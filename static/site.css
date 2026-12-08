@@ -226,7 +226,7 @@ a { color: var(--green); }
 .hp-card-link .hp-link { color: var(--green); }
 
 /* Testimonial: its own band under the hero */
-.hp-quote-band { background: #fff; border-bottom: 1px solid #E2E8EF; }
+.hp-quote-band { background: #fff; border-top: 1px solid var(--line); }
 .hp-quote-band .hp-wrap { padding-top: 64px; padding-bottom: 64px; }
 .hp-quote-band .hp-quote { display: block; max-width: 760px; margin: 0 auto; text-align: center; }
 .hp-quote-band blockquote { margin: 0; color: var(--ink); font-size: 26px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }
