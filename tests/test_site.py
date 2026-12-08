@@ -101,3 +101,23 @@ def test_privacy_page_linked_and_in_sitemap(client):
 def test_old_home_url_redirects_to_root(client):
     r = client.get('/home?utm_source=x', headers={'Host': 'pooldraft.co'})
     assert r.status_code == 301 and r.headers['Location'].endswith('/?utm_source=x')
+
+
+def test_one_nav_on_every_page_and_signed_in_order(client):
+    """Every page uses templates/_nav.html (menu button on phones); signed-in order is My Pools, Rules, My Profile, New Pool."""
+    for path in ('/', '/13-run-pool-rules', '/create_game', '/login'):
+        html = client.get(path).get_data(as_text=True)
+        assert html.count('class="pd-nav-toggle"') == 1 and 'nav.css' in html, path
+        assert 'Log in</a>' in html and 'Start a Pool for Free</a>' in html
+    with app.app_context():
+        u = User(name='Sam', email='sam@example.test', password='x' * 60)
+        db.session.add(u); db.session.commit(); uid = u.id
+    with client.session_transaction() as s:
+        s['_user_id'] = str(uid)
+    for path in ('/13-run-pool-rules', '/dashboard', '/user_profile'):
+        html = client.get(path).get_data(as_text=True)
+        menu = html[html.index('id="pd-nav-menu"'):html.index('</nav>')]
+        order = [menu.index(t) for t in ('My Pools</a>', 'Rules</a>', 'My Profile</a>', 'New Pool</a>')]
+        assert order == sorted(order), path
+        assert 'Live tracker' not in menu and 'Printable sheet' not in menu
+    assert 'Log Out</a>' in client.get('/user_profile').get_data(as_text=True)

@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='nav.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='standings.css') }}">
 {% if ga_measurement_id %}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
@@ -33,12 +34,7 @@
 </head>
 <body>
 <header class="sd-header">
-  <div class="sd-wrap sd-topbar">
-    <a class="sd-brand" href="{{ url_for('home') }}">PoolDraft</a>
-    <nav class="sd-nav">
-      {% include '_nav_links.html' %}
-    </nav>
-  </div>
+  {% include '_nav.html' %}
   <div class="sd-wrap sd-titlebar">
     <div>
       <h1>13 run pool standings today</h1>

@@ -1,0 +1,28 @@
+{# The one site nav, used by every page (base.html, home.html, standings_today.html, scorecard.html).
+   Styles: static/nav.css (self-contained, so standalone pages only need that one file).
+   Desktop: links in a row. Under 860px: a menu button that opens the same links stacked.
+   Signed in = the app nav (My Pools, Rules, My Profile, New Pool). Signed out = the public pages + Log in. #}
+<nav class="pd-nav" aria-label="Main">
+  <div class="pd-nav-inner">
+    <a class="pd-nav-brand" href="{{ url_for('home') }}">PoolDraft</a>
+    <button type="button" class="pd-nav-toggle" aria-expanded="false" aria-controls="pd-nav-menu" aria-label="Menu"
+            onclick="var m=document.getElementById('pd-nav-menu'),o=m.classList.toggle('is-open');this.setAttribute('aria-expanded',o);">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="pd-nav-menu" id="pd-nav-menu">
+      {% if current_user.is_authenticated %}
+      <a class="pd-nav-link" href="{{ url_for('dashboard') }}">My Pools</a>
+      <a class="pd-nav-link" href="{{ url_for('rules_page') }}">Rules</a>
+      <a class="pd-nav-link" href="{{ url_for('user_profile') }}">My Profile</a>
+      <a class="pd-nav-cta" href="{{ url_for('create_game') }}">New Pool</a>
+      {% else %}
+      <a class="pd-nav-link" href="{{ url_for('standings_today') }}">Live tracker</a>
+      <a class="pd-nav-link" href="{{ url_for('history_page') }}">Team odds</a>
+      <a class="pd-nav-link" href="{{ url_for('rules_page') }}">Rules</a>
+      <a class="pd-nav-link" href="{{ url_for('printable_sheet') }}">Printable sheet</a>
+      <a class="pd-nav-link" href="{{ url_for('login') }}">Log in</a>
+      <a class="pd-nav-cta" href="{{ url_for('start') }}">Start a Pool for Free</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>

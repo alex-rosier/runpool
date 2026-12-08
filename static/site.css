@@ -17,11 +17,6 @@ a { color: var(--green); }
 .hp-btn-ghost:hover { border-color: #fff; color: #fff; }
 
 .hp-header { background: var(--ink); color: #fff; }
-.hp-topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 18px; }
-.hp-brand { color: var(--mint); font-weight: 800; font-stretch: 112%; font-size: 22px; text-decoration: none; }
-.hp-nav { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; font-weight: 500; font-size: 15px; }
-.hp-nav a:not(.hp-btn) { color: #C7D5E3; text-decoration: none; }
-.hp-nav a:not(.hp-btn):hover { color: #fff; }
 
 .hp-hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding-top: 40px; padding-bottom: 72px; }
 .hp-hero-copy { flex: 1 1 480px; min-width: 0; }
@@ -122,7 +117,7 @@ a { color: var(--green); }
 .hp-header::after { /* faint baseball stitches, purely decorative */
   content: ""; position: absolute; right: -180px; top: 40px; width: 620px; height: 620px; border-radius: 50%;
   border: 2px solid rgba(255,255,255,0.05); box-shadow: inset 0 0 0 60px rgba(255,255,255,0.015); pointer-events: none; }
-.hp-hero, .hp-topbar { position: relative; z-index: 1; }
+.hp-hero { position: relative; z-index: 1; }
 .hp-countdown { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 8px 14px 8px 10px; border-radius: 999px;
   background: rgba(61,220,132,0.12); border: 1px solid rgba(61,220,132,0.35); color: #D7F5E4; font-size: 15px; line-height: 1.35; }
 .hp-countdown strong { color: #fff; }
@@ -200,9 +195,6 @@ a { color: var(--green); }
 @media (prefers-reduced-motion: reduce) { .hp-teams-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } }
 
 /* Nav: same links everywhere; brand never changes color on hover */
-.hp-brand:hover, .hp-brand:focus, .sd-brand:hover, .sd-brand:focus, .pd-navbar .navbar-brand:hover { color: var(--mint, #3DDC84) !important; text-decoration: none; }
-.hp-nav .pd-nav-cta { margin-left: 4px; }
-@media (max-width: 860px) { .hp-nav a.pd-nav-link { display: none; } }
 
 .hp-value-lede { max-width: 720px; margin: -16px auto 44px; text-align: center; color: var(--ink-2); font-size: 19px; line-height: 1.6; }
 
@@ -238,9 +230,7 @@ a { color: var(--green); }
 
 /* Mobile: calmer hero. More room under the nav, no duplicate CTA in the bar (the hero button sits right below). */
 @media (max-width: 720px) {
-  .hp-topbar { padding-top: 16px; padding-bottom: 16px; }
   .hp-hero { padding-top: 36px; }
-  .hp-header .hp-nav .pd-nav-cta { display: none; }
   .hp-kicker { margin-bottom: 16px; font-size: 13px; }
   .hp-fine { font-size: 13px; line-height: 1.6; }
 }

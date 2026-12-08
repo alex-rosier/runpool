@@ -13,15 +13,7 @@ h1 { font-stretch: 112%; }
 a { color: var(--pd-green); }
 a:hover { color: var(--pd-green-dark); }
 
-/* Nav */
-.pd-navbar { background: var(--pd-ink) !important; padding-top: 14px; padding-bottom: 14px; }
-.pd-navbar .navbar-brand { color: var(--pd-mint) !important; font-weight: 800; font-stretch: 112%; font-size: 22px; }
-.pd-navbar .nav-link { color: #C7D5E3 !important; font-weight: 500; font-size: 15px; }
-.pd-navbar .nav-link:hover { color: #fff !important; }
-.pd-nav-cta { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; margin-left: 10px; border-radius: 10px;
-  background: var(--pd-green); color: #fff !important; font-weight: 700; font-size: 15px; text-decoration: none !important; }
-.pd-nav-cta:hover { background: var(--pd-green-dark); }
-@media (max-width: 991px) { .pd-nav-cta { margin: 8px 0 4px; } }
+/* Nav: see static/nav.css + templates/_nav.html */
 
 /* Bootstrap + legacy accents */
 .bg-primary { background-color: var(--pd-ink) !important; }
@@ -222,3 +214,8 @@ a:hover { color: var(--pd-green-dark); }
 /* Unsaved-draft reminder bar (_unsaved_bar.html) */
 .pd-unsaved { display: flex; justify-content: center; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding: 10px 16px; background: #FFF3C4; color: #5B4500; font: 500 15px Archivo, system-ui, sans-serif; text-align: center; }
 .pd-unsaved a { color: #5B4500; font-weight: 800; text-decoration: underline; }
+
+/* Profile: Log Out sits next to Save Changes (it used to be in the nav dropdown) */
+.profile-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.profile-logout { font-weight: 700; color: var(--pd-muted); }
+.profile-logout:hover { color: var(--pd-ink); }

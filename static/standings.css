@@ -9,11 +9,6 @@ a { color: var(--green); }
 .sd-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
 .sd-header { background: var(--ink); color: #fff; }
-.sd-topbar { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; padding-bottom: 8px; }
-.sd-brand { color: #3DDC84; font-weight: 800; font-stretch: 112%; font-size: 20px; text-decoration: none; letter-spacing: -0.01em; }
-.sd-nav { display: flex; gap: 22px; }
-.sd-nav a { color: #C7D5E3; text-decoration: none; font-weight: 500; }
-.sd-nav a:hover { color: #fff; }
 .sd-titlebar { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 28px; }
 .sd-titlebar h1 { margin: 0 0 6px; font-size: 42px; line-height: 1.05; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
 .sd-meta { margin: 0; color: #A9BDD1; font-size: 15px; }
@@ -76,27 +71,44 @@ a { color: var(--green); }
   .sd-cells > span { height: 30px; font-size: 12px; }
 }
 @media (max-width: 900px) {
-  .sd-wrap { padding: 0 16px; }
-  .sd-titlebar h1 { font-size: 30px; }
-  .sd-titlebar { padding-bottom: 22px; }
-  .sd-main { padding-top: 16px; }
+  /* Phone/tablet: cards instead of a table, with room to breathe. */
+  .sd-wrap { padding: 0 20px; }
+  .sd-titlebar { padding-top: 20px; padding-bottom: 28px; gap: 20px; }
+  .sd-titlebar h1 { font-size: 30px; margin-bottom: 10px; }
+  .sd-meta { line-height: 1.5; }
+  .sd-actions { gap: 12px; }
+  .sd-main { padding-top: 24px; }
   .sd-head { display: none; }
-  .sd-board { background: transparent; border: 0; border-radius: 0; display: flex; flex-direction: column; gap: 8px; }
+  .sd-board { background: transparent; border: 0; border-radius: 0; display: flex; flex-direction: column; gap: 12px; }
   .sd-row {
-    background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; row-gap: 2px; column-gap: 10px;
+    background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; row-gap: 4px; column-gap: 12px;
     grid-template-columns: 38px minmax(0, 1fr) auto;
     grid-template-areas: "rank player hits" "rank team gp" "cells cells cells";
   }
   .sd-row:last-child { border-bottom: 1px solid var(--line); }
   .sd-lead { border: 2px solid var(--green); background: #fff; }
   .sd-rank { grid-area: rank; align-self: start; padding-top: 2px; }
-  .sd-player { grid-area: player; }
+  .sd-player { grid-area: player; font-size: 17px; }
   .sd-team { grid-area: team; font-size: 14px; }
   .sd-hits { grid-area: hits; }
   .sd-gp { grid-area: gp; font-size: 13px; }
   .sd-mobile-label { display: inline; }
-  .sd-cells { grid-area: cells; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
-  .sd-cells > span { height: 26px; font-size: 11px; border-radius: 5px; }
+  .sd-cells { grid-area: cells; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; margin-top: 14px; }
+  .sd-cells > span { height: 30px; font-size: 11px; border-radius: 6px; }
+  .sd-legend { margin-top: 20px; gap: 12px 20px; }
+  .sd-rules { margin-top: 12px; line-height: 1.5; }
+  .sd-share { padding: 22px 20px; margin-bottom: 24px; }
+  .sd-share h2 { font-size: 22px; line-height: 1.2; margin-bottom: 8px; }
+  .sd-share p { margin-bottom: 18px; }
+  .sd-share-link { gap: 10px; margin-bottom: 16px; }
+  .sd-share-link input { flex-basis: 100%; min-height: 48px; }
+  .sd-share-link .sd-btn { width: 100%; min-height: 48px; }
+  .sd-share-apps { gap: 10px; }
+  .sd-share-apps a { min-height: 44px; }
+  .sd-alerts, .sd-cta { padding: 22px 20px; }
+  .sd-alerts { margin-top: 32px; }
+  .sd-alerts-form { flex: 1 1 100%; min-width: 0; }
+  .sd-alerts-form select, .sd-alerts-form input[type=email] { flex-basis: 100%; max-width: 100%; }
 }
 
 /* Share panel shown right after a pool is created (?created=1) */
@@ -112,8 +124,6 @@ a { color: var(--green); }
 .sd-toast.on { opacity: 1; }
 
 /* League tracker page */
-.sd-nav .pd-nav-cta { margin-left: 0; }
-.sd-nav { align-items: center; }
 .st-block { margin-top: 40px; }
 .st-block h2 { font-size: 26px; font-weight: 800; font-stretch: 112%; margin: 0 0 12px; }
 .st-scores { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 20px; }
@@ -126,7 +136,6 @@ a { color: var(--green); }
 .st-table th { font-size: 13px; color: var(--muted); }
 .st-table .n { text-align: right; font-variant-numeric: tabular-nums; }
 .st-prose p { color: var(--ink-2); max-width: 760px; }
-@media (max-width: 640px) { .sd-nav a:not(.pd-nav-cta) { display: none; } }
 .sd-titlebar h1 { color: #fff; }
 
 /* Big call to action on the live tracker */

@@ -1,0 +1,23 @@
+/* PoolDraft site nav (templates/_nav.html). Self-contained: literal colours, no dependency on brand.css,
+   so the standalone pages (home, live tracker, pool standings) get the same nav as base.html pages. */
+.pd-nav { background: #0B1B2B; font-family: Archivo, system-ui, sans-serif; position: relative; z-index: 5; }
+.hp-header .pd-nav, .sd-header .pd-nav { background: transparent; } /* already inside a navy header */
+.pd-nav-inner { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.pd-nav-brand, .pd-nav-brand:hover, .pd-nav-brand:focus { color: #3DDC84; font-weight: 800; font-stretch: 112%; font-size: 22px; letter-spacing: -0.01em; text-decoration: none; }
+.pd-nav-menu { display: flex; align-items: center; gap: 24px; }
+.pd-nav-link { color: #C7D5E3; font-weight: 500; font-size: 15px; text-decoration: none; }
+.pd-nav-link:hover { color: #fff; text-decoration: none; }
+.pd-nav-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 10px;
+  background: #0B7D3E; color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; }
+.pd-nav-cta:hover { background: #075F2F; color: #fff; text-decoration: none; }
+.pd-nav-toggle { display: none; width: 44px; height: 44px; margin-right: -8px; border: 0; border-radius: 10px; background: none; color: #fff; cursor: pointer; align-items: center; justify-content: center; }
+.pd-nav-toggle:hover, .pd-nav-toggle[aria-expanded="true"] { background: #1B3550; }
+
+@media (max-width: 860px) {
+  .pd-nav-inner { padding: 10px 20px; }
+  .pd-nav-toggle { display: inline-flex; }
+  .pd-nav-menu { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 6px 0 10px; }
+  .pd-nav-menu.is-open { display: flex; }
+  .pd-nav-link { padding: 13px 2px; font-size: 17px; border-top: 1px solid #1B3550; }
+  .pd-nav-cta { min-height: 48px; margin-top: 12px; font-size: 16px; }
+}
