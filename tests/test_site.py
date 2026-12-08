@@ -23,24 +23,24 @@ def client():
 def test_legacy_hosts_redirect_to_pooldraft(client, host):
     r = client.get('/home?x=1', headers={'Host': host})
     assert r.status_code == 301
-    assert r.headers['Location'] == 'https://pooldraft.co/home?x=1'
+    assert r.headers['Location'] == 'https://pooldraft.co/?x=1'
 
 
 def test_canonical_host_is_served(client):
-    assert client.get('/home', headers={'Host': 'pooldraft.co'}).status_code == 200
+    assert client.get('/', headers={'Host': 'pooldraft.co'}).status_code == 200
 
 
 def test_robots_and_sitemap(client):
     robots = client.get('/robots.txt').get_data(as_text=True)
     assert 'Sitemap: https://pooldraft.co/sitemap.xml' in robots and 'Disallow: /game/' in robots
     sitemap = client.get('/sitemap.xml').get_data(as_text=True)
-    assert '<loc>https://pooldraft.co/home</loc>' in sitemap
+    assert '<loc>https://pooldraft.co/</loc>' in sitemap
 
 
 def test_analytics_tag_and_meta_on_pages(client):
-    html = client.get('/home').get_data(as_text=True)
+    html = client.get('/').get_data(as_text=True)
     assert 'G-01QFJ80D84' in html
-    assert '<link rel="canonical" href="https://pooldraft.co/home">' in html
+    assert '<link rel="canonical" href="https://pooldraft.co/">' in html
     assert 'favicon.svg' in html
 
 
@@ -96,3 +96,8 @@ def test_privacy_page_linked_and_in_sitemap(client):
     assert r.status_code == 200 and 'adssettings.google.com' in r.get_data(as_text=True)
     assert 'href="/privacy"' in client.get('/13-run-pool-sheet', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
     assert 'https://pooldraft.co/privacy<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_old_home_url_redirects_to_root(client):
+    r = client.get('/home?utm_source=x', headers={'Host': 'pooldraft.co'})
+    assert r.status_code == 301 and r.headers['Location'].endswith('/?utm_source=x')

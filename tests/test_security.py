@@ -121,7 +121,7 @@ def test_forgot_password_without_mail_is_honest(setup):
 
 def test_no_fake_social_proof(setup):
     c, _ = setup
-    assert '3,500' not in c.get('/home').get_data(as_text=True)
+    assert '3,500' not in c.get('/').get_data(as_text=True)
 
 
 def test_session_cookie_blocks_cross_site_posts():

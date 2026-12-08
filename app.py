@@ -120,9 +120,11 @@ login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 bcrypt = Bcrypt(app)
 
-@app.route('/')
-def index():
-    return redirect(url_for('home'))
+@app.route('/home')
+def home_legacy():
+    """The homepage used to live at /home. Send old links (and Google) to the root, keeping any query string."""
+    qs = request.query_string.decode()
+    return redirect('/' + (('?' + qs) if qs else ''), code=301)
 
 @app.errorhandler(404)
 def not_found_error(error):
@@ -381,7 +383,11 @@ def redirect_to_canonical_host():
     """Serve one site to Google: send every legacy host to pooldraft.co with a 301."""
     host = request.host.split(':')[0].lower()
     if host in LEGACY_HOSTS:
-        return redirect(f"https://{CANONICAL_HOST}{request.full_path.rstrip('?')}", code=301)
+        path = request.full_path.rstrip('?')
+        if path == '/home' or path.startswith('/home?'):
+            path = '/' + path[len('/home'):]  # one hop straight to the new homepage URL
+            path = path.replace('/?', '/?', 1)
+        return redirect(f"https://{CANONICAL_HOST}{path}", code=301)
 
 
 @app.context_processor
@@ -413,7 +419,7 @@ def robots_txt():
     return body, 200, {'Content-Type': 'text/plain'}
 
 
-SITEMAP_PATHS = ['/home', '/start', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
+SITEMAP_PATHS = ['/', '/start', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
                  '/13-run-pool-sheet', '/13-run-pool-history', '/privacy']
 
 
@@ -1194,7 +1200,7 @@ def start():
     return render_template('start.html')
 
 
-@app.route('/home')
+@app.route('/')
 def home():
     if current_user.is_authenticated:
         return redirect(url_for('dashboard'))
