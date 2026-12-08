@@ -951,11 +951,27 @@ def is_pool_owner(game):
 
 
 def wizard_config():
+    """Everything the setup flow's JavaScript needs (templates/create_game_new.html)."""
     teams = Team.query.all()
+    signed_in = current_user.is_authenticated
+    # A signed-out visitor who comes back from the Save step gets their draft back to edit.
+    draft = None
+    if not signed_in:
+        pending = pending_pool()
+        if pending:
+            try:
+                draft = json.loads(pending.payload)
+            except ValueError:
+                draft = None
     return teams, {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams],
                    'createGameUrl': url_for('create_game'),
-                   'creatorName': current_user.name if current_user.is_authenticated else 'You',
-                   'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
+                   'signedIn': signed_in,
+                   'creatorName': current_user.name if signed_in else 'You',
+                   # Signed-in organizers skip Save: the pool is created straight from the Players step.
+                   'steps': ['Pool', 'Players'] if signed_in else ['Pool', 'Players', 'Save'],
+                   'draft': draft,
+                   'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y'),
+                   'openingDayShort': OPENING_DAY.strftime('%b %-d')}
 
 
 def parse_pool_form(form):
@@ -1027,7 +1043,7 @@ def finalize_pending_pool(user):
 
 @app.route('/create_game', methods=['GET', 'POST'])
 def create_game():
-    """The pool wizard. Anyone can build a pool; signed-out visitors save it to an account at the end."""
+    """The setup flow (Pool -> Players -> Save). Anyone can build a pool; signed-out visitors save it to an account at the end."""
     if request.method == 'POST':
         data, error = parse_pool_form(request.form)
         if error:
@@ -1035,6 +1051,9 @@ def create_game():
             teams, config = wizard_config()
             return render_template('create_game_new.html', teams=teams, wizard_config=config)
         if not current_user.is_authenticated:
+            previous = pending_pool()  # they went back from Save and changed something: replace the draft
+            if previous:
+                db.session.delete(previous)
             pending = PendingPool(token=secrets.token_urlsafe(16), payload=json.dumps(data))
             db.session.add(pending)
             db.session.commit()
@@ -1065,10 +1084,12 @@ def save_pool():
     if not pending:
         return redirect(url_for('create_game'))
     data = json.loads(pending.payload)
-    team = Team.query.get(int(data['team_id']))
-    return render_template('save_pool.html', pool=data, player_count=len(data['players']) + 1,
-                           start=datetime.strptime(data['start_date'], '%Y-%m-%d'),
-                           team_name=ABBREV_TO_FULL.get(team.name, team.name) if team else '', now_date=datetime.now().date())
+    full_names = {str(t.id): ABBREV_TO_FULL.get(t.name, t.name) for t in Team.query.all()}
+    # Organizer first, then everyone else, as (name, team) for the summary card.
+    roster = [('You', full_names.get(str(data['team_id']), ''))]
+    roster += [(name, full_names.get(str(team_id), '')) for name, team_id in data['players']]
+    return render_template('save_pool.html', pool=data, player_count=len(roster), roster=roster,
+                           start=datetime.strptime(data['start_date'], '%Y-%m-%d'), now_date=datetime.now().date())
 
 
 @app.route('/game/<int:game_id>')

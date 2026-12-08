@@ -8,7 +8,7 @@
   --font-family: Archivo, system-ui, sans-serif;
 }
 body { font-family: Archivo, system-ui, sans-serif; color: var(--pd-ink); background: #fff; }
-h1, h2, h3, .wizard-title { font-family: Archivo, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.015em; color: var(--pd-ink); }
+h1, h2, h3 { font-family: Archivo, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.015em; color: var(--pd-ink); }
 h1 { font-stretch: 112%; }
 a { color: var(--pd-green); }
 a:hover { color: var(--pd-green-dark); }
@@ -25,10 +25,9 @@ a:hover { color: var(--pd-green-dark); }
 
 /* Bootstrap + legacy accents */
 .bg-primary { background-color: var(--pd-ink) !important; }
-.btn-primary, .wizard-btn-primary { background: var(--pd-green) !important; border-color: var(--pd-green) !important; color: #fff !important; font-weight: 700; }
-.btn-primary:hover, .wizard-btn-primary:hover { background: var(--pd-green-dark) !important; border-color: var(--pd-green-dark) !important; }
-.wizard-progress-fill { background: var(--pd-green) !important; }
-.wizard-input:focus, .wizard-select:focus, .form-control:focus { border-color: var(--pd-green) !important; box-shadow: 0 0 0 3px rgba(11,125,62,0.15) !important; }
+.btn-primary { background: var(--pd-green) !important; border-color: var(--pd-green) !important; color: #fff !important; font-weight: 700; }
+.btn-primary:hover { background: var(--pd-green-dark) !important; border-color: var(--pd-green-dark) !important; }
+.form-control:focus { border-color: var(--pd-green) !important; box-shadow: 0 0 0 3px rgba(11,125,62,0.15) !important; }
 
 /* Content pages (rules, history, teams, guide) */
 .content-page { max-width: 880px; padding-top: 40px; }
@@ -64,59 +63,78 @@ a:hover { color: var(--pd-green-dark); }
 .pd-footer-cta { display: inline-flex !important; background: var(--pd-green); color: #fff !important; padding: 10px 16px; border-radius: 10px; font-weight: 700; margin-top: 6px; }
 .pd-footer-fine { border-top: 1px solid #23405C; margin-top: 28px; padding-top: 20px; font-size: 13px; }
 
-/* Create-pool wizard: paste a list, random assignment */
-.wizard-paste { margin: 14px 0 6px; border: 1px dashed var(--pd-line); border-radius: 12px; padding: 12px 14px; background: var(--pd-ground); }
-.wizard-paste summary { cursor: pointer; font-weight: 700; color: var(--pd-green); }
-.wizard-paste textarea { width: 100%; margin-top: 10px; min-height: 110px; padding: 10px 12px; resize: vertical; }
-.wizard-paste-actions { margin-top: 8px; }
-.wizard-random { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; padding: 12px 14px; border-radius: 12px; background: #FFF8E1; border: 1px solid #F3DE9B; font-weight: 600; }
-.wizard-random[hidden] { display: none; }
-.wizard-row-team { min-height: 38px; padding: 4px 8px; font-size: 14px; max-width: 100%; }
-#wizard-players-error { display: block; margin-top: 6px; }
+/* ---- Setup flow: Pool -> Players -> Save (create_game_new.html, save_pool.html, _step_bar.html) ---- */
+.sf { max-width: 520px; margin: 0 auto; padding: 36px 20px 56px; text-align: left; }
+.sf-bar { margin-bottom: 22px; }
+.sf-bar-segs { display: flex; gap: 6px; }
+.sf-bar-seg { flex: 1; height: 6px; border-radius: 3px; background: var(--pd-line); transition: background .2s; }
+.sf-bar-seg.is-done { background: var(--pd-green); }
+.sf-bar-label { margin: 8px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pd-muted); }
+.sf-title { font-size: 1.9rem; line-height: 1.1; margin: 0 0 18px; }
+.sf-lede { color: var(--pd-ink-2); margin: -8px 0 18px; }
+.sf-field { margin-bottom: 18px; }
+.sf label, .sf-label { display: block; font-weight: 700; font-size: 14px; margin: 0 0 6px; color: var(--pd-ink); }
+.sf-input { display: block; width: 100%; min-height: 50px; border: 1.5px solid #D5DEE7; border-radius: 12px; padding: 0 14px; background: #fff;
+  font: 500 16px Archivo, system-ui, sans-serif; color: var(--pd-ink); }
+.sf-input::placeholder { color: #8796A5; }
+.sf-input:focus, .sf-row-team:focus { outline: none; border-color: var(--pd-green); box-shadow: 0 0 0 4px rgba(11,125,62,0.14); }
+.sf-input.has-error { border-color: #C0362C; }
+.sf-input[hidden] { display: none; }
+.sf-date { margin-top: 10px; max-width: 220px; }
+.sf-names { padding: 12px 14px; line-height: 1.5; min-height: 116px; resize: vertical; }
+.sf-hint { font-size: 14px; color: var(--pd-muted); margin: 8px 0 0; }
+.sf-error { font-size: 14px; color: #C0362C; margin: 6px 0 0; }
+.sf-error:empty { display: none; }
+.sf-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.sf-pill { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #D5DEE7; background: #fff; cursor: pointer;
+  font: 700 14px Archivo, system-ui, sans-serif; color: var(--pd-ink); }
+.sf-pill:hover { border-color: var(--pd-green); }
+.sf-pill:focus-visible, .sf-redraw:focus-visible, .sf-back:focus-visible { outline: 3px solid rgba(11,125,62,0.35); outline-offset: 2px; }
+.sf-pill.is-selected { border-color: var(--pd-green); background: #E3F4EA; color: var(--pd-green-dark); }
+.sf-actions { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+.sf-primary { flex: 1; min-height: 52px; }
+.sf-primary:disabled { opacity: .6; cursor: default; }
+.sf-back { border: 0; background: none; min-height: 44px; padding: 0 4px; font: 600 15px Archivo, system-ui, sans-serif; color: var(--pd-muted); cursor: pointer; }
+.sf-back:hover { color: var(--pd-ink); }
 
-/* ---- Create-pool wizard: new look, no page scroll ---- */
-.create-game-wizard { min-height: 0 !important; padding-top: 56px !important; padding-bottom: 40px !important; max-width: 620px !important; }
-.wizard-input, .wizard-select, .wizard-row-team, .wizard-paste textarea {
-  font-family: Archivo, system-ui, sans-serif !important; font-size: 17px !important; color: var(--pd-ink) !important;
-  border: 1.5px solid #D5DEE7 !important; border-radius: 12px !important; background-color: #fff !important; min-height: 54px;
+/* Roster: one row per player, team on the right. In the wizard the team is a <select> (tap to swap). */
+.sf-roster-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 8px; font-size: 14px; font-weight: 600; color: var(--pd-muted); }
+.sf-redraw { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #D5DEE7; background: #fff;
+  font: 700 14px Archivo, system-ui, sans-serif; color: var(--pd-ink); cursor: pointer; white-space: nowrap; }
+.sf-redraw:hover { border-color: var(--pd-green); color: var(--pd-green-dark); }
+.sf-roster { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sf-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 10px; min-height: 48px; padding: 2px 4px 2px 14px;
+  border: 1px solid var(--pd-line); border-radius: 12px; background: #fff; }
+.sf-row.is-you { background: #F3FAF6; border-color: #B9E2C9; }
+.sf-row-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-row-name em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--pd-green); background: #E3F4EA; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+.sf-row-team { width: 100%; min-height: 44px; border: 1.5px solid transparent; border-radius: 9px; padding: 0 30px 0 10px; cursor: pointer;
+  font: 500 15px Archivo, system-ui, sans-serif; color: var(--pd-ink-2); text-align: right; text-align-last: right; text-overflow: ellipsis;
+  -webkit-appearance: none; appearance: none; background: transparent no-repeat right 10px center
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235A6B7C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+.sf-row-team:hover { border-color: #D5DEE7; }
+.sf-row-teamname { color: var(--pd-ink-2); font-size: 15px; text-align: right; padding-right: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Save step */
+.sf-summary { border: 1px solid var(--pd-line); border-radius: 16px; padding: 14px; background: var(--pd-ground); margin-bottom: 20px; }
+.sf-summary-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0 2px 10px; }
+.sf-summary-pool { font-weight: 800; font-size: 18px; overflow-wrap: anywhere; }
+.sf-summary-meta { color: var(--pd-muted); font-size: 14px; margin-top: 2px; }
+.sf-edit { flex: none; font-weight: 700; font-size: 14px; padding: 10px 4px; margin: -8px 0; }
+.sf-more { margin: 8px 2px 0; font-size: 14px; color: var(--pd-muted); }
+.sf-google { width: 100%; min-height: 52px; border-width: 1.5px; border-color: #D5DEE7; }
+.sf-or { display: flex; align-items: center; gap: 12px; color: var(--pd-muted); font-size: 14px; margin: 18px 0 14px; }
+.sf-or::before, .sf-or::after { content: ""; flex: 1; height: 1px; background: var(--pd-line); }
+.sf-form label { margin-top: 12px; }
+.sf-form .sf-primary { width: 100%; margin-top: 18px; }
+.sf-login { text-align: center; font-size: 14px; margin: 16px 0 0; color: var(--pd-muted); }
+@media (max-width: 420px) {
+  .sf { padding: 24px 16px 40px; } .sf-title { font-size: 1.6rem; }
+  /* Long team names (Arizona Diamondbacks) need the room more than the player's name does. */
+  .sf-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); padding-left: 12px; gap: 6px; }
+  .sf-row-team { font-size: 14px; padding: 0 26px 0 4px; background-position: right 8px center; }
+  .sf-row-teamname { font-size: 14px; }
 }
-.wizard-input::placeholder, .wizard-paste textarea::placeholder { color: #8796A5; }
-.wizard-input:hover, .wizard-select:hover { border-color: #AFC0CF !important; }
-.wizard-input:focus, .wizard-select:focus, .wizard-paste textarea:focus, .wizard-row-team:focus {
-  outline: none; border-color: var(--pd-green) !important; box-shadow: 0 0 0 4px rgba(11,125,62,0.14) !important;
-}
-.wizard-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230B1B2B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 16px center !important; }
-.wizard-helper { font-size: 16px; color: var(--pd-muted) !important; }
-.wizard-choice-btn { font-family: Archivo, system-ui, sans-serif !important; border: 1.5px solid #D5DEE7 !important; border-radius: 14px !important; color: var(--pd-ink) !important; }
-.wizard-choice-btn:hover { border-color: var(--pd-green) !important; background: #F3FAF6 !important; }
-.wizard-choice-btn.selected { border: 2px solid var(--pd-green) !important; background: #E3F4EA !important; color: var(--pd-green-dark) !important; }
-.wizard-btn { font-family: Archivo, system-ui, sans-serif !important; border-radius: 12px !important; }
-.wizard-btn-secondary { border: 1.5px solid #D5DEE7 !important; color: var(--pd-ink) !important; background: #fff !important; font-weight: 700 !important; }
-.wizard-btn-secondary:hover { border-color: var(--pd-green) !important; color: var(--pd-green-dark) !important; }
-.wizard-btn-link { color: var(--pd-muted) !important; }
-
-/* Roster */
-.wizard-roster-builder, .wizard-paste, .wizard-random { width: 100%; max-width: 560px !important; box-sizing: border-box; }
-.wizard-roster-builder { border: 1.5px solid #D5DEE7 !important; border-radius: 16px !important; }
-.wizard-roster-header { background: var(--pd-ground) !important; color: var(--pd-muted) !important; }
-.wizard-roster-row { background: #fff !important; border: 1px solid var(--pd-line) !important; border-radius: 12px !important; }
-.wizard-roster-row-creator { background: #F3FAF6 !important; border-color: #B9E2C9 !important; }
-.wizard-roster-row-team { color: var(--pd-ink-2) !important; }
-.wizard-paste { margin: 0 auto 12px !important; background: #fff !important; border: 1.5px dashed #C9D6E2 !important; border-radius: 16px !important; padding: 14px 16px !important; text-align: left; }
-.wizard-paste[open] { border-style: solid !important; }
-.wizard-paste summary { list-style: none; display: flex; align-items: center; gap: 8px; }
-.wizard-paste summary::-webkit-details-marker { display: none; }
-.wizard-paste summary::before { content: "+"; display: inline-flex; width: 22px; height: 22px; border-radius: 6px; background: #E3F4EA; color: var(--pd-green); align-items: center; justify-content: center; font-weight: 800; }
-.wizard-paste[open] summary::before { content: "−"; }
-.wizard-paste textarea { min-height: 120px !important; padding: 12px 14px !important; line-height: 1.5; }
-.wizard-paste-actions { text-align: left; }
-.wizard-random { margin: 0 auto 12px !important; background: #FFF8E1 !important; }
-
-/* Start date quick picks */
-.wizard-date-picks { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px 0 16px; }
-.wizard-date-pick { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #D5DEE7; background: #fff; font: 600 14px Archivo, system-ui, sans-serif; color: var(--pd-ink); cursor: pointer; }
-.wizard-date-pick:hover { border-color: var(--pd-green); }
-.wizard-date-pick.selected { border-color: var(--pd-green); background: #E3F4EA; color: var(--pd-green-dark); }
 
 /* "Building your pool" screen */
 .pd-loading { background: var(--pd-ink) !important; }
@@ -201,13 +219,6 @@ a:hover { color: var(--pd-green-dark); }
   .pe-add { grid-template-columns: 1fr; }
 }
 
-/* Save-your-pool step */
-.sv-badge { display: inline-block; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px; background: #E3F4EA; color: var(--pd-green-dark); font-weight: 700; font-size: 13px; }
-.sv-summary { border: 1px solid var(--pd-line); border-radius: 14px; padding: 14px 18px; background: var(--pd-ground); margin-bottom: 18px; }
-.sv-pool { font-weight: 800; font-size: 19px; }
-.sv-meta { color: var(--pd-muted); font-size: 14px; margin-top: 2px; }
-.sv-gets { list-style: none; padding: 0; margin: 0; }
-.sv-gets li { position: relative; padding-left: 26px; margin-bottom: 10px; color: var(--pd-ink-2); }
-.sv-gets li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--pd-green); font-weight: 800; }
+/* Unsaved-draft reminder bar (_unsaved_bar.html) */
 .pd-unsaved { display: flex; justify-content: center; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding: 10px 16px; background: #FFF3C4; color: #5B4500; font: 500 15px Archivo, system-ui, sans-serif; text-align: center; }
 .pd-unsaved a { color: #5B4500; font-weight: 800; text-decoration: underline; }

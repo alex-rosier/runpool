@@ -47,7 +47,7 @@ Alex's time.
 
 ## 5. Current state (Dec 2026)
 
-Live on pooldraft.co: homepage, create wizard (6 steps), save-pool sign-up (Google or email+password), standings
+Live on pooldraft.co: homepage, setup flow (3 steps: Pool, Players, Save), save-pool sign-up (Google or email+password), standings
 pages with share panel, team email alerts, "start your own pool" card, pool edit page, dashboard, live league
 tracker (/13-run-pool-standings-today), rules, how-to, history (Retrosheet 2000–2025), 30 team odds pages,
 printable sheet, privacy page, password reset (Resend email), GA4 events, sitemap/robots/ads.txt.
@@ -57,10 +57,10 @@ Off-season now; MLB Opening Day 2027 = March 25 (OPENING_DAY constant in app.py;
 ## 6. Priorities (do in order; tick off here when done)
 
 Before Opening Day (Mar 25, 2027):
-1. [ ] Shorter setup flow — "Option B": 3 steps with a step bar (1 Pool: name + start date defaulting to Opening
-   Day · 2 Players: paste names, teams drawn at random instantly, tap to swap, "Draw again" · 3 Save: Google or
-   email). Mockups: design canvas page "Onboarding options". The current wizard step 4 copy is "Add more people to
-   your pool now?" / "Yes, add more" / "No, not now".
+1. [x] Shorter setup flow — "Option B": 3 steps with a step bar (1 Pool: name + start date defaulting to Opening
+   Day · 2 Players: paste names, teams drawn at random instantly, tap to swap, "Draw Again" · 3 Save: Google or
+   email). Shipped 2026-12-08. Signed-in organizers see 2 steps (no Save). Note: the canvas mockup labelled
+   "Option B" is a 2-step, one-screen version; what shipped is the 3-step flow described here, in that mockup's style.
 2. [ ] Email-only sign-in link (magic link) as the email option on Save, instead of a password.
 3. [ ] House rules text box on the pool edit page, shown on standings.
 4. [ ] Tool/SEO pages: random MLB team picker, 13 run pool name ideas, "13 run pool app" honest comparison,

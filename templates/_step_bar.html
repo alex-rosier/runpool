@@ -1,0 +1,8 @@
+{# Setup-flow step bar. Used by the wizard (create_game_new.html) and the Save step (save_pool.html).
+   Set `sf_steps` (list of labels) and `sf_current` (1-based) before including. The wizard's JS updates it as you move. #}
+<div class="sf-bar" id="sf-bar" role="group" aria-label="Setup progress">
+  <div class="sf-bar-segs" aria-hidden="true">
+    {% for label in sf_steps %}<span class="sf-bar-seg{% if loop.index <= sf_current %} is-done{% endif %}"></span>{% endfor %}
+  </div>
+  <p class="sf-bar-label" id="sf-bar-label">Step {{ sf_current }} of {{ sf_steps|length }} · {{ sf_steps[sf_current - 1] }}</p>
+</div>
