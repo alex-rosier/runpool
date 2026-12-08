@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Team alerts | PoolDraft{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="pd-auth">
+  <div class="pd-auth-card">
+    {% if state == 'confirmed' %}
+      <h1>You're set.</h1>
+      <p class="pd-auth-sub">We'll email you each time the {{ team_name }} hit a new number in {{ game.pool_name }}, and once when the pool ends.</p>
+      <a class="pd-btn pd-btn-green pd-auth-submit" href="{{ url_for('view_scorecard', game_token=game.token) }}">See the Standings</a>
+      <p class="pd-auth-note">Every email has a link to stop them.</p>
+    {% elif state == 'stopped' %}
+      <h1>Alerts stopped.</h1>
+      <p class="pd-auth-sub">You won't get more emails about the {{ team_name }} in {{ game.pool_name }}.</p>
+      <a class="pd-btn pd-btn-green pd-auth-submit" href="{{ url_for('view_scorecard', game_token=game.token) }}">See the Standings</a>
+    {% else %}
+      <h1>Stop these alerts?</h1>
+      <p class="pd-auth-sub">No more emails about the {{ team_name }} in {{ game.pool_name }}.</p>
+      <form method="post" action="{{ url_for('stop_alert', token=token) }}">
+        <button type="submit" class="pd-btn pd-btn-green pd-auth-submit">Stop Alerts</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -111,14 +111,46 @@
   </div>
   <p class="sd-rules">Sorted by numbers hit, then fewest games played. Final scores only; runs over 13 don't count. <a href="{{ url_for('rules_page') }}">Full rules</a></p>
 
-  {% if show_ads %}<div class="sd-ad sd-ad-bottom" aria-label="Advertisement"></div>{% endif %}
+  {% if alerts_on and rows and not winner %}
+  <section class="sd-alerts" id="alerts" aria-labelledby="sd-alerts-h">
+    <div class="sd-alerts-copy">
+      <h2 id="sd-alerts-h">Get an email when your team hits a number</h2>
+      <p>One email per new number, plus one when the pool ends. Stop anytime.</p>
+    </div>
+    {% if alert_status == 'sent' %}
+      <p class="sd-alerts-msg is-ok" role="status">Check your inbox and tap the link to confirm. Alerts start after that.</p>
+    {% elif alert_status == 'exists' %}
+      <p class="sd-alerts-msg is-ok" role="status">You're already getting alerts for that team.</p>
+    {% else %}
+      {% if alert_status == 'invalid' %}<p class="sd-alerts-msg is-err" role="alert">Pick your name and enter a valid email.</p>
+      {% elif alert_status == 'unavailable' %}<p class="sd-alerts-msg is-err" role="alert">Email alerts aren't available right now. Try again later.</p>
+      {% elif alert_status == 'full' %}<p class="sd-alerts-msg is-err" role="alert">This pool has reached its alert limit.</p>{% endif %}
+      <form class="sd-alerts-form" method="post" action="{{ url_for('subscribe_alert', game_token=game.token) }}" onsubmit="if (window.gtag) gtag('event', 'alert_signup');">
+        <label class="sd-sr" for="sd-alert-player">Your team</label>
+        <select id="sd-alert-player" name="player_id" required>
+          <option value="">Pick your name</option>
+          {% for r in rows|sort(attribute='name') %}<option value="{{ r.player_id }}">{{ r.name }} · {{ r.team }}</option>{% endfor %}
+        </select>
+        <label class="sd-sr" for="sd-alert-email">Email</label>
+        <input id="sd-alert-email" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+        <input class="sd-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="sd-btn sd-btn-green">Email Me Updates</button>
+      </form>
+    {% endif %}
+  </section>
+  {% endif %}
 
   {% if not is_owner %}
   <section class="sd-cta">
-    <p><strong>Want a pool like this for your office, family or league?</strong> It's free, takes two minutes, and scores itself all season.</p>
-    <a class="sd-btn sd-btn-green" href="{{ url_for('home', utm_source='pool_standings', utm_medium='referral') }}">Start Your Own Pool</a>
+    <div>
+      <h2>Run a pool like this for your own group</h2>
+      <p>Free for up to 30 players. Takes a minute to set up, and the scores update themselves all season.</p>
+    </div>
+    <a class="sd-btn sd-btn-green" href="{{ url_for('start', utm_source='pool_standings', utm_medium='referral') }}" onclick="if (window.gtag) gtag('event', 'start_pool_click', {location: 'standings'});">Start Your Own Pool</a>
   </section>
   {% endif %}
+
+  {% if show_ads %}<div class="sd-ad sd-ad-bottom" aria-label="Advertisement"></div>{% endif %}
 </main>
 
 <div class="sd-toast" id="sd-toast" role="status" aria-live="polite"></div>

@@ -15,6 +15,7 @@ from flask_login import LoginManager, UserMixin, login_user, login_required, log
 from flask_bcrypt import Bcrypt
 from datetime import datetime, date, timedelta
 import secrets
+import re
 import threading
 import pdp
 import json
@@ -336,6 +337,22 @@ class PendingPool(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     token = db.Column(db.String(40), unique=True, nullable=False, index=True)
     payload = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class TeamAlert(db.Model):
+    """A player's email alert for their team in one pool: one email per new number, one when the pool ends."""
+    __tablename__ = 'team_alert'
+    id = db.Column(db.Integer, primary_key=True)
+    game_id = db.Column(db.Integer, db.ForeignKey('game.id'), nullable=False, index=True)
+    player_id = db.Column(db.Integer, db.ForeignKey('player.id'), nullable=False)
+    team_id = db.Column(db.Integer, db.ForeignKey('team.id'), nullable=False)
+    email = db.Column(db.String(254), nullable=False)
+    token = db.Column(db.String(40), unique=True, nullable=False, index=True)
+    confirmed = db.Column(db.Boolean, nullable=False, default=False)
+    active = db.Column(db.Boolean, nullable=False, default=True)
+    notified = db.Column(db.Text, nullable=False, default='')  # numbers already emailed about, "0,3,7"
+    done = db.Column(db.Boolean, nullable=False, default=False)  # final "pool is over" email sent
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
@@ -1149,7 +1166,8 @@ def view_scorecard(game_token):
     return render_template('scorecard.html', game=game, rows=rows, latest_date=latest_date, winner=winner,
                            started=started, day_number=day_number, any_new=any_new, headline=headline,
                            just_created=bool(request.args.get('created')) and is_owner,
-                           is_owner=is_owner, show_ads=bool(os.getenv('ADS_ENABLED')))
+                           is_owner=is_owner, show_ads=bool(os.getenv('ADS_ENABLED')),
+                           alerts_on=mail_configured(), alert_status=request.args.get('alert'))
 
 
 OG_FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'fonts')
@@ -1569,6 +1587,7 @@ def delete_player(game_id, player_id):
         return render_template('404.html'), 404
     player = Player.query.get_or_404(player_id)
     if player.game_id == game_id:
+        TeamAlert.query.filter_by(player_id=player.id).delete()
         db.session.delete(player)
         db.session.commit()
     return redirect(url_for('view_game', game_id=game_id))
@@ -1580,6 +1599,9 @@ def delete_game(game_id):
     if not is_pool_owner(game):
         return render_template('404.html'), 404
 
+    TeamAlert.query.filter_by(game_id=game.id).delete()
+    game.winner_player_id = None
+    db.session.flush()
     # Delete all players associated with the game
     Player.query.filter_by(game_id=game.id).delete()
     GameScore.query.filter_by(game_id=game.id).delete()
@@ -1593,6 +1615,166 @@ def delete_game(game_id):
 
 
 import hmac
+
+
+# ---- Team alerts: players follow their team and get one email per new number ----
+
+ALERT_EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+MAX_ALERTS_PER_POOL = 200
+
+
+def site_link(endpoint, **values):
+    """Absolute https link on the canonical host (emails go out from cron calls on any host)."""
+    from flask import has_request_context
+    if has_request_context():
+        return f"https://{CANONICAL_HOST}{url_for(endpoint, **values)}"
+    with app.test_request_context():  # background jobs have no request to build links from
+        return f"https://{CANONICAL_HOST}{url_for(endpoint, **values)}"
+
+
+def team_hits(game, team_id):
+    """Numbers 0-13 the team has hit in this pool (same rule as the standings page)."""
+    start = game.start_date.date() if isinstance(game.start_date, datetime) else game.start_date
+    return {gs.score for gs in GameScore.query.filter_by(game_id=game.id, team_id=team_id).all()
+            if 0 <= gs.score <= 13 and (start is None or gs.date >= start)}
+
+
+def _numbers(text_value):
+    return {int(x) for x in (text_value or '').split(',') if x.strip().isdigit()}
+
+
+def _alert_player_name(alert):
+    p = Player.query.get(alert.player_id)
+    if p and p.user:
+        return p.user.name
+    if p and p.non_registered_player:
+        return p.non_registered_player.name
+    return 'Your'
+
+
+def _send_alert_email(alert, subject, lines):
+    stop = site_link('stop_alert', token=alert.token)
+    msg = Message(subject, recipients=[alert.email],
+                  extra_headers={'List-Unsubscribe': f'<{stop}>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'})
+    msg.body = '\n'.join(lines + ['', '--', 'You asked PoolDraft for these alerts. Stop them: ' + stop])
+    mail.send(msg)
+
+
+def send_team_alerts():
+    """Email every confirmed follower about numbers their team hit since the last email, and once when the pool
+    ends. Safe to run every cron tick: an alert only records numbers after its email actually sends."""
+    if not mail_configured():
+        return 0
+    sent = 0
+    alerts = TeamAlert.query.filter_by(confirmed=True, active=True, done=False).all()
+    for alert in alerts:
+        game = Game.query.get(alert.game_id)
+        team = Team.query.get(alert.team_id)
+        if not game or not team:
+            continue
+        team_name = ABBREV_TO_FULL.get(team.name, team.name)
+        standings = site_link('view_scorecard', game_token=game.token)
+        hits = team_hits(game, alert.team_id)
+        new = sorted(hits - _numbers(alert.notified))
+        try:
+            if new:
+                missing = [n for n in range(14) if n not in hits]
+                nums = ', '.join(str(n) for n in new)
+                if not missing:
+                    subject = f"{team_name} hit all 14 numbers!"
+                else:
+                    subject = f"{team_name} hit {nums} · {len(hits)} of 14"
+                lines = [f"{team_name} just hit {nums} in {game.pool_name}.",
+                         f"That's {len(hits)} of 14 numbers." + (f" Still needs: {', '.join(map(str, missing))}." if missing else ''),
+                         '', f"See the standings: {standings}"]
+                _send_alert_email(alert, subject, lines)
+                alert.notified = ','.join(str(n) for n in sorted(hits))
+                sent += 1
+            if game.status == 'completed':
+                winner = Player.query.get(game.winner_player_id) if game.winner_player_id else None
+                wname = (winner.user.name if winner and winner.user else
+                         winner.non_registered_player.name if winner and winner.non_registered_player else None)
+                wteam = ABBREV_TO_FULL.get(Team.query.get(game.winner_team_id).name, '') if game.winner_team_id else ''
+                if game.winner_team_id != alert.team_id:
+                    line = f"{game.pool_name} is over: {wname or 'the winner'} won with the {wteam}." if wteam else f"{game.pool_name} is over."
+                    _send_alert_email(alert, f"{game.pool_name} is over", [line, '', f"Final standings: {standings}",
+                                      '', 'Start the next one free: ' + site_link('start')])
+                    sent += 1
+                alert.done = True
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            print(f"Team alert {alert.id} failed: {e}")
+    return sent
+
+
+@app.route('/game/<string:game_token>/alerts', methods=['POST'])
+def subscribe_alert(game_token):
+    game = Game.query.filter_by(token=game_token).first_or_404()
+    back = lambda status: redirect(url_for('view_scorecard', game_token=game.token, alert=status) + '#alerts')
+    if request.form.get('website'):  # honeypot: people never see this field
+        return back('sent')
+    email = (request.form.get('email') or '').strip()[:254]
+    try:
+        player = Player.query.get(int(request.form.get('player_id') or 0))
+    except ValueError:
+        player = None
+    if not player or player.game_id != game.id or not ALERT_EMAIL_RE.match(email):
+        return back('invalid')
+    if not mail_configured():
+        return back('unavailable')
+    alert = TeamAlert.query.filter(TeamAlert.player_id == player.id,
+                                   db.func.lower(TeamAlert.email) == email.lower()).first()
+    if alert and alert.confirmed and alert.active:
+        return back('exists')
+    if not alert:
+        if TeamAlert.query.filter_by(game_id=game.id).count() >= MAX_ALERTS_PER_POOL:
+            return back('full')
+        alert = TeamAlert(game_id=game.id, player_id=player.id, team_id=player.team_id, email=email,
+                          token=secrets.token_urlsafe(24))
+        db.session.add(alert)
+    alert.active = True
+    db.session.commit()
+    team_name = ABBREV_TO_FULL.get(player.team.name, player.team.name)
+    try:
+        msg = Message(f"Confirm alerts for the {team_name}", recipients=[email])
+        msg.body = (f"Someone (hopefully you) asked for email alerts about the {team_name} in {game.pool_name} on PoolDraft.\n\n"
+                    f"Confirm here: {site_link('confirm_alert', token=alert.token)}\n\n"
+                    "You'll get one email each time your team hits a new number, and one when the pool ends. "
+                    "If you didn't ask for this, ignore this email and nothing will be sent.")
+        mail.send(msg)
+    except Exception as e:
+        print(f"Alert confirmation email failed: {e}")
+        return back('unavailable')
+    return back('sent')
+
+
+@app.route('/alerts/confirm/<token>')
+def confirm_alert(token):
+    alert = TeamAlert.query.filter_by(token=token).first_or_404()
+    game = Game.query.get_or_404(alert.game_id)
+    if not alert.confirmed:
+        alert.confirmed = True
+        alert.notified = ','.join(str(n) for n in sorted(team_hits(game, alert.team_id)))  # only news from now on
+    alert.active = True
+    db.session.commit()
+    team = Team.query.get(alert.team_id)
+    return render_template('alert_status.html', game=game, team_name=ABBREV_TO_FULL.get(team.name, team.name),
+                           state='confirmed', token=token)
+
+
+@app.route('/alerts/stop/<token>', methods=['GET', 'POST'])
+def stop_alert(token):
+    alert = TeamAlert.query.filter_by(token=token).first_or_404()
+    game = Game.query.get_or_404(alert.game_id)
+    team = Team.query.get(alert.team_id)
+    state = 'ask'
+    if request.method == 'POST':  # the button below, or a mail app's one-click unsubscribe
+        alert.active = False
+        db.session.commit()
+        state = 'stopped'
+    return render_template('alert_status.html', game=game, team_name=ABBREV_TO_FULL.get(team.name, team.name),
+                           state=state, token=token)
 
 
 @app.route('/cron/update-scores', methods=['GET', 'POST'])
@@ -2091,6 +2273,11 @@ def run_score_update_pipeline(max_backfill_days=30):
             results['errors'].append(f"Failed to commit completions: {str(e)}")
 
     results['games_completed'] = completed_count
+    try:
+        results['alerts_sent'] = send_team_alerts()
+    except Exception as e:
+        db.session.rollback()
+        results['errors'].append(f"Team alerts: {str(e)}")
     return results
 
 
