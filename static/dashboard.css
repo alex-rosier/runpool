@@ -81,6 +81,8 @@
 }
 
 .dash-game-card {
+    position: relative;
+    cursor: pointer;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
@@ -91,7 +93,19 @@
 
 .dash-game-card:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: #B9C7D4;
 }
+
+/* The whole card opens the pool: the link's hit area covers the card */
+.dash-game-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+.dash-game-link:focus-visible { outline: none; }
+.dash-game-card:focus-within { outline: 3px solid rgba(11, 125, 62, 0.35); outline-offset: 2px; }
+.dash-game-card:hover .dash-game-link { color: var(--color-primary-hover); }
 
 .dash-game-top {
     display: flex;

@@ -88,7 +88,7 @@ function confirmRemove(action, name) {
 }
 function copyPoolLink(btn) {
   var url = {{ link|tojson }};
-  var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy Link'; }, 1600); };
+  var done = function () { btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = 'Copy Link'; }, 1600); };
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done); else { window.prompt('Copy this link', url); }
 }
 </script>

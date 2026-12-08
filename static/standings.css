@@ -69,8 +69,6 @@ a { color: var(--green); }
 .sd-rules { font-size: 14px; color: var(--muted); margin: 8px 4px 0; }
 .sd-cta { margin-top: 32px; text-align: center; }
 .sd-cta p { margin: 0 0 12px; color: var(--ink-2); }
-.sd-classic { text-align: center; font-size: 13px; margin-top: 24px; }
-.sd-classic a { color: var(--muted); }
 
 @media (max-width: 1060px) {
   .sd-row { grid-template-columns: 40px minmax(100px, 1fr) minmax(120px, 1fr) 40px auto 56px; gap: 10px; }

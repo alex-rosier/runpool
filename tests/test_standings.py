@@ -1,4 +1,4 @@
-"""Standings page: order, ties, new-last-night marks, winner banner, classic view."""
+"""Standings page: order, ties, new-last-night marks, winner banner; no classic view."""
 import os, json
 from datetime import datetime, date
 
@@ -80,13 +80,13 @@ def test_tie_rank_label(pool):
     assert 'T-1' in html
 
 
-def test_page_renders_without_print_and_with_classic_link(pool):
+def test_page_renders_without_print_or_classic_link(pool):
     _, token = pool
     c = app.test_client()
     html = c.get(f'/game/{token}/scorecard').get_data(as_text=True)
-    assert 'Office' in html and 'window.print' not in html and 'Classic view' in html and 'Archivo' in html
+    assert 'Office' in html and 'window.print' not in html and 'Classic view' not in html and 'Archivo' in html
     assert 'sd-ad' not in html  # ads hidden until ADS_ENABLED
-    assert c.get(f'/game/{token}/scorecard?classic=1').status_code == 200
+    assert 'Classic view' not in c.get(f'/game/{token}/scorecard?classic=1').get_data(as_text=True)
 
 
 def test_winner_banner(pool):

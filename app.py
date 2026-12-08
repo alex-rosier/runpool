@@ -1084,8 +1084,6 @@ def build_standings(game):
 @app.route('/game/<string:game_token>/scorecard')
 def view_scorecard(game_token):
     game = Game.query.filter_by(token=game_token).first_or_404()
-    if request.args.get('classic'):
-        return view_scorecard_classic(game)
     rows, latest_date = build_standings(game)
     winner = None
     if game.status == 'completed' and game.winner_player_id:
@@ -1189,20 +1187,6 @@ def standings_headline(game, rows):
         return f"{len(lead)} players tied for the lead with {r['count']} of 14 numbers."
     need = ', '.join(str(n) for n in r['missing'])
     return f"{r['name']} ({r['team']}) leads with {r['count']} of 14" + (f", needs {need}." if need else ".")
-
-
-def view_scorecard_classic(game):
-    teams = Team.query.all()
-    players = Player.query.filter_by(game_id=game.id).all()
-    for player in players:
-        if player.user_id is None and player.non_registered_player_id is not None:
-            player.score = player.non_registered_player.score
-    team_run_totals = {}
-    for team in teams:
-        run_totals = db.session.query(TeamGameRunTotal.run_total).filter_by(team_id=team.id, game_id=game.id).all()
-        team_run_totals[team.id] = [t[0] for t in run_totals]
-    return render_template('scorecard_classic.html', game=game, teams=teams, players=players,
-                           team_run_totals=team_run_totals, is_owner=is_pool_owner(game))
 
 
 @app.route('/game/<int:game_id>/add_player', methods=['POST'])

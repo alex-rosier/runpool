@@ -224,3 +224,28 @@ a { color: var(--green); }
 .hp-oddslist strong small { display: block; color: #7F95AB; font-size: 11px; font-weight: 600; }
 @media (max-width: 860px) { .hp-oddsband-inner { grid-template-columns: 1fr; gap: 28px; } .hp-oddsband h2 { font-size: 30px; } }
 .hp-card-link .hp-link { color: var(--green); }
+
+/* Testimonial: its own band under the hero */
+.hp-quote-band { background: #fff; border-bottom: 1px solid #E2E8EF; }
+.hp-quote-band .hp-wrap { padding-top: 64px; padding-bottom: 64px; }
+.hp-quote-band .hp-quote { display: block; max-width: 760px; margin: 0 auto; text-align: center; }
+.hp-quote-band blockquote { margin: 0; color: var(--ink); font-size: 26px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }
+.hp-quote-band figcaption { margin-top: 20px; display: inline-flex; align-items: center; gap: 12px; color: var(--ink-2); font-size: 15px; font-weight: 700; }
+@media (max-width: 720px) {
+  .hp-quote-band .hp-wrap { padding-top: 48px; padding-bottom: 48px; }
+  .hp-quote-band blockquote { font-size: 20px; }
+}
+
+/* Mobile: calmer hero. More room under the nav, no duplicate CTA in the bar (the hero button sits right below). */
+@media (max-width: 720px) {
+  .hp-topbar { padding-top: 16px; padding-bottom: 16px; }
+  .hp-hero { padding-top: 36px; }
+  .hp-header .hp-nav .pd-nav-cta { display: none; }
+  .hp-kicker { margin-bottom: 16px; font-size: 13px; }
+  .hp-fine { font-size: 13px; line-height: 1.6; }
+}
+
+/* Final CTA: more breathing room */
+.hp-final { padding-top: 120px; padding-bottom: 128px; }
+.hp-final p { margin-bottom: 36px; }
+@media (max-width: 720px) { .hp-final { padding-top: 80px; padding-bottom: 96px; } }
