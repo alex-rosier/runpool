@@ -312,6 +312,14 @@ class TeamGameRunTotal(db.Model):
 
 
 
+class PendingPool(db.Model):
+    """A pool built by a signed-out visitor, waiting for them to sign up or log in to save it."""
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(40), unique=True, nullable=False, index=True)
+    payload = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
 class LeagueScore(db.Model):
     """One row per team per final regular-season MLB game, for the public tracker."""
     __tablename__ = 'league_score'
@@ -399,6 +407,18 @@ def inject_analytics():
             'adsense_client': os.getenv('ADSENSE_CLIENT', ''), 'adsense_slot': os.getenv('ADSENSE_SLOT', '')}
 
 
+@app.context_processor
+def inject_pending_pool():
+    """A signed-out visitor who built a pool but didn't save it gets a reminder bar on every page."""
+    if 'pending_pool' not in session or current_user.is_authenticated or request.endpoint in ('save_pool', 'create_game'):
+        return {'unsaved_pool': None}
+    try:
+        p = pending_pool()
+        return {'unsaved_pool': json.loads(p.payload)['pool_name'] if p else None}
+    except Exception:
+        return {'unsaved_pool': None}
+
+
 @app.route('/ads.txt')
 def ads_txt():
     client = os.getenv('ADSENSE_CLIENT', '')
@@ -419,7 +439,7 @@ def robots_txt():
     return body, 200, {'Content-Type': 'text/plain'}
 
 
-SITEMAP_PATHS = ['/', '/start', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
+SITEMAP_PATHS = ['/', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
                  '/13-run-pool-sheet', '/13-run-pool-history', '/privacy']
 
 
@@ -807,6 +827,9 @@ def register():
             db.session.commit()
             print("Successfully committed changes to user registration.")
             login_user(user)
+            game = finalize_pending_pool(user)
+            if game:
+                return redirect(url_for('view_scorecard', game_token=game.token, created=1))
             flash(f'Welcome, {user.name}!', 'success')
             return redirect(url_for('create_game'))
         except Exception as e:
@@ -837,6 +860,9 @@ def login():
                 ok = False
         if ok:
             login_user(user)
+            game = finalize_pending_pool(user)
+            if game:
+                return redirect(url_for('view_scorecard', game_token=game.token, created=1))
             flash(f'Welcome, {user.name}!', 'success')
             nxt = request.args.get('next') or ''
             if nxt.startswith('/') and not nxt.startswith('//'):
@@ -871,124 +897,125 @@ def is_pool_owner(game):
     return current_user.is_authenticated and pool_owner_id(game) == current_user.id
 
 
-@app.route('/create_game', methods=['GET', 'POST'])
-@login_required
-def create_game():
-    if request.method == 'POST':
-        pool_name = request.form['pool_name'].strip()[:100]
-        start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d')
-        current_user_team_id = request.form['team_id']
-        player_names = request.form.getlist('player_names[]')
-        team_ids = request.form.getlist('team_id[]')
-
-        # Validate no duplicate team picks
-        all_team_ids = [current_user_team_id] + [
-            tid for name, tid in zip(player_names, team_ids) if name.strip()
-        ]
-        valid_ids = {str(t.id) for t in Team.query.all()}
-        named = [(n.strip()[:80], tid) for n, tid in zip(player_names, team_ids) if n.strip()]
-        if (len(named) > 29 or any(str(tid) not in valid_ids for tid in all_team_ids)
-                or not pool_name.strip()):
-            teams = Team.query.all()
-            flash('Every player needs a different team, and a pool can have at most 30 players.', 'error')
-            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name, 'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
-            return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
-        if len(all_team_ids) != len(set(all_team_ids)):
-            teams = Team.query.all()
-            flash('Each team can only be picked once. Please assign unique teams to all players.', 'error')
-            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name, 'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
-            return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
-
-        game = Game(pool_name=pool_name, start_date=start_date, owner_id=current_user.id)
-        print(f"Game before commit: {game.__dict__}")
-        db.session.add(game)
-        db.session.commit()
-        print(f"Inserted game with ID: {game.id}")
-        print(f"Game after commit: {game.__dict__}")
-
-        # Add current user as first player
-        current_user_player = Player(user_id=current_user.id, team_id=current_user_team_id, game_id=game.id)
-        print(f"Current user player's game_id: {current_user_player.game_id}")
-        db.session.add(current_user_player)
-
-        # Create additional players and add them to the game
-        for name, team_id in named:
-            if name:
-                # Create NonRegisteredPlayer first
-                non_registered_player = NonRegisteredPlayer(name=name, team_id=team_id)
-                db.session.add(non_registered_player)
-                db.session.flush()  # Get the ID without committing
-                
-                # Create Player instance linking to NonRegisteredPlayer
-                additional_player = Player(
-                    user_id=None,  # No registered user
-                    non_registered_player_id=non_registered_player.id,
-                    team_id=team_id, 
-                    game_id=game.id
-                )
-                print(f"Additional player: {name}, team_id: {team_id}, game_id: {game.id}")
-                db.session.add(additional_player)
-
-        # Attempt to commit all changes to the database
-        try:
-            db.session.commit()
-            print(f"Successfully created game {game.id} with {len(player_names) + 1} players")
-            
-            # Immediately fetch any existing MLB scores for this game's start date and update scorecard
-            try:
-                game_start_date = game.start_date
-                current_date = datetime.now().date()
-                
-                # Only fetch scores if the game started before today
-                if game_start_date.date() < current_date:
-                    print(f"Fetching existing MLB scores for game {game.id} from {game_start_date.date()} to {current_date}")
-                    
-                    # Fetch scores for each day from game start to yesterday
-                    start_date = game_start_date.date()
-                    end_date = current_date - timedelta(days=1)  # Yesterday
-                    
-                    current_check_date = start_date
-                    while current_check_date <= end_date:
-                        date_str = current_check_date.strftime('%m/%d/%Y')
-                        print(f"Checking for scores on {date_str}")
-                        
-                        # Fetch scores for this date
-                        scores = get_final_scores(date_str, game.id)
-                        if scores:
-                            print(f"Found {len(scores)} scores for {date_str}")
-                        
-                        current_check_date += timedelta(days=1)
-                    
-                    # Update the scorecard and player scores with any new data
-                    update_scorecard()
-                    update_player_scores()
-                    print(f"Scorecard and player scores updated for newly created game {game.id}")
-                else:
-                    print(f"Game {game.id} starts today, no historical scores to fetch")
-                    
-            except Exception as score_error:
-                print(f"Warning: Could not fetch historical scores for new game: {score_error}")
-                # Don't fail the game creation if score fetching fails
-            
-            # Straight to the standings with the share panel open: sharing is the next job.
-            return redirect(url_for('view_scorecard', game_token=game.token, created=1))
-        except Exception as e:
-            print(f"Failed to commit changes to game creation: {e}")
-            db.session.rollback()
-            flash('Failed to create game. Please try again.', 'error')
-            teams = Team.query.all()
-            wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name, 'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
-            return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
-
-    # Add the following lines to print all game tokens in the database
-    all_games = Game.query.all()
-    for g in all_games:
-        print(f"Game ID: {g.id}, Game token: {g.token}")
-
+def wizard_config():
     teams = Team.query.all()
-    wizard_config = {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams], 'createGameUrl': url_for('create_game'), 'creatorName': current_user.name, 'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
-    return render_template('create_game_new.html', teams=teams, wizard_config=wizard_config)
+    return teams, {'teams': [{'id': t.id, 'name': t.name, 'fullName': ABBREV_TO_FULL.get(t.name, t.name)} for t in teams],
+                   'createGameUrl': url_for('create_game'),
+                   'creatorName': current_user.name if current_user.is_authenticated else 'You',
+                   'openingDay': OPENING_DAY.isoformat(), 'openingDayLabel': OPENING_DAY.strftime('%b %-d, %Y')}
 
+
+def parse_pool_form(form):
+    """Validate the wizard's form. Returns (data, None) or (None, error message)."""
+    pool_name = (form.get('pool_name') or '').strip()[:100]
+    try:
+        start_date = datetime.strptime(form.get('start_date') or '', '%Y-%m-%d').date()
+    except ValueError:
+        return None, 'Please pick a start date.'
+    creator_team = str(form.get('team_id') or '')
+    named = [(n.strip()[:80], str(tid)) for n, tid in zip(form.getlist('player_names[]'), form.getlist('team_id[]')) if n.strip()]
+    all_team_ids = [creator_team] + [tid for _, tid in named]
+    valid_ids = {str(t.id) for t in Team.query.all()}
+    if not pool_name or len(named) > 29 or any(tid not in valid_ids for tid in all_team_ids):
+        return None, 'Every player needs a different team, and a pool can have at most 30 players.'
+    if len(all_team_ids) != len(set(all_team_ids)):
+        return None, 'Each team can only be picked once. Please assign unique teams to all players.'
+    return {'pool_name': pool_name, 'start_date': start_date.isoformat(), 'team_id': creator_team, 'players': named}, None
+
+
+def create_pool(user, data):
+    """Create a pool owned by `user` from parse_pool_form() data, then fill in finals since its start date."""
+    game = Game(pool_name=data['pool_name'], start_date=datetime.strptime(data['start_date'], '%Y-%m-%d'), owner_id=user.id)
+    db.session.add(game)
+    db.session.flush()
+    db.session.add(Player(user_id=user.id, team_id=int(data['team_id']), game_id=game.id))
+    for name, team_id in data['players']:
+        nrp = NonRegisteredPlayer(name=name, team_id=int(team_id))
+        db.session.add(nrp)
+        db.session.flush()
+        db.session.add(Player(user_id=None, non_registered_player_id=nrp.id, team_id=int(team_id), game_id=game.id))
+    db.session.commit()
+    try:
+        today = datetime.now().date()
+        day = game.start_date.date()
+        if day < today:
+            while day <= today - timedelta(days=1):
+                get_final_scores(day.strftime('%m/%d/%Y'), game.id)
+                day += timedelta(days=1)
+            update_scorecard()
+            update_player_scores()
+    except Exception as e:
+        print(f"Warning: could not fetch past scores for new pool {game.id}: {e}")
+    return game
+
+
+def pending_pool():
+    """The pool a signed-out visitor built and hasn't saved yet (kept in the session), or None."""
+    token = session.get('pending_pool')
+    return PendingPool.query.filter_by(token=token).first() if token else None
+
+
+def finalize_pending_pool(user):
+    """Right after sign-up or log-in: turn a saved draft into a real pool owned by `user`."""
+    pending = pending_pool()
+    if not pending:
+        return None
+    session.pop('pending_pool', None)
+    try:
+        data = json.loads(pending.payload)
+        db.session.delete(pending)
+        db.session.commit()
+        return create_pool(user, data)
+    except Exception as e:
+        print(f"Could not finish a saved pool: {e}")
+        db.session.rollback()
+        return None
+
+
+@app.route('/create_game', methods=['GET', 'POST'])
+def create_game():
+    """The pool wizard. Anyone can build a pool; signed-out visitors save it to an account at the end."""
+    if request.method == 'POST':
+        data, error = parse_pool_form(request.form)
+        if error:
+            flash(error, 'error')
+            teams, config = wizard_config()
+            return render_template('create_game_new.html', teams=teams, wizard_config=config)
+        if not current_user.is_authenticated:
+            pending = PendingPool(token=secrets.token_urlsafe(16), payload=json.dumps(data))
+            db.session.add(pending)
+            db.session.commit()
+            session['pending_pool'] = pending.token
+            session.permanent = True
+            return redirect(url_for('save_pool'))
+        try:
+            game = create_pool(current_user, data)
+        except Exception as e:
+            print(f"Failed to create pool: {e}")
+            db.session.rollback()
+            flash('Something went wrong creating your pool. Please try again.', 'error')
+            teams, config = wizard_config()
+            return render_template('create_game_new.html', teams=teams, wizard_config=config)
+        # Straight to the standings with the share panel open: sharing is the next job.
+        return redirect(url_for('view_scorecard', game_token=game.token, created=1))
+    teams, config = wizard_config()
+    return render_template('create_game_new.html', teams=teams, wizard_config=config)
+
+
+@app.route('/save-pool')
+def save_pool():
+    """Last step for signed-out organizers: the pool is built; save it to an account to get the link."""
+    if current_user.is_authenticated:
+        game = finalize_pending_pool(current_user)
+        return redirect(url_for('view_scorecard', game_token=game.token, created=1) if game else url_for('dashboard'))
+    pending = pending_pool()
+    if not pending:
+        return redirect(url_for('create_game'))
+    data = json.loads(pending.payload)
+    team = Team.query.get(int(data['team_id']))
+    return render_template('save_pool.html', pool=data, player_count=len(data['players']) + 1,
+                           start=datetime.strptime(data['start_date'], '%Y-%m-%d'),
+                           team_name=ABBREV_TO_FULL.get(team.name, team.name) if team else '', now_date=datetime.now().date())
 
 
 @app.route('/game/<int:game_id>')
@@ -1209,10 +1236,10 @@ def add_player(game_id):
 
 @app.route('/start')
 def start():
-    """One 'Start a pool' button everywhere. Signed in: straight to setup. Otherwise: Google or email."""
-    if current_user.is_authenticated:
-        return redirect(url_for('create_game'))
-    return render_template('start.html')
+    """Every 'Start a pool' button: straight into the wizard (no account needed until the pool is built)."""
+    if pending_pool() and not current_user.is_authenticated:
+        return redirect(url_for('save_pool'))
+    return redirect(url_for('create_game'))
 
 
 @app.route('/')
@@ -1453,7 +1480,7 @@ def google_callback():
         
         # Check if user already exists
         print("Checking if user exists in database...")
-        user = User.query.filter_by(email=email).first()
+        user = User.query.filter(db.func.lower(User.email) == email.lower()).first()
         
         if user:
             print(f"User exists: {user.name} (ID: {user.id})")
@@ -1495,6 +1522,9 @@ def google_callback():
                 db.session.rollback()
                 raise user_creation_error
         
+        game = finalize_pending_pool(user)
+        if game:
+            return redirect(url_for('view_scorecard', game_token=game.token, created=1))
         if Player.query.filter_by(user_id=user.id).first():
             print("Returning user with games, redirecting to dashboard...")
             return redirect(url_for('dashboard'))

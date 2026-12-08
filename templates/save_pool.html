@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Start a Free 13 Run Pool | PoolDraft{% endblock %}
+{% block title %}Save your pool | PoolDraft{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
 {% block description %}Create a free 13 run pool in about two minutes. Sign up with Google or email, add your players, and share one link. Scores update after every MLB final.{% endblock %}
 {% block head_extra %}
 <style>
@@ -23,16 +24,22 @@
 @media (max-width: 820px) { .st-start { grid-template-columns: 1fr; gap: 28px; padding-top: 28px; } .st-start h1 { font-size: 2rem; } }
 </style>
 {% endblock %}
+{% block footer %}{% endblock %}
 {% block content %}
 <div class="st-start">
   <div>
-    <h1>Start your 13 run pool</h1>
-    <p class="lede">Free for up to 30 players. Your players don't need an account, just the link.</p>
-    <ol class="st-steps">
-      <li><b>1</b><div><strong>Name it and pick a start date</strong><p>Opening Day or any day. Past dates fill in right away.</p></div></li>
-      <li><b>2</b><div><strong>Add players and teams</strong><p>Paste a list of names, then pick teams or draw them at random.</p></div></li>
-      <li><b>3</b><div><strong>Share one link</strong><p>Scores update after every final, all season.</p></div></li>
-    </ol>
+    <p class="sv-badge">Your pool is built</p>
+    <h1>Save your pool to get your link</h1>
+    <p class="lede">One last step. Create a free account so you can edit your pool later, and so it's yours. Your players still won't need an account.</p>
+    <div class="sv-summary">
+      <div class="sv-pool">{{ pool.pool_name }}</div>
+      <div class="sv-meta">{{ 'Started' if start.date() <= now_date else 'Starts' }} {{ start.strftime('%B %-d, %Y') }} · {{ player_count }} player{{ '' if player_count == 1 else 's' }}{% if team_name %} · You have the {{ team_name }}{% endif %}</div>
+    </div>
+    <ul class="sv-gets">
+      <li>Your pool's share link, ready to send</li>
+      <li>Scores fill in after every final, all season</li>
+      <li>Edit players and teams any time</li>
+    </ul>
   </div>
   <div class="st-card">
     <h2>Create your free account</h2>
@@ -48,9 +55,10 @@
       <p class="st-hint">At least 8 characters, including a number.</p>
       <label for="confirm_password">Confirm password</label>
       <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
-      <button class="pd-btn pd-btn-green" type="submit">Create Account and Start My Pool</button>
+      <button class="pd-btn pd-btn-green" type="submit">Save My Pool</button>
     </form>
-    <p class="st-login">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    <p class="st-login">Already have an account? <a href="{{ url_for('login') }}">Log in to save it</a></p>
   </div>
 </div>
+<script>if (window.gtag) gtag('event', 'pool_drafted');</script>
 {% endblock %}

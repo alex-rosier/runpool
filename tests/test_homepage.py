@@ -51,11 +51,6 @@ def test_classic_homepage_still_available(client):
     assert 'hp-hero' not in r.get_data(as_text=True)
 
 
-def test_start_page_offers_google_and_email(client):
-    html = client.get('/start', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
-    assert 'href="/auth/google"' in html and 'action="/register"' in html
-
-
 def test_homepage_countdown_and_league_band(client):
     from datetime import date
     html = client.get('/', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)

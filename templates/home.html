@@ -39,6 +39,7 @@
 </script>
 </head>
 <body>
+{% include '_unsaved_bar.html' %}
 <header class="hp-header">
   <div class="hp-wrap hp-topbar">
     <a class="hp-brand" href="{{ url_for('home') }}">PoolDraft</a>
@@ -91,7 +92,7 @@
 <main>
   <section class="hp-wrap hp-section hp-value">
     <h2 class="hp-h2">Make this MLB season the best one yet</h2>
-    <p class="hp-value-lede">Let's face it. Watching baseball with friends is better than watching it alone. Give everyone something extra to root for this season. Walk away with endless bragging rights.</p>
+    <p class="hp-value-lede">Watching baseball with friends is better than watching it alone. Give everyone something extra to root for this season.</p>
     <div class="hp-points">
       <div class="hp-point"><span class="hp-point-icon">{% include '_icon_group.svg' %}</span><h3>Set up a game with your friends</h3><p>Office, family or group chat. Up to 30 people, one MLB team each.</p></div>
       <div class="hp-point"><span class="hp-point-icon">{% include '_icon_auto.svg' %}</span><h3>Scores update automatically</h3><p>Every final, all season. You never check a box score.</p></div>
