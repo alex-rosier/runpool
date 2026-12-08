@@ -107,17 +107,17 @@
                 <summary>Have a list? Paste all the names at once</summary>
                 <textarea id="wizard-paste-names" class="wizard-input" rows="5" placeholder="One name per line, or separated by commas"></textarea>
                 <div class="wizard-paste-actions">
-                    <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardPasteNames()">Add these names</button>
+                    <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardPasteNames()">Add These Names</button>
                 </div>
             </details>
             <div class="wizard-random" id="wizard-random" hidden>
                 <span id="wizard-random-text"></span>
-                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardRandomTeams()">Randomly assign open teams</button>
+                <button type="button" class="wizard-btn wizard-btn-secondary" onclick="wizardRandomTeams()">Randomly Assign Open Teams</button>
             </div>
             <span id="wizard-players-error" class="wizard-error" role="alert" aria-live="polite"></span>
             <div class="wizard-actions">
                 <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()"><span class="wizard-back-arrow">&larr;</span> Back</button>
-                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardPlayersDone()">Review your pool</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" onclick="wizardPlayersDone()">Review Your Pool</button>
             </div>
         </div>
 
@@ -128,7 +128,7 @@
             <div id="wizard-review-card" class="wizard-review-card"></div>
             <div class="wizard-actions">
                 <button type="button" class="wizard-btn wizard-btn-link" onclick="wizardBack()"><span class="wizard-back-arrow">&larr;</span> Back</button>
-                <button type="button" class="wizard-btn wizard-btn-primary" id="wizard-create-btn" onclick="wizardSubmit()">Publish your pool</button>
+                <button type="button" class="wizard-btn wizard-btn-primary" id="wizard-create-btn" onclick="wizardSubmit()">Publish Your Pool</button>
             </div>
         </div>
     </div>
@@ -486,7 +486,7 @@
         clearError('wizard-players');
         var missing = state.additionalPlayers.filter(function(p) { return !p.team_id; }).length;
         if (missing) {
-            showError('wizard-players', 'Give every player a team first. Pick one for each, or use "Randomly assign open teams".');
+            showError('wizard-players', 'Give every player a team first. Pick one for each, or use "Randomly Assign Open Teams".');
             return;
         }
         goToStep(6);

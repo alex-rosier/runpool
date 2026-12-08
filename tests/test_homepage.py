@@ -24,7 +24,7 @@ def test_homepage_renders_with_signup_links(client):
     assert r.status_code == 200
     html = r.get_data(as_text=True)
     assert html.count('href="/start"') >= 3
-    assert 'Start a pool for free' in html and 'Sign up with email' not in html
+    assert 'Start a Pool for Free' in html and 'Sign up with email' not in html
     assert '<details open><summary>' in html
     assert 'href="/login"' in html
     assert 'Retrosheet' in html

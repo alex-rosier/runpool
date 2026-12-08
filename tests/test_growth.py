@@ -44,7 +44,7 @@ def test_create_redirects_to_share_panel(setup):
         assert Player.query.filter_by(game_id=g.id).count() == 3
     # The share panel is for the organizer only.
     anon = app.test_client().get(r.headers['Location']).get_data(as_text=True)
-    assert 'Your pool is live' not in anon and 'Start your own pool' in anon
+    assert 'Your pool is live' not in anon and 'Start Your Own Pool' in anon
 
 
 def test_create_rejects_missing_team_and_more_than_30(setup):
@@ -74,7 +74,7 @@ def test_headline_names_the_leader():
 
 
 @pytest.mark.parametrize('path, text', [
-    ('/13-run-pool-sheet', 'Print or save as PDF'),
+    ('/13-run-pool-sheet', 'Print or Save as PDF'),
     ('/how-to-run-a-13-run-pool', 'HowTo'),
     ('/13-run-pool-standings-today', '13 run pool standings today'),
 ])

@@ -37,7 +37,7 @@
   <p class="lede">All 30 MLB teams, a box for every number from 0 to 13, and a space for each player's name. Type your pool's name, print it, and you're set. It fits on one landscape page.</p>
   <form class="sheet-tools" method="get" action="{{ url_for('printable_sheet') }}" onsubmit="return false;">
     <div><label for="sheet-name">Pool name (optional)</label><input id="sheet-name" name="name" value="{{ title }}" maxlength="60" placeholder="e.g. Office 13 Run Pool" oninput="document.getElementById('sheet-title').textContent = this.value || '13 Run Pool'"></div>
-    <button type="button" class="pd-btn pd-btn-green" onclick="window.print()">Print or save as PDF</button>
+    <button type="button" class="pd-btn pd-btn-green" onclick="window.print()">Print or Save as PDF</button>
   </form>
 </div>
 
@@ -59,7 +59,7 @@
 <div class="sheet-after content-page">
   <div class="pd-cta-band">
     <div><h3>Don't want to check box scores every morning?</h3><p>PoolDraft fills in this sheet for you after every final, and your whole group can follow along on one link. Free.</p></div>
-    <a class="pd-btn pd-btn-green" href="{{ url_for('start') }}">Start a free pool</a>
+    <a class="pd-btn pd-btn-green" href="{{ url_for('start') }}">Start a Free Pool</a>
   </div>
   {% include '_ad_slot.html' %}
   <h2>How to use this sheet</h2>

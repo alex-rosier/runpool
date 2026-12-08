@@ -43,7 +43,7 @@
       <a href="{{ url_for('rules_page') }}">Rules</a>
       <a href="{{ url_for('history_page') }}">Team odds</a>
       <a href="{{ url_for('login') }}">Log in</a>
-      <a class="hp-btn hp-btn-green hp-btn-sm" href="{{ url_for('start') }}">Start a pool for free</a>
+      <a class="hp-btn hp-btn-green hp-btn-sm" href="{{ url_for('start') }}">Start a Pool for Free</a>
     </nav>
   </div>
 
@@ -53,9 +53,16 @@
       <h1>Set up a 13 run pool in seconds, for free.</h1>
       <p class="hp-lede">PoolDraft runs your 13 run pool for you, automatically. Draw teams in seconds, share the link, and the scorecard updates itself after every final score. No more spreadsheets.</p>
       <div class="hp-ctas">
-        <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a pool for free</a>
+        <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a Pool for Free</a>
       </div>
       <p class="hp-fine">Free for up to 30 players · Players don't need an account · No app to download</p>
+      <figure class="hp-quote">
+        <span class="hp-avatar" aria-hidden="true">NG</span>
+        <div>
+          <blockquote>“Best run pool out there. I tried others and they were either $30 bucks or looked like they were from 2005. This one just works for free.”</blockquote>
+          <figcaption>Nate G., pool organizer</figcaption>
+        </div>
+      </figure>
     </div>
 
     <figure class="hp-preview" aria-label="Example pool standings">
@@ -74,6 +81,12 @@
     </figure>
   </section>
 </header>
+
+<div class="hp-teams" aria-label="All 30 MLB teams can be in your pool">
+  <div class="hp-teams-track">
+    {% for copy in range(2) %}{% for t in all_teams %}<span class="hp-team-pill"{% if copy %} aria-hidden="true"{% endif %}>{{ t }}</span>{% endfor %}{% endfor %}
+  </div>
+</div>
 
 <main>
   <section class="hp-wrap hp-section hp-value">
@@ -117,7 +130,7 @@
           <p>After every final, each card is marked, the standings re-sort, and the winner is called. Ties too.</p>
         </li>
       </ol>
-      <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a pool for free</a>
+      <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a Pool for Free</a>
     </div>
   </section>
 
@@ -171,7 +184,7 @@
   <section class="hp-wrap hp-final">
     <h2>Start your pool today.</h2>
     <p>It's free, takes about two minutes, and scores itself all season.</p>
-    <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a pool for free</a>
+    <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a Pool for Free</a>
   </section>
 </main>
 

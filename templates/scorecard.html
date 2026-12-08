@@ -41,9 +41,9 @@
       </p>
     </div>
     <div class="sd-actions">
-      <button type="button" class="sd-btn sd-btn-dark" onclick="shareGame()">Share link</button>
+      <button type="button" class="sd-btn sd-btn-dark" onclick="shareGame()">Share Link</button>
       {% if is_owner %}
-        <a class="sd-btn sd-btn-light" href="{{ url_for('view_game', game_id=game.id) }}">Edit players</a>
+        <a class="sd-btn sd-btn-light" href="{{ url_for('view_game', game_id=game.id) }}">Edit Players</a>
       {% endif %}
     </div>
   </div>
@@ -58,7 +58,7 @@
     <p>This link is all they need. No account, no app. It updates itself after every final.</p>
     <div class="sd-share-link">
       <input id="sd-share-url" value="{{ link }}" readonly onclick="this.select()" aria-label="Pool link">
-      <button type="button" class="sd-btn sd-btn-green" onclick="copyLink()">Copy link</button>
+      <button type="button" class="sd-btn sd-btn-green" onclick="copyLink()">Copy Link</button>
     </div>
     <div class="sd-share-apps">
       <a href="sms:?&body={{ msg|urlencode }}">Text message</a>
@@ -115,7 +115,7 @@
   {% if not is_owner %}
   <section class="sd-cta">
     <p><strong>Want a pool like this for your office, family or league?</strong> It's free, takes two minutes, and scores itself all season.</p>
-    <a class="sd-btn sd-btn-green" href="{{ url_for('home', utm_source='pool_standings', utm_medium='referral') }}">Start your own pool</a>
+    <a class="sd-btn sd-btn-green" href="{{ url_for('home', utm_source='pool_standings', utm_medium='referral') }}">Start Your Own Pool</a>
   </section>
   {% endif %}
   <p class="sd-classic"><a href="?classic=1">Classic view</a></p>

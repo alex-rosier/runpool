@@ -12,8 +12,8 @@
       <p class="pe-meta">{{ 'Started' if game.start_date.date() <= today_date else 'Starts' }} {{ game.start_date.strftime('%B %-d, %Y') }} · {{ players|length }} of 30 players</p>
     </div>
     <div class="pe-actions">
-      <button type="button" class="pd-btn pd-btn-ghost pe-btn-sm" onclick="copyPoolLink(this)">Copy link</button>
-      <a class="pd-btn pd-btn-green pe-btn-sm" href="{{ url_for('view_scorecard', game_token=game.token) }}">View standings</a>
+      <button type="button" class="pd-btn pd-btn-ghost pe-btn-sm" onclick="copyPoolLink(this)">Copy Link</button>
+      <a class="pd-btn pd-btn-green pe-btn-sm" href="{{ url_for('view_scorecard', game_token=game.token) }}">View Standings</a>
     </div>
   </header>
 
@@ -48,7 +48,7 @@
         <option value="{{ team.id }}">{{ team_full.get(team.name, team.name) }}</option>
         {% endif %}{% endfor %}
       </select>
-      <button type="submit" class="pd-btn pd-btn-green pe-btn-sm">Add player</button>
+      <button type="submit" class="pd-btn pd-btn-green pe-btn-sm">Add Player</button>
     </form>
     {% endif %}
   </section>
@@ -58,7 +58,7 @@
       <h2>Delete this pool</h2>
       <p>Removes the pool, its players and its standings for everyone. This can't be undone.</p>
     </div>
-    <button type="button" class="pe-delete" onclick="document.getElementById('pe-delete-dialog').showModal()">Delete pool</button>
+    <button type="button" class="pe-delete" onclick="document.getElementById('pe-delete-dialog').showModal()">Delete Pool</button>
   </section>
 </div>
 
@@ -76,7 +76,7 @@
   <p>Everyone with the link loses access. This can't be undone.</p>
   <form method="post" action="{{ url_for('delete_game', game_id=game.id) }}">
     <button type="button" class="pd-btn pd-btn-ghost pe-btn-sm" onclick="this.closest('dialog').close()">Cancel</button>
-    <button type="submit" class="pd-btn pe-btn-sm pe-btn-danger">Delete pool</button>
+    <button type="submit" class="pd-btn pe-btn-sm pe-btn-danger">Delete Pool</button>
   </form>
 </dialog>
 
@@ -88,7 +88,7 @@ function confirmRemove(action, name) {
 }
 function copyPoolLink(btn) {
   var url = {{ link|tojson }};
-  var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 1600); };
+  var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy Link'; }, 1600); };
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done); else { window.prompt('Copy this link', url); }
 }
 </script>

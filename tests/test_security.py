@@ -61,11 +61,11 @@ def test_owner_can_manage_and_legacy_owner_is_first_registered_player(setup):
 def test_edit_button_only_for_owner(setup):
     c, ids = setup
     url = f"/game/{ids['token']}/scorecard"
-    assert 'Edit players' not in c.get(url).get_data(as_text=True)  # anonymous
+    assert 'Edit Players' not in c.get(url).get_data(as_text=True)  # anonymous
     login(c, ids['other'])
-    assert 'Edit players' not in c.get(url).get_data(as_text=True)
+    assert 'Edit Players' not in c.get(url).get_data(as_text=True)
     login(c, ids['owner'])
-    assert 'Edit players' in c.get(url).get_data(as_text=True)
+    assert 'Edit Players' in c.get(url).get_data(as_text=True)
 
 
 def test_add_player_never_links_an_account_by_name(setup):

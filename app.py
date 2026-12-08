@@ -1206,6 +1206,7 @@ def home():
     today = datetime.now().date()
     days_to_opening = (OPENING_DAY - today).days
     return render_template('home.html', top_teams=top_teams, days_to_opening=days_to_opening,
+                           all_teams=sorted(TEAM_NAMES.values()),
                            opening_day=OPENING_DAY, league=league_snapshot())
 
 

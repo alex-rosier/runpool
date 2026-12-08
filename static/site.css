@@ -181,3 +181,20 @@ a { color: var(--green); }
 @keyframes hp-trophy { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-12deg) scale(1.1); } 70% { transform: rotate(10deg) scale(1.1); } }
 @media (max-width: 720px) { .hp-toast { right: 8px; top: -18px; } }
 @media (prefers-reduced-motion: reduce) { .hp-toast { animation: none; opacity: 1; transform: none; } .hp-toast-icon, .hp-pcells span.is-win { animation: none; } }
+
+/* Testimonial under the hero button */
+.hp-quote { display: flex; gap: 14px; align-items: flex-start; margin: 26px 0 0; max-width: 520px; }
+.hp-avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #3DDC84, #0B7D3E); color: #06241A; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.hp-quote blockquote { margin: 0; color: #E3ECF4; font-size: 15px; line-height: 1.5; }
+.hp-quote figcaption { margin-top: 6px; color: #A9BDD1; font-size: 13px; font-weight: 600; }
+
+/* All 30 teams, scrolling */
+.hp-teams { background: #0E2133; border-top: 1px solid #1B3550; overflow: hidden; padding: 14px 0; position: relative; }
+.hp-teams::before, .hp-teams::after { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; z-index: 1; pointer-events: none; }
+.hp-teams::before { left: 0; background: linear-gradient(90deg, #0E2133, rgba(14,33,51,0)); }
+.hp-teams::after { right: 0; background: linear-gradient(270deg, #0E2133, rgba(14,33,51,0)); }
+.hp-teams-track { display: flex; gap: 10px; width: max-content; animation: hp-marquee 70s linear infinite; }
+.hp-teams:hover .hp-teams-track { animation-play-state: paused; }
+.hp-team-pill { white-space: nowrap; color: #C7D5E3; font-weight: 600; font-size: 14px; padding: 6px 14px; border: 1px solid #23405C; border-radius: 999px; }
+@keyframes hp-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .hp-teams-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } }
