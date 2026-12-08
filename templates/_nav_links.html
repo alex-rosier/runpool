@@ -1,0 +1,12 @@
+{# Same links as the main site nav (base.html), for the standalone pages: home, live tracker, pool standings. #}
+<a class="pd-nav-link" href="{{ url_for('standings_today') }}">Live tracker</a>
+<a class="pd-nav-link" href="{{ url_for('history_page') }}">Team odds</a>
+<a class="pd-nav-link" href="{{ url_for('rules_page') }}">Rules</a>
+<a class="pd-nav-link" href="{{ url_for('printable_sheet') }}">Printable sheet</a>
+{% if current_user.is_authenticated %}
+<a class="pd-nav-link" href="{{ url_for('dashboard') }}">My pools</a>
+<a class="pd-nav-cta" href="{{ url_for('create_game') }}">New Pool</a>
+{% else %}
+<a class="pd-nav-link" href="{{ url_for('login') }}">Log in</a>
+<a class="pd-nav-cta" href="{{ url_for('start') }}">Start a Pool for Free</a>
+{% endif %}

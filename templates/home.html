@@ -38,20 +38,15 @@
   <div class="hp-wrap hp-topbar">
     <a class="hp-brand" href="{{ url_for('home') }}">PoolDraft</a>
     <nav class="hp-nav" aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="{{ url_for('standings_today') }}">Live tracker</a>
-      <a href="{{ url_for('rules_page') }}">Rules</a>
-      <a href="{{ url_for('history_page') }}">Team odds</a>
-      <a href="{{ url_for('login') }}">Log in</a>
-      <a class="hp-btn hp-btn-green hp-btn-sm" href="{{ url_for('start') }}">Start a Pool for Free</a>
+      {% include '_nav_links.html' %}
     </nav>
   </div>
 
   <section class="hp-wrap hp-hero">
     <div class="hp-hero-copy">
       <p class="hp-kicker">Free 13 run baseball pool</p>
-      <h1>Set up a 13 run pool in seconds, for free.</h1>
-      <p class="hp-lede">PoolDraft runs your 13 run pool for you, automatically. Draw teams in seconds, share the link, and the scorecard updates itself after every final score. No more spreadsheets.</p>
+      <h1>Set up a 13 run pool for free.</h1>
+      <p class="hp-lede">PoolDraft runs your 13 run pool for you, automatically. Pick teams, share the link, and scores auto-update daily. No spreadsheets, all the fun.</p>
       <div class="hp-ctas">
         <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a Pool for Free</a>
       </div>
@@ -68,10 +63,10 @@
     <figure class="hp-preview" aria-label="Example pool standings">
       <div class="hp-toast" aria-hidden="true">
         <span class="hp-toast-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4"/></svg></span>
-        <span><strong>Dana won the pool!</strong><small>Toronto hit 13 on day 41.</small></span>
+        <span><strong>Mike won the pool!</strong><small>Toronto hit 13 on day 41.</small></span>
       </div>
       <div class="hp-preview-head"><span>Office 13 Run Pool</span><span>Day 31</span></div>
-      {% set sample = [('1', 'Dana', 'Toronto Blue Jays', [], 13, ''), ('2', 'Marcus', 'New York Yankees', [11, 13], None, 'Needs 11, 13'), ('3', 'Priya', 'Houston Astros', [10, 12, 13], None, 'Needs 10, 12, 13')] %}
+      {% set sample = [('1', 'Mike', 'Toronto Blue Jays', [], 13, ''), ('2', 'Marcus', 'New York Yankees', [11, 13], None, 'Needs 11, 13'), ('3', 'Dana', 'Houston Astros', [10, 12, 13], None, 'Needs 10, 12, 13')] %}
       {% for rank, name, team, miss, marked, needs in sample %}
       <div class="hp-prow">
         <div class="hp-prow-top"><span class="hp-prank">{{ rank }}</span><strong>{{ name }}</strong><span class="hp-pteam">{{ team }}</span></div>
@@ -91,6 +86,7 @@
 <main>
   <section class="hp-wrap hp-section hp-value">
     <h2 class="hp-h2">Make this MLB season the best one yet</h2>
+    <p class="hp-value-lede">Let's face it. Watching baseball with friends is better than watching it alone. Give everyone something extra to root for this season. Walk away with endless bragging rights.</p>
     <div class="hp-points">
       <div class="hp-point"><span class="hp-point-icon">{% include '_icon_group.svg' %}</span><h3>Set up a game with your friends</h3><p>Office, family or group chat. Up to 30 people, one MLB team each.</p></div>
       <div class="hp-point"><span class="hp-point-icon">{% include '_icon_auto.svg' %}</span><h3>Scores update automatically</h3><p>Every final, all season. You never check a box score.</p></div>
@@ -103,7 +99,7 @@
   <section id="how" class="hp-band">
     <div class="hp-wrap hp-section">
       <p class="hp-eyebrow">How it works</p>
-      <h2 class="hp-h2">From group chat to live standings in four steps</h2>
+      <h2 class="hp-h2">From group chat to live game in 30 seconds</h2>
       <ol class="hp-flow">
         <li>
           <div class="hp-flow-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg></div>
@@ -134,19 +130,23 @@
     </div>
   </section>
 
-  <section class="hp-wrap hp-section hp-split">
-    <div>
-      <h2 class="hp-h2">What is a 13 run pool?</h2>
-      <p class="hp-body">Everyone gets one MLB team. After every game, your team's final run total gets crossed off a card of 14 numbers, 0 through 13. The first team to cross off all 14 wins. No picks, no stats, no homework: just a reason to check the score every night. A pool usually takes about seven weeks.</p>
-      <a class="hp-link" href="{{ url_for('rules_page') }}">Read the full rules and tiebreakers →</a>
-    </div>
-    <div class="hp-odds">
-      <h3>Which team do you want?</h3>
-      <p>Best draws since 2015, by share of simulated pools won. An even share is 3.3%.</p>
-      <ol>
-        {% for t in top_teams %}<li><a href="{{ url_for('team_page', slug=t.slug) }}">{{ t.name }}</a><strong>{{ '%.1f'|format(t.share) }}%</strong></li>{% endfor %}
+  <section class="hp-wrap hp-section hp-what">
+    <h2 class="hp-h2">What is a 13 run pool?</h2>
+    <p class="hp-body">Everyone gets one MLB team. After every game, your team's final run total gets crossed off a card of 14 numbers, 0 through 13. The first team to cross off all 14 wins. No picks, no stats, no homework: just a reason to check the score every night. A pool usually takes about seven weeks.</p>
+    <a class="hp-link" href="{{ url_for('rules_page') }}">Read the full rules and tiebreakers →</a>
+  </section>
+
+  <section class="hp-oddsband">
+    <div class="hp-wrap hp-section hp-oddsband-inner">
+      <div>
+        <p class="hp-eyebrow hp-eyebrow-light">Team odds</p>
+        <h2>Which team should you pick? The data says…</h2>
+        <p>We replayed every MLB season since 2015 as thousands of 13 run pools. These teams won the most often.</p>
+        <a class="hp-link hp-link-light" href="{{ url_for('history_page') }}">See all 30 teams →</a>
+      </div>
+      <ol class="hp-oddslist">
+        {% for t in top_teams %}<li><span class="hp-odds-rank">{{ loop.index }}</span><a href="{{ url_for('team_page', slug=t.slug) }}">{{ t.name }}</a><strong>{{ '%.1f'|format(t.share) }}%<small>of pools won</small></strong></li>{% endfor %}
       </ol>
-      <a class="hp-link" href="{{ url_for('history_page') }}">See all 30 teams →</a>
     </div>
   </section>
 
@@ -183,7 +183,7 @@
 
   <section class="hp-wrap hp-final">
     <h2>Start your pool today.</h2>
-    <p>It's free, takes about two minutes, and scores itself all season.</p>
+    <p>It's free, takes seconds to set up, and scores itself all season.</p>
     <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a Pool for Free</a>
   </section>
 </main>

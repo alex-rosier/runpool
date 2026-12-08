@@ -34,9 +34,7 @@
   <div class="sd-wrap sd-topbar">
     <a class="sd-brand" href="{{ url_for('home') }}">PoolDraft</a>
     <nav class="sd-nav">
-      <a href="{{ url_for('history_page') }}">Team odds</a>
-      <a href="{{ url_for('rules_page') }}">Rules</a>
-      <a href="{{ url_for('start') }}" class="pd-nav-cta">Start a Pool</a>
+      {% include '_nav_links.html' %}
     </nav>
   </div>
   <div class="sd-wrap sd-titlebar">
@@ -94,9 +92,12 @@
     <span><i class="sd-key"></i>Still needed</span>
   </div>
 
-  <section class="sd-cta">
-    <p>Want this for your own group, with your players' names on it? It's free and it scores itself.</p>
-    <a class="sd-btn sd-btn-green" href="{{ url_for('start') }}">Start Your Own Pool</a>
+  <section class="sd-bigcta">
+    <div>
+      <h2>Run this for your own group</h2>
+      <p>Your players' names, your teams, one link. Free, and it scores itself after every final.</p>
+    </div>
+    <a class="sd-btn sd-btn-green sd-btn-xl" href="{{ url_for('start') }}">Start Your Own Pool</a>
   </section>
 
   {% include '_ad_slot.html' %}

@@ -68,4 +68,4 @@ def test_homepage_countdown_and_league_band(client):
                                        'away_name': 'Boston Red Sox', 'away_score': 3, 'home_name': 'New York Yankees', 'home_score': 2}])
     html = client.get('/home', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
     assert 'league-wide pool' not in html  # band removed from the homepage by request
-    assert 'Dana won the pool!' in html and 'What is a 13 run pool?' in html
+    assert 'Mike won the pool!' in html and 'What is a 13 run pool?' in html

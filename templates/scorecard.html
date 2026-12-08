@@ -29,8 +29,7 @@
   <div class="sd-wrap sd-topbar">
     <a class="sd-brand" href="{{ url_for('home') }}">PoolDraft</a>
     <nav class="sd-nav">
-      <a href="{{ url_for('rules_page') }}">Rules</a>
-      <a href="{{ url_for('history_page') }}">Team odds</a>
+      {% include '_nav_links.html' %}
     </nav>
   </div>
   <div class="sd-wrap sd-titlebar">

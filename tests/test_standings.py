@@ -84,7 +84,7 @@ def test_page_renders_without_print_and_with_classic_link(pool):
     _, token = pool
     c = app.test_client()
     html = c.get(f'/game/{token}/scorecard').get_data(as_text=True)
-    assert 'Office' in html and 'Print' not in html and 'Classic view' in html and 'Archivo' in html
+    assert 'Office' in html and 'window.print' not in html and 'Classic view' in html and 'Archivo' in html
     assert 'sd-ad' not in html  # ads hidden until ADS_ENABLED
     assert c.get(f'/game/{token}/scorecard?classic=1').status_code == 200
 

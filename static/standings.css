@@ -130,3 +130,10 @@ a { color: var(--green); }
 .st-prose p { color: var(--ink-2); max-width: 760px; }
 @media (max-width: 640px) { .sd-nav a:not(.pd-nav-cta) { display: none; } }
 .sd-titlebar h1 { color: #fff; }
+
+/* Big call to action on the live tracker */
+.sd-bigcta { margin: 40px 0 8px; background: var(--ink); color: #fff; border-radius: 22px; padding: 40px 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; }
+.sd-bigcta h2 { color: #fff; font-size: 34px; line-height: 1.1; font-weight: 800; font-stretch: 112%; margin: 0 0 8px; letter-spacing: -0.02em; }
+.sd-bigcta p { color: #A9BDD1; margin: 0; font-size: 17px; max-width: 520px; }
+.sd-btn-xl { min-height: 58px; padding: 0 30px; font-size: 18px; font-weight: 700; border-radius: 14px; }
+@media (max-width: 640px) { .sd-bigcta { padding: 28px 22px; } .sd-bigcta h2 { font-size: 26px; } .sd-btn-xl { width: 100%; } }

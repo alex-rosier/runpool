@@ -88,7 +88,7 @@ a { color: var(--green); }
 
 @media (max-width: 720px) {
   .hp-wrap { padding: 0 18px; }
-  .hp-nav a[href="#how"], .hp-nav a[href$="rules"] { display: none; }
+
   .hp-hero { padding-top: 16px; padding-bottom: 48px; gap: 32px; }
   .hp-hero h1 { font-size: 40px; }
   .hp-lede { font-size: 18px; }
@@ -198,3 +198,29 @@ a { color: var(--green); }
 .hp-team-pill { white-space: nowrap; color: #C7D5E3; font-weight: 600; font-size: 14px; padding: 6px 14px; border: 1px solid #23405C; border-radius: 999px; }
 @keyframes hp-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .hp-teams-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } }
+
+/* Nav: same links everywhere; brand never changes color on hover */
+.hp-brand:hover, .hp-brand:focus, .sd-brand:hover, .sd-brand:focus, .pd-navbar .navbar-brand:hover { color: var(--mint, #3DDC84) !important; text-decoration: none; }
+.hp-nav .pd-nav-cta { margin-left: 4px; }
+@media (max-width: 860px) { .hp-nav a.pd-nav-link { display: none; } }
+
+.hp-value-lede { max-width: 720px; margin: -16px auto 44px; text-align: center; color: var(--ink-2); font-size: 19px; line-height: 1.6; }
+
+/* What is a 13 run pool: one centered column */
+.hp-what { max-width: 820px; }
+.hp-what .hp-body { font-size: 19px; }
+
+/* Team odds: its own dark section */
+.hp-oddsband { background: var(--ink); color: #fff; }
+.hp-oddsband-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.hp-oddsband h2 { color: #fff; font-size: 38px; line-height: 1.1; font-weight: 800; font-stretch: 112%; margin: 0 0 14px; letter-spacing: -0.02em; }
+.hp-oddsband p { color: #A9BDD1; margin: 0 0 18px; font-size: 17px; }
+.hp-oddslist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hp-oddslist li { display: flex; align-items: center; gap: 16px; background: #13283D; border-radius: 16px; padding: 16px 20px; }
+.hp-odds-rank { width: 30px; height: 30px; border-radius: 9px; background: #1E3954; color: #C7D5E3; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.hp-oddslist a { flex: 1; color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; }
+.hp-oddslist a:hover { text-decoration: underline; color: #fff; }
+.hp-oddslist strong { color: var(--mint); font-size: 22px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.hp-oddslist strong small { display: block; color: #7F95AB; font-size: 11px; font-weight: 600; }
+@media (max-width: 860px) { .hp-oddsband-inner { grid-template-columns: 1fr; gap: 28px; } .hp-oddsband h2 { font-size: 30px; } }
+.hp-card-link .hp-link { color: var(--green); }
