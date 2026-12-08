@@ -5,10 +5,12 @@
 <meta name="pd-build" content="{{ build_id }}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block title %}PoolDraft: Free 13 Run Pool App{% endblock %}</title>
-<meta name="description" content="{% block description %}Run a free 13 run baseball pool. Set up in a minute, share one link, and standings update automatically after every MLB game.{% endblock %}">
+<meta name="description" content="{% block description %}Set up a free 13 run baseball pool. Pick teams, share one link, and scores update automatically after every MLB game.{% endblock %}">
 {% block robots %}{% endblock %}
 <link rel="canonical" href="https://pooldraft.co{{ request.path }}">
-<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="icon" type="image/png" sizes="48x48" href="{{ url_for('static', filename='favicon-48.png') }}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
 {% if ga_measurement_id %}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
 <script>
@@ -63,7 +65,7 @@
                     <li class="nav-item"><a class="pd-nav-cta" href="{{ url_for('create_game') }}">New Pool</a></li>
                 {% else %}
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Log in</a></li>
-                    <li class="nav-item"><a class="pd-nav-cta" href="{{ url_for('start') }}">Start a Pool</a></li>
+                    <li class="nav-item"><a class="pd-nav-cta" href="{{ url_for('start') }}">Start a Pool for Free</a></li>
                 {% endif %}
             </ul>
         </div>

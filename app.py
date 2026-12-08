@@ -433,7 +433,7 @@ def sitemap_xml():
 
 @app.route('/favicon.ico')
 def favicon():
-    return redirect(url_for('static', filename='favicon.svg'), code=301)
+    return app.send_static_file('favicon.ico')
 
 
 TEAM_NAMES = {
@@ -776,21 +776,27 @@ policy = PasswordPolicy.from_names(
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        name = request.form['name']
-        email = request.form['email']
-        password = request.form['password']
-        confirm_password = request.form['confirm_password']
+        name = (request.form.get('name') or '').strip()[:80]
+        email = (request.form.get('email') or '').strip()
+        password = request.form.get('password') or ''
+        confirm_password = request.form.get('confirm_password') or ''
         team_id = request.form.get('team_id') or None
 
+        if not name or not email:
+            flash('Please enter your name and email.', 'error')
+            return redirect(url_for('start'))
+        if User.query.filter(db.func.lower(User.email) == email.lower()).first():
+            flash('There is already an account with that email. Log in instead, or use Continue with Google.', 'error')
+            return redirect(url_for('login'))
         # Check if password and confirm password match
         if password != confirm_password:
-            flash('Passwords do not match', 'error')
-            return render_template('register_email.html')
+            flash("The passwords don't match.", 'error')
+            return redirect(url_for('start'))
 
         # Check if password meets the policy
         if policy.test(password):
-            flash('Password is not strong enough. Please choose a stronger password.', 'error')
-            return render_template('register_email.html')
+            flash('Use at least 8 characters, including a number.', 'error')
+            return redirect(url_for('start'))
 
         password = bcrypt.generate_password_hash(password).decode('utf-8')
 
@@ -807,25 +813,34 @@ def register():
             print(f"Failed to commit changes to user registration: {e}")
             db.session.rollback()  # Rollback the session to a clean state
             flash('Registration failed. Please try again.', 'error')
-            return render_template('register_email.html')
-    return render_template('register.html')
+            return redirect(url_for('start'))
+    return redirect(url_for('start'))
 
 
 @app.route('/register_email')
 def register_email():
-    return render_template('register_email.html')
+    return redirect(url_for('start'))
 
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        email = request.form['email']
-        password = request.form['password']
-        user = User.query.filter_by(email=email).first()
+        email = (request.form.get('email') or '').strip()
+        password = request.form.get('password') or ''
+        user = User.query.filter(db.func.lower(User.email) == email.lower()).first() if email else None
 
-        if user and bcrypt.check_password_hash(user.password, password):
+        ok = False
+        if user and user.password:
+            try:
+                ok = bcrypt.check_password_hash(user.password, password)
+            except ValueError:  # e.g. a Google-only account without a bcrypt hash
+                ok = False
+        if ok:
             login_user(user)
             flash(f'Welcome, {user.name}!', 'success')
+            nxt = request.args.get('next') or ''
+            if nxt.startswith('/') and not nxt.startswith('//'):
+                return redirect(nxt)
             return redirect(url_for('dashboard'))
         else:
             flash('Invalid email or password', 'error')

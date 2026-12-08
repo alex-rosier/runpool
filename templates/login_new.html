@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block title %}Log in | PoolDraft{% endblock %}
 {% block content %}
 
 <div class="login-container">
@@ -34,7 +36,7 @@
         <div class="additional-links">
             <div class="signup-prompt">
                 <span>Don't have an account?</span>
-                <a href="{{ url_for('register') }}" class="signup-link">Sign up</a>
+                <a href="{{ url_for('start') }}" class="signup-link">Sign up</a>
             </div>
         </div>
     </div>

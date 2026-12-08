@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{{ name }} in a 13 Run Pool: Odds, History and Numbers | PoolDraft{% endblock %}
-{% block description %}How good is the {{ name }} draw in a 13 run pool? Since 2015 they won {{ '%.1f'|format(t.win_share_recent) }}% of simulated pools (#{{ rank }} of 30). See how often they score each number from 0 to 13.{% endblock %}
+{% block title %}{{ name }} 13 Run Pool Odds | PoolDraft{% endblock %}
+{% block description %}How good is the {{ name }} draw in a 13 run pool? Since 2015 they won {{ '%.1f'|format(t.win_share_recent) }}% of simulated pools (#{{ rank }} of 30). See how often they score each number.{% endblock %}
 {% block content %}
 <div class="content-page">
   <p class="crumbs"><a href="{{ url_for('history_page') }}">13 run pool history</a> &rsaquo; {{ name }}</p>
@@ -39,7 +39,7 @@
   <p>The {{ name }} haven't won a pool that started on Opening Day in any season since 2000.</p>
   {% endif %}
 
-  <div class="cta">Got the {{ name }} in your pool? <a href="{{ url_for('register_email') }}">Run your 13 run pool free on PoolDraft</a>. Everyone sees their card, and it updates automatically after every final.</div>
+  <div class="cta">Got the {{ name }} in your pool? <a href="{{ url_for('start') }}">Run your 13 run pool free on PoolDraft</a>. Everyone sees their card, and it updates automatically after every final.</div>
 
   <h2>Every team</h2>
   <ul class="team-grid">

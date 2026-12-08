@@ -141,3 +141,25 @@ def test_reset_requires_matching_passwords(setup):
     assert r.status_code == 302
     with app.app_context():
         assert User.query.get(ids['other']).password != old
+
+
+def test_login_is_case_insensitive_and_honors_next(setup):
+    c, ids = setup
+    with app.app_context():
+        u = User.query.get(ids['other'])
+        u.password = appmod.bcrypt.generate_password_hash('secret123').decode('utf-8')
+        db.session.commit()
+    r = c.post('/login?next=/dashboard', data={'email': 'MIKE@example.test', 'password': 'secret123'})
+    assert r.status_code == 302 and r.headers['Location'].endswith('/dashboard')
+    r = c.post('/login?next=//evil.example', data={'email': 'mike@example.test', 'password': 'secret123'})
+    assert 'evil.example' not in r.headers['Location']
+
+
+def test_register_rejects_existing_email_and_old_pages_redirect(setup):
+    c, ids = setup
+    r = c.post('/register', data={'name': 'Dup', 'email': 'Owner@Example.test', 'password': 'abcdefg1', 'confirm_password': 'abcdefg1'})
+    assert r.status_code == 302 and '/login' in r.headers['Location']
+    with app.app_context():
+        assert User.query.filter(appmod.db.func.lower(User.email) == 'owner@example.test').count() == 1
+    assert c.get('/register').headers['Location'].endswith('/start')
+    assert c.get('/register_email').headers['Location'].endswith('/start')

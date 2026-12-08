@@ -41,7 +41,7 @@ def test_analytics_tag_and_meta_on_pages(client):
     html = client.get('/').get_data(as_text=True)
     assert 'G-01QFJ80D84' in html
     assert '<link rel="canonical" href="https://pooldraft.co/">' in html
-    assert 'favicon.svg' in html
+    assert 'favicon-48.png' in html
 
 
 def test_admin_stats_requires_admin(client, monkeypatch):

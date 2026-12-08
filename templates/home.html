@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="pd-build" content="{{ build_id }}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PoolDraft: Set Up a Free 13 Run Pool in Seconds</title>
-<meta name="description" content="Run your 13 run baseball pool without the spreadsheet. Assign teams, share one link, and PoolDraft scores every MLB final for you, all season. Free; players don't need an account.">
+<title>Free 13 Run Baseball Pool App | PoolDraft</title>
+<meta name="description" content="Set up a 13 run baseball pool for free. Pick teams, share one link, and scores update automatically after every MLB game. No spreadsheets, no player accounts.">
 <link rel="canonical" href="https://pooldraft.co/">
 <meta property="og:site_name" content="PoolDraft">
 <meta property="og:type" content="website">
@@ -14,7 +14,9 @@
 <meta property="og:description" content="Assign teams, share one link, and every MLB final gets marked for you. Free for up to 30 players.">
 <meta property="og:image" content="https://pooldraft.co{{ url_for('static', filename='og/pooldraft.png') }}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="icon" type="image/png" sizes="48x48" href="{{ url_for('static', filename='favicon-48.png') }}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -24,6 +26,9 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');</script>
 {% endif %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"PoolDraft","alternateName":"pooldraft.co","url":"https://pooldraft.co/"}
+</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
  {"@type":"Question","name":"Is PoolDraft free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Creating and running a pool is free, for up to 30 players."}},
