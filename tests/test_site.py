@@ -1,7 +1,7 @@
 """Site tests: canonical redirects, SEO files, analytics tag, admin stats access."""
 import os
 
-os.environ['DATABASE_URI'] = 'sqlite://'
+os.environ['DATABASE_URI'] = os.environ.get('TEST_DATABASE_URI', 'sqlite://')
 os.environ.setdefault('SECRET_KEY', 'test')
 
 import pytest

@@ -2,7 +2,7 @@
 import os
 from datetime import date, timedelta
 
-os.environ['DATABASE_URI'] = 'sqlite://'
+os.environ['DATABASE_URI'] = os.environ.get('TEST_DATABASE_URI', 'sqlite://')
 os.environ.setdefault('SECRET_KEY', 'test')
 
 import pytest

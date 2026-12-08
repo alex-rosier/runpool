@@ -73,10 +73,22 @@ mail = Mail()
 
 db = SQLAlchemy()
 
+def database_uri():
+    """DATABASE_URI from the environment. SQLite locally and in tests; Postgres in production.
+    Some hosts hand out postgres://, which SQLAlchemy 1.4 rejects, so normalise it."""
+    uri = os.getenv('DATABASE_URI') or ''
+    if uri.startswith('postgres://'):
+        uri = 'postgresql://' + uri[len('postgres://'):]
+    return uri
+
+
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URI')
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_uri()
+    if app.config['SQLALCHEMY_DATABASE_URI'].startswith('postgresql'):
+        # Drop dead connections (Postgres restarts, idle timeouts) instead of erroring on a request.
+        app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True, 'pool_recycle': 300}
 
     db.init_app(app)
 
@@ -140,11 +152,18 @@ def dashboard():
     # Get user's games with enhanced information
     try:
         user_players = current_user.players if hasattr(current_user, 'players') else []
-        
+        # Pools you play in, plus pools you run without playing (or after removing yourself).
+        entries, seen = [], set()
+        for player in user_players:
+            if player.game and player.game.id not in seen:
+                seen.add(player.game.id); entries.append((player, player.game))
+        for game in Game.query.filter_by(owner_id=current_user.id).order_by(Game.id).all():
+            if game.id not in seen:
+                seen.add(game.id); entries.append((None, game))
+
         # Enhance player data with game status and winner information
         enhanced_games = []
-        for player in user_players:
-            game = player.game
+        for player, game in entries:
             if game:
                 # Get winner information if game is completed
                 winner_info = None
@@ -160,7 +179,7 @@ def dashboard():
                 
                 # Get progress information (unique run totals achieved)
                 progress_info = {
-                    'unique_runs': player.score if player.score is not None else 0,
+                    'unique_runs': player.score if player and player.score is not None else 0,
                     'max_possible': 14  # 0-13 inclusive
                 }
                 
@@ -245,7 +264,7 @@ class Game(db.Model):
     start_date = db.Column(db.DateTime, nullable=False)  # Change this line
     status = db.Column(db.String(20), nullable=False, default="active")
     end_date = db.Column(db.DateTime, nullable=True)
-    winner_player_id = db.Column(db.Integer, db.ForeignKey('player.id'), nullable=True)
+    winner_player_id = db.Column(db.Integer, db.ForeignKey('player.id', use_alter=True, name='fk_game_winner_player'), nullable=True)  # game <-> player cycle: added after both tables exist
     winner_team_id = db.Column(db.Integer, db.ForeignKey('team.id'), nullable=True)
     tiebreaker_notes = db.Column(db.Text, nullable=True)  # store JSON string
     token = db.Column(db.String(32), nullable=False, unique=True)
@@ -341,7 +360,7 @@ def create_tables():
 
     # Ensure all possible run totals exist
     for i in range(0, 14):  # 0 through 13 inclusive
-        if not RunTotal.query.get(i):
+        if not RunTotal.query.filter_by(value=i).first():
             db.session.add(RunTotal(value=i))
 
     db.session.commit()
@@ -365,11 +384,28 @@ def add_missing_columns():
                 print(f"Added column {table}.{col}")
 
 
+def run_startup_setup():
+    """Create tables, seed teams and add new columns. On Postgres every gunicorn worker runs this at
+    once, so a transaction-level advisory lock makes them take turns (SQLite serialises on its own)."""
+    if db.engine.dialect.name == 'postgresql':
+        from sqlalchemy import text
+        with db.engine.connect() as conn:
+            trans = conn.begin()
+            conn.execute(text('SELECT pg_advisory_xact_lock(1313)'))
+            try:
+                create_tables()
+                add_missing_columns()
+            finally:
+                trans.commit()
+    else:
+        create_tables()
+        add_missing_columns()
+
+
 # Run setup once when the app starts, not on every request.
 with app.app_context():
     try:
-        create_tables()
-        add_missing_columns()
+        run_startup_setup()
     except Exception as e:
         print(f"Startup table setup failed: {e}")
 

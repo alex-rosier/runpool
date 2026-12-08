@@ -2,7 +2,7 @@
 import os
 from datetime import datetime
 
-os.environ['DATABASE_URI'] = 'sqlite://'
+os.environ['DATABASE_URI'] = os.environ.get('TEST_DATABASE_URI', 'sqlite://')
 os.environ.setdefault('SECRET_KEY', 'test')
 
 import pytest
@@ -163,3 +163,15 @@ def test_register_rejects_existing_email_and_old_pages_redirect(setup):
         assert User.query.filter(appmod.db.func.lower(User.email) == 'owner@example.test').count() == 1
     assert c.get('/register').headers['Location'].endswith('/start')
     assert c.get('/register_email').headers['Location'].endswith('/start')
+
+
+def test_dashboard_lists_owned_pools_you_are_not_playing_in(setup):
+    c, ids = setup
+    with app.app_context():
+        db.session.add(Game(pool_name='Run Only', start_date=datetime(2027, 3, 25), owner_id=ids['owner']))
+        db.session.commit()
+    login(c, ids['owner'])
+    html = c.get('/dashboard').get_data(as_text=True)
+    assert 'Run Only' in html and 'Office' in html
+    login(c, ids['other'])
+    assert 'Run Only' not in c.get('/dashboard').get_data(as_text=True)
