@@ -2,6 +2,8 @@
 
 PoolDraft (pooldraft.co) is a free 13-run baseball pool app: an organizer creates a pool, up to 30 players each get an MLB team, and the first team to score every final run total from 0 through 13 wins.
 
+**Start here:** read ROADMAP.md too — the business brief, decisions, priorities, what only Alex can do, metrics, and the rules for unattended (scheduled) runs. Keep both files current in the same commit as the change.
+
 ## Goal
 Most money for the least of Alex's time. The model is free to use and earns from ads on standings pages.
 2027 targets by May 15, 2027: 50+ pools created by strangers, top 3 on Google for "13 run pool standings today", top 5 for "13 run baseball pool", $500+ season ad pace.
@@ -53,3 +55,4 @@ Flask + SQLAlchemy 1.4 in one file (`app.py`), Jinja templates, MLB-StatsAPI, Re
 - 2026-12-07: Production database moved to Neon Postgres (free tier; DATABASE_URI in Render). Verified: new pool got id 3 after the 2 copied pools. Render disk still attached until Alex deletes it (then zero-downtime deploys). Homepage hero animation faster: Mike's 13 lands at ~0.4s, win toast at 1.3s (was 2.4s).
 - 2026-12-07: Nate G. quote band moved below 'Make this MLB season the best one yet' (white, thin top border), above How it works.
 - 2026-12-07: Team alerts. Standings page form (pick your name + email) -> confirmation email -> one email per new number for that team (TeamAlert table, send_team_alerts() at the end of run_score_update_pipeline), one 'pool is over' email, List-Unsubscribe + /alerts/stop/<token> (GET asks, POST stops). Honeypot, 200 alerts/pool cap, shown only when mail is configured and the pool isn't finished. Removing a player or pool deletes its alerts. Standings page: alert card + dark 'Run a pool like this' card (non-owners) above the bottom ad, linking to /start with GA event start_pool_click; GA event alert_signup.
+- 2026-12-08: Added ROADMAP.md (founder brief: model, targets, decisions, priorities, Alex-only tasks, metrics, unattended-run rules, competitors, links, env var names). Weekly Monday check-in scheduled task created.
