@@ -121,3 +121,12 @@ def test_one_nav_on_every_page_and_signed_in_order(client):
         assert order == sorted(order), path
         assert 'Live tracker' not in menu and 'Printable sheet' not in menu
     assert 'Log Out</a>' in client.get('/user_profile').get_data(as_text=True)
+
+
+def test_adsense_script_on_homepage_only_when_configured(monkeypatch):
+    from app import app
+    c = app.test_client()
+    assert 'adsbygoogle.js' not in c.get('/', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
+    monkeypatch.setenv('ADSENSE_CLIENT', 'ca-pub-123')
+    html = c.get('/', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
+    assert 'adsbygoogle.js?client=ca-pub-123' in html
