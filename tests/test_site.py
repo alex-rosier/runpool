@@ -130,3 +130,11 @@ def test_adsense_script_on_homepage_only_when_configured(monkeypatch):
     monkeypatch.setenv('ADSENSE_CLIENT', 'ca-pub-123')
     html = c.get('/', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
     assert 'adsbygoogle.js?client=ca-pub-123' in html
+
+
+def test_adsense_accepts_bare_pub_id(monkeypatch):
+    from app import app
+    monkeypatch.setenv('ADSENSE_CLIENT', ' pub-987 ')
+    c = app.test_client()
+    assert c.get('/ads.txt', headers={'Host': 'pooldraft.co'}).get_data(as_text=True) == 'google.com, pub-987, DIRECT, f08c47fec0942fa0\n'
+    assert 'client=ca-pub-987' in c.get('/', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)

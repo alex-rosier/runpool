@@ -457,7 +457,7 @@ def inject_analytics():
             # Render sets RENDER_GIT_COMMIT on each deploy; shown in a meta tag so a deploy can be confirmed.
             'build_id': (os.getenv('RENDER_GIT_COMMIT') or 'local')[:7],
             # AdSense: set ADSENSE_CLIENT (ca-pub-...) once the site is approved; ADSENSE_SLOT for manual units.
-            'adsense_client': os.getenv('ADSENSE_CLIENT', ''), 'adsense_slot': os.getenv('ADSENSE_SLOT', '')}
+            'adsense_client': adsense_client(), 'adsense_slot': os.getenv('ADSENSE_SLOT', '')}
 
 
 @app.context_processor
@@ -472,9 +472,17 @@ def inject_pending_pool():
         return {'unsaved_pool': None}
 
 
+def adsense_client():
+    """ADSENSE_CLIENT as the ad script wants it (ca-pub-...). Accepts the bare pub-... ID AdSense shows too."""
+    v = (os.getenv('ADSENSE_CLIENT') or '').strip()
+    if v.startswith('pub-'):
+        v = 'ca-' + v
+    return v if v.startswith('ca-pub-') else ''
+
+
 @app.route('/ads.txt')
 def ads_txt():
-    client = os.getenv('ADSENSE_CLIENT', '')
+    client = adsense_client()
     if not client:
         return '', 404
     pub = client.replace('ca-', '', 1)
