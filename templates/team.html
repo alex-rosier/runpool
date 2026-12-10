@@ -89,6 +89,7 @@
   </div>
 
   <div class="cta">Got the {{ name }} in your pool? <a href="{{ url_for('create_game') }}">Run your 13 run pool free on PoolDraft</a>. Everyone sees their card, and it updates automatically after every final.</div>
+  {% include '_reminder_form.html' %}
 
   <h2>Compare</h2>
   <p><strong>{{ division_name }}:</strong>

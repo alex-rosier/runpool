@@ -34,6 +34,7 @@
   </ol>
 
   <div class="cta">Skip the spreadsheet. <a href="{{ url_for('create_game') }}">Start a free 13 run pool on PoolDraft</a>. Draw teams, share one link, and the cards update automatically after every final.</div>
+  {% include '_reminder_form.html' %}
 
   <h2>Tiebreakers</h2>
   <p>About {{ (h.tie_rate * 100)|round(1) }}% of pools end with two teams finishing on the same day. Pick a rule before you start. PoolDraft uses this order:</p>

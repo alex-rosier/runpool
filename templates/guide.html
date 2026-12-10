@@ -55,6 +55,8 @@
     <a class="pd-btn pd-btn-green" href="{{ url_for('create_game') }}">Start a Free Pool</a>
   </div>
 
+  {% include '_reminder_form.html' %}
+
   <h2>5. Agree on a tiebreaker before you start</h2>
   <p>Two teams can finish on the same day. It happened in about {{ '%.0f'|format(h.tie_rate * 100) }}% of the pools we replayed. PoolDraft breaks ties by fewest games played, then by who collected 13 first, then 12, and so on. Whatever you choose, write it down before the first pitch. See the full <a href="{{ url_for('rules_page') }}">rules and tiebreakers</a>.</p>
 

@@ -1,0 +1,25 @@
+{# G1 off-season reminder list (ROADMAP §13.2). Shown only between ~6 months before Opening Day and Opening Day,
+   and only when email is configured (reminder_on, from inject_reminder() in app.py). Styles: .pd-remind in brand.css. #}
+{% if reminder_on %}
+<section class="pd-remind" id="remind" aria-label="Opening Day reminder">
+  <div class="pd-remind-copy">
+    <h2>Running a pool this season?</h2>
+    <p>Get an email before Opening Day ({{ opening_day_label }}) so you can set it up in time. Three emails at most, then nothing.</p>
+  </div>
+  {% if reminder_status == 'sent' %}
+    <p class="pd-remind-msg" role="status">Check your inbox: click the link in our email to confirm.</p>
+  {% elif reminder_status == 'exists' %}
+    <p class="pd-remind-msg" role="status">You're already on the list. We'll email you before Opening Day.</p>
+  {% else %}
+  <form class="pd-remind-form" method="post" action="{{ url_for('reminder_signup') }}" onsubmit="if (window.gtag) gtag('event', 'reminder_signup');">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <label class="pd-remind-label" for="remind-email">Email</label>
+    <input id="remind-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+    <input class="pd-remind-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit" class="pd-btn pd-btn-green">Remind Me</button>
+    {% if reminder_status == 'invalid' %}<p class="pd-remind-err" role="alert">That email doesn't look right. Try again?</p>
+    {% elif reminder_status == 'unavailable' %}<p class="pd-remind-err" role="alert">Email isn't working right now. Please try again later.</p>{% endif %}
+  </form>
+  {% endif %}
+</section>
+{% endif %}

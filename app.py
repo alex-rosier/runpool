@@ -365,6 +365,20 @@ class TeamAlert(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
+class ReminderSignup(db.Model):
+    """G1 off-season list: people who asked for an email before Opening Day (double opt-in), plus organizers who
+    saved a pool (added with source='organizer' when a campaign is sent, so they get a stop link too)."""
+    __tablename__ = 'reminder_signup'
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), unique=True, nullable=False, index=True)  # stored lowercase
+    token = db.Column(db.String(40), unique=True, nullable=False, index=True)
+    source = db.Column(db.String(60), nullable=False, default='')  # page path it came from, or 'organizer'
+    confirmed = db.Column(db.Boolean, nullable=False, default=False)
+    active = db.Column(db.Boolean, nullable=False, default=True)
+    sent = db.Column(db.Text, nullable=False, default='')  # campaign keys already sent, "feb20,mar18"
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
 class LeagueScore(db.Model):
     """One row per team per final regular-season MLB game, for the public tracker."""
     __tablename__ = 'league_score'
@@ -1909,6 +1923,207 @@ def stop_alert(token):
         state = 'stopped'
     return render_template('alert_status.html', game=game, team_name=ABBREV_TO_FULL.get(team.name, team.name),
                            state=state, token=token)
+
+
+# ---- G1 reminder list: "Email me before Opening Day" (ROADMAP §13.2) ----
+
+def reminder_window(today=None):
+    """The signup form shows from ~6 months before Opening Day until Opening Day (update OPENING_DAY each winter)."""
+    today = today or datetime.now().date()
+    return OPENING_DAY - timedelta(days=180) <= today < OPENING_DAY
+
+
+@app.context_processor
+def inject_reminder():
+    return {'reminder_on': reminder_window() and mail_configured(),
+            'opening_day_label': OPENING_DAY.strftime('%B %-d'),
+            'reminder_status': request.args.get('remind', '') if request else ''}
+
+
+def _safe_next(path):
+    """Only relative paths on this site (no //host or scheme), so the form can't be used as an open redirect."""
+    path = (path or '/').split('#')[0]
+    return path if path.startswith('/') and not path.startswith('//') and '\\' not in path else '/'
+
+
+@app.route('/remind-me', methods=['POST'])
+def reminder_signup():
+    nxt = _safe_next(request.form.get('next'))
+    back = lambda status: redirect(nxt + ('&' if '?' in nxt else '?') + 'remind=' + status + '#remind')
+    if request.form.get('website'):  # honeypot
+        return back('sent')
+    email = (request.form.get('email') or '').strip().lower()[:254]
+    if not ALERT_EMAIL_RE.match(email):
+        return back('invalid')
+    if not mail_configured():
+        return back('unavailable')
+    row = ReminderSignup.query.filter_by(email=email).first()
+    if row and row.confirmed and row.active:
+        return back('exists')
+    if not row:
+        row = ReminderSignup(email=email, token=secrets.token_urlsafe(24), source=nxt.split('?')[0][:60])
+        db.session.add(row)
+    row.active = True
+    db.session.commit()
+    try:
+        msg = Message("Confirm your Opening Day reminder", recipients=[email])
+        msg.body = ("Someone (hopefully you) asked PoolDraft for a reminder before MLB Opening Day "
+                    f"({OPENING_DAY.strftime('%B %-d, %Y')}) to set up a 13 run pool.\n\n"
+                    f"Confirm here: {site_link('confirm_reminder', token=row.token)}\n\n"
+                    "You'll get at most three emails: about 5 weeks before Opening Day, the week before, and one "
+                    "shortly after. If you didn't ask for this, ignore this email and nothing will be sent.")
+        mail.send(msg)
+    except Exception as e:
+        print(f"Reminder confirmation email failed: {e}")
+        return back('unavailable')
+    return back('sent')
+
+
+@app.route('/remind-me/confirm/<token>')
+def confirm_reminder(token):
+    row = ReminderSignup.query.filter_by(token=token).first_or_404()
+    row.confirmed, row.active = True, True
+    db.session.commit()
+    return render_template('reminder_status.html', state='confirmed', token=token, opening_day=OPENING_DAY)
+
+
+@app.route('/remind-me/stop/<token>', methods=['GET', 'POST'])
+def stop_reminder(token):
+    row = ReminderSignup.query.filter_by(token=token).first_or_404()
+    state = 'ask'
+    if request.method == 'POST':  # the button, or a mail app's one-click unsubscribe
+        row.active = False
+        db.session.commit()
+        state = 'stopped'
+    return render_template('reminder_status.html', state=state, token=token, opening_day=OPENING_DAY)
+
+
+# Campaign copy (ROADMAP §13.2 G1). Alex approves wording before each send; edit here.
+REMINDER_CAMPAIGNS = {
+    'feb20': {
+        'label': 'Feb 20: 5 weeks out',
+        'subject': 'Opening Day is 5 weeks away: set up your 13 run pool',
+        'lines': ["MLB Opening Day is {opening}. If your group is doing a 13 run pool this year, now's a good time "
+                  "to set it up and send the link around.",
+                  "",
+                  "On PoolDraft it's free for up to 30 players, nobody else needs an account, and every final score "
+                  "gets marked for you.",
+                  "",
+                  "Start your pool: {start}"]},
+    'mar18': {
+        'label': 'Mar 18: one week out',
+        'subject': 'One week to Opening Day',
+        'lines': ["Opening Day is {opening}, one week from today. Set up your 13 run pool now, share one link, "
+                  "and the cards fill themselves in from the first pitch.",
+                  "",
+                  "Start your pool: {start}"]},
+    'apr8': {
+        'label': 'Apr 8: not too late',
+        'subject': "It's not too late to start a 13 run pool",
+        'lines': ["The season's underway, but a 13 run pool can start any day. Pick today as the start date "
+                  "(or any date since Opening Day, and PoolDraft fills in every final since then).",
+                  "",
+                  "Start your pool: {start}"]},
+}
+
+
+def reminder_recipients():
+    """Confirmed, active signups, after adding every organizer who saved a pool (once; a stop is respected)."""
+    owners = (db.session.query(User.email).join(Game, Game.owner_id == User.id)
+              .filter(User.email.isnot(None)).distinct().all())
+    known = {r.email for r in ReminderSignup.query.all()}
+    for (email,) in owners:
+        e = (email or '').strip().lower()
+        if e and ALERT_EMAIL_RE.match(e) and e not in known:
+            db.session.add(ReminderSignup(email=e, token=secrets.token_urlsafe(24), source='organizer',
+                                          confirmed=True, active=True))
+            known.add(e)
+    db.session.commit()
+    return ReminderSignup.query.filter_by(confirmed=True, active=True).all()
+
+
+_reminder_job = {'running': None, 'sent': 0, 'failed': 0}
+
+
+def send_reminder_campaign(key, delay=0.6):
+    """Send one campaign to everyone who hasn't had it. Idempotent: each row records the campaign only after its
+    email sends, so a re-run picks up where it stopped. delay keeps under Resend's free-tier rate limit."""
+    c = REMINDER_CAMPAIGNS[key]
+    sent = failed = 0
+    for row in reminder_recipients():
+        if key in row.sent.split(','):
+            continue
+        stop = site_link('stop_reminder', token=row.token)
+        body = [ln.format(opening=OPENING_DAY.strftime('%B %-d'), start=site_link('create_game', utm_source='reminder',
+                                                                                     utm_medium='email', utm_campaign=key))
+                for ln in c['lines']]
+        try:
+            msg = Message(c['subject'], recipients=[row.email],
+                          extra_headers={'List-Unsubscribe': f'<{stop}>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'})
+            msg.body = '\n'.join(body + ['', '--', 'You asked PoolDraft for Opening Day reminders, or you organize a pool '
+                                         'on PoolDraft. Stop these emails: ' + stop])
+            mail.send(msg)
+            row.sent = ','.join(x for x in row.sent.split(',') + [key] if x)
+            db.session.commit()
+            sent += 1
+        except Exception as e:
+            db.session.rollback()
+            failed += 1
+            print(f"Reminder {key} to row {row.id} failed: {e}")
+        _reminder_job.update(sent=sent, failed=failed)
+        if delay:
+            time.sleep(delay)
+    return sent, failed
+
+
+@app.route('/admin/reminders', methods=['GET', 'POST'])
+@login_required
+def admin_reminders():
+    """Admin-only: list size by source, and a button per campaign. Sending runs in a background thread."""
+    if (current_user.email or '').lower() not in admin_emails():
+        return render_template('404.html'), 404
+    from markupsafe import escape
+    note = ''
+    if request.method == 'POST':
+        key = request.form.get('campaign')
+        if key not in REMINDER_CAMPAIGNS or request.form.get('confirm') != 'SEND':
+            note = 'Not sent: type SEND to confirm.'
+        elif not mail_configured():
+            note = 'Not sent: email is not configured.'
+        elif _reminder_job['running']:
+            note = f"Already sending {_reminder_job['running']}."
+        else:
+            _reminder_job.update(running=key, sent=0, failed=0)
+
+            def run():
+                with app.app_context():
+                    try:
+                        send_reminder_campaign(key)
+                    finally:
+                        _reminder_job['running'] = None
+            threading.Thread(target=run, daemon=True).start()
+            note = f'Sending {key} in the background. Refresh to see progress.'
+    rows = ReminderSignup.query.all()
+    live = [r for r in rows if r.confirmed and r.active]
+    by_source = {}
+    for r in live:
+        by_source[r.source or '?'] = by_source.get(r.source or '?', 0) + 1
+    out = ['<!doctype html><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width">',
+           '<title>Reminders</title><body style="font-family:system-ui;max-width:640px;margin:24px auto;padding:0 16px">',
+           '<h1>Opening Day reminders</h1>', f'<p><b>{escape(note)}</b></p>' if note else '',
+           f'<p>Confirmed and active: <b>{len(live)}</b> · unconfirmed: {sum(1 for r in rows if not r.confirmed)} · '
+           f'stopped: {sum(1 for r in rows if r.confirmed and not r.active)}</p>',
+           '<p>Organizers who saved a pool are added automatically when a campaign sends.</p><ul>']
+    out += [f'<li>{escape(k)}: {v}</li>' for k, v in sorted(by_source.items(), key=lambda kv: -kv[1])]
+    out.append('</ul>')
+    if _reminder_job['running']:
+        out.append(f"<p>Sending {_reminder_job['running']}: {_reminder_job['sent']} sent, {_reminder_job['failed']} failed.</p>")
+    for key, c in REMINDER_CAMPAIGNS.items():
+        done = sum(1 for r in live if key in r.sent.split(','))
+        out.append(f'<h2>{escape(c["label"])}</h2><p><i>{escape(c["subject"])}</i> · sent to {done}</p>'
+                   f'<form method="post"><input type="hidden" name="campaign" value="{key}">'
+                   f'<input name="confirm" placeholder="Type SEND" autocomplete="off"> <button>Send to everyone not yet sent</button></form>')
+    return ''.join(out)
 
 
 @app.route('/cron/update-scores', methods=['GET', 'POST'])

@@ -219,3 +219,19 @@ a:hover { color: var(--pd-green-dark); }
 .profile-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .profile-logout { font-weight: 700; color: var(--pd-muted); }
 .profile-logout:hover { color: var(--pd-ink); }
+
+/* G1 Opening Day reminder form (templates/_reminder_form.html) */
+.pd-remind { margin: 36px 0; padding: 24px; border: 1px solid var(--pd-line); border-radius: 18px; background: var(--pd-ground);
+  display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; font-family: Archivo, system-ui, sans-serif; }
+.pd-remind-copy { flex: 1 1 280px; }
+.pd-remind-copy h2 { font-size: 1.35rem; margin: 0 0 4px; }
+.pd-remind-copy p { margin: 0; color: var(--pd-ink-2); font-size: 15px; }
+.pd-remind-form { flex: 1 1 300px; display: flex; flex-wrap: wrap; gap: 10px; }
+.pd-remind-form input[type=email] { flex: 1 1 180px; min-height: 48px; padding: 0 14px; border: 1px solid #C9D3DD; border-radius: 12px; font-size: 16px; background: #fff; }
+.pd-remind-form input[type=email]:focus { outline: none; border-color: var(--pd-green); box-shadow: 0 0 0 3px rgba(11,125,62,0.15); }
+.pd-remind-label { position: absolute; left: -9999px; }
+.pd-remind-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.pd-remind-msg { flex: 1 1 300px; margin: 0; font-weight: 700; color: var(--pd-green-dark); }
+.pd-remind-err { flex-basis: 100%; margin: 0; color: #B42318; font-size: 14px; }
+.pd-remind-wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+@media print { .pd-remind { display: none !important; } }

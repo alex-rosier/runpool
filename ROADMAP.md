@@ -60,7 +60,8 @@ The full growth plan is section 13. Build items G1–G7 come from it. Order matt
 because December–February visitors are being lost right now.
 
 Before Opening Day (Mar 25, 2027):
-1. [ ] G1 Off-season reminder list ("Remind me before Opening Day"), live by Dec 20, 2026.
+1. [x] G1 Off-season reminder list ("Remind me before Opening Day"), live by Dec 20, 2026. Shipped 2026-12-09.
+   Alex: approve campaign wording in REMINDER_CAMPAIGNS (app.py) before Feb 20; send from /admin/reminders.
 2. [x] Shorter setup flow — "Option B": 3 steps with a step bar (1 Pool: name + start date defaulting to Opening
    Day · 2 Players: paste names, teams drawn at random instantly, tap to swap, "Draw Again" · 3 Save: Google or
    email). Shipped 2026-12-08. Signed-in organizers see 2 steps (no Save). Note: the canvas mockup labelled
@@ -98,6 +99,9 @@ Optional, Alex's call: a lean squares v1 for Super Bowl LXI (Feb 14, 2027) for h
   different canonical'; fixed in code 2026-12-09 (see CLAUDE.md log). Alex: open each report and click Validate Fix;
   URL Inspection -> Request Indexing for 3-4 team pages. Redirect entries for http://, www., /home and
   pools.calculatorwise.com are intentional and stay.
+  First look (2026-12-09): Google knew 5 URLs (2 indexed); sitemap read Dec 7 with 37 pages. The 'duplicate' was
+  the old /home URL (now a 301). 28-day queries: '13 run baseball pool' avg position 6.4, '13 run pool tracker' 7.8,
+  46 impressions, 0 clicks. Alex is signed in to Search Console in Claude's browser pane, so Claude can read it.
 - [ ] Apply for AdSense; when approved set ADSENSE_CLIENT (+ ADSENSE_SLOT, ADS_ENABLED) in Render.
 - [x] Namecheap email forwarding for hello@pooldraft.co.
 - [ ] Optional: connect Semrush or Ahrefs to Claude to replace the estimated keyword volumes with real data.
