@@ -92,11 +92,14 @@ Optional, Alex's call: a lean squares v1 for Super Bowl LXI (Feb 14, 2027) for h
 
 ## 7. Things only Alex can do (open)
 
-- [ ] Delete the old Render disk (web service → Disks) once confident in Neon → enables zero-downtime deploys.
+- [x] Delete the old Render disk (web service → Disks) once confident in Neon → enables zero-downtime deploys.
 - [ ] Google Search Console: submit sitemap, request indexing for home, tracker, rules, history, a few team pages.
+  Search Console is set up (domain property). Dec 9 email flagged 'Page with redirect' and 'Duplicate, Google chose
+  different canonical'; fixed in code 2026-12-09 (see CLAUDE.md log). Alex: open each report and click Validate Fix;
+  URL Inspection -> Request Indexing for 3-4 team pages. Redirect entries for http://, www., /home and
+  pools.calculatorwise.com are intentional and stay.
 - [ ] Apply for AdSense; when approved set ADSENSE_CLIENT (+ ADSENSE_SLOT, ADS_ENABLED) in Render.
-- [ ] Namecheap email forwarding for hello@pooldraft.co.
-- [ ] Confirm Nate G. is fine with the current quote wording.
+- [x] Namecheap email forwarding for hello@pooldraft.co.
 - [ ] Optional: connect Semrush or Ahrefs to Claude to replace the estimated keyword volumes with real data.
 Anything touching accounts, billing, DNS, credentials, or outreach in Alex's name is his. Claude prepares exact
 steps; never asks for passwords and never pastes secrets into chat or files.

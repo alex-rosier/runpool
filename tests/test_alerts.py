@@ -46,7 +46,7 @@ def test_standings_show_alert_form_and_start_your_own(pool):
     c, ids, _ = pool
     html = c.get(f"/game/{ids['token']}/scorecard").get_data(as_text=True)
     assert 'Email Me Updates' in html and 'Mike · Toronto Blue Jays' in html
-    assert 'Start Your Own Pool' in html and "start_pool_click" in html and '/start?' in html
+    assert 'Start Your Own Pool' in html and "start_pool_click" in html and '/create_game?' in html
 
 
 def test_signup_needs_confirmation_then_emails_only_new_numbers(pool):

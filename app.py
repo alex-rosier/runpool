@@ -141,6 +141,15 @@ def home_legacy():
 
 @app.errorhandler(404)
 def not_found_error(error):
+    # /13-run-pool-rules/ -> /13-run-pool-rules: a stray trailing slash in someone's link shouldn't lose the visit.
+    path = request.path
+    if request.method == 'GET' and len(path) > 1 and path.endswith('/'):
+        try:
+            app.url_map.bind('').match(path.rstrip('/'), method='GET')
+            qs = request.query_string.decode()
+            return redirect(path.rstrip('/') + (('?' + qs) if qs else ''), code=301)
+        except Exception:
+            pass
     return render_template('404.html'), 404
 
 
@@ -512,6 +521,44 @@ def sitemap_xml():
     return xml, 200, {'Content-Type': 'application/xml'}
 
 
+@app.route('/llms.txt')
+def llms_txt():
+    """Plain-text site summary for AI search/answer engines (llmstxt.org format). Facts come from the same
+    data files as the pages, so they stay in step with them."""
+    h = load_history()
+    top = sorted(h['recent']['team_win_share_pct'].items(), key=lambda kv: -kv[1])[:3]
+    top_txt = ', '.join(f"{TEAM_NAMES.get(t, t)} ({v:.1f}%)" for t, v in top)
+    base = f"https://{CANONICAL_HOST}"
+    body = f"""# PoolDraft
+
+> PoolDraft (pooldraft.co) is a free web app for running a 13 run baseball pool. An organizer creates a pool,
+> up to 30 players each get an MLB team, scores update automatically after every final, and the first team to
+> score every run total from 0 through 13 wins. Players don't need an account. PoolDraft never handles money.
+
+## How a 13 run pool works
+- Each player is assigned one MLB team (usually by random draw).
+- After each final regular-season game, the team's run total (0-13) is marked off; totals over 13 don't count.
+- The first team to collect all 14 numbers (0, 1, 2 ... 13) wins. Ties go to the team that needed fewer games.
+- Across {h['pools_simulated']:,} pools replayed from MLB seasons since 2000, the median pool lasted {h['days_to_winner']['median']} days;
+  8 in 10 ended between day {h['days_to_winner']['p10']} and day {h['days_to_winner']['p90']}. The winner's last number was 13 in {h['last_number_needed_pct']['13']}% of pools.
+- Teams that won the most replayed pools, 2015-2025: {top_txt}. An even share is 3.3%.
+
+## Key pages
+- [Start a free 13 run pool]({base}/): the app's homepage.
+- [13 run pool standings today]({base}/13-run-pool-standings-today): every MLB team's 0-13 card this season, updated every 20 minutes during games.
+- [13 run pool rules]({base}/13-run-pool-rules): rules, tiebreakers and FAQs.
+- [How to run a 13 run pool]({base}/how-to-run-a-13-run-pool): step-by-step organizer guide.
+- [13 run pool odds by team]({base}/13-run-pool-history): which MLB teams win 13 run pools most often, from Retrosheet data since 2000.
+- [Printable 13 run pool sheet]({base}/13-run-pool-sheet): free printable grid for all 30 teams.
+- Team pages, e.g. [New York Yankees 13 run pool odds]({base}/13-run-pool/new-york-yankees): one per MLB team.
+
+## Notes
+- Historical data: obtained free of charge from and copyrighted by Retrosheet (www.retrosheet.org).
+- Contact: hello@pooldraft.co
+"""
+    return body, 200, {'Content-Type': 'text/plain; charset=utf-8'}
+
+
 @app.route('/favicon.ico')
 def favicon():
     return app.send_static_file('favicon.ico')
@@ -587,9 +634,67 @@ def team_page(slug):
     numbers = [{'n': n, 'team': t['run_pct_since_2015'][str(n)], 'league': league[str(n)]} for n in range(14)]
     best_high = max(t['high_numbers_vs_league'].items(), key=lambda kv: kv[1])
     worst_high = min(t['high_numbers_vs_league'].items(), key=lambda kv: kv[1])
+    # Related teams instead of the same 30-link list on every page (that boilerplate made Google treat
+    # the team pages as duplicates of each other): the division, and the teams just above/below in odds.
+    division_name, division = next((d, ts) for d, ts in DIVISIONS.items() if abbrev in ts)
+    neighbours = [x for x in ranked[max(0, rank - 3):rank + 2] if x != abbrev]
+    link = lambda x: {'name': TEAM_NAMES[x], 'slug': team_slug(x), 'rank': ranked.index(x) + 1}
     return render_template('team.html', abbrev=abbrev, name=TEAM_NAMES[abbrev], t=t, rank=rank,
                            numbers=numbers, best_high=best_high, worst_high=worst_high,
-                           fair_share=round(100 / 30, 1))
+                           fair_share=round(100 / 30, 1), slug=slug, season=team_season(abbrev),
+                           division_name=division_name,
+                           division=[link(x) for x in division if x != abbrev],
+                           neighbours=[link(x) for x in neighbours])
+
+
+DIVISIONS = {
+    'AL East': ['BAL', 'BOS', 'NYY', 'TB', 'TOR'], 'AL Central': ['CWS', 'CLE', 'DET', 'KC', 'MIN'],
+    'AL West': ['ATH', 'HOU', 'LAA', 'SEA', 'TEX'], 'NL East': ['ATL', 'MIA', 'NYM', 'PHI', 'WAS'],
+    'NL Central': ['CHC', 'CIN', 'MIL', 'PIT', 'STL'], 'NL West': ['ARI', 'COL', 'LAD', 'SD', 'SF'],
+}
+_team_season_cache = {}
+
+
+def team_season(abbrev):
+    """One team's latest stored season from the league tracker (LeagueScore), for its team page.
+
+    Stored data only: never starts a backfill. Returns None when there's no data. Computed once per
+    (season, row count) for all teams, so 30 team pages cost one query each after the first.
+    """
+    try:
+        season = db.session.query(db.func.max(LeagueScore.season)).scalar()
+        if not season:
+            return None
+        count = LeagueScore.query.filter_by(season=season).count()
+        if _team_season_cache.get('key') != (season, count):
+            rows = (db.session.query(LeagueScore.game_date, LeagueScore.team, LeagueScore.runs)
+                    .filter(LeagueScore.season == season).order_by(LeagueScore.game_date).all())
+            finished, _current = league_pools(rows)
+            opening = rows[0][0]
+            data = {}
+            for d, team, runs in rows:
+                s = data.setdefault(team, {'games': 0, 'runs': 0, 'hits': set(), 'thirteens': 0,
+                                           'completed_on': None, 'completed_games': None})
+                s['games'] += 1
+                s['runs'] += runs
+                s['thirteens'] += runs == 13
+                if 0 <= runs <= 13 and runs not in s['hits']:
+                    s['hits'].add(runs)
+                    if len(s['hits']) == 14:
+                        s['completed_on'], s['completed_games'] = d, s['games']
+            for team, s in data.items():
+                s.update(season=season, opening_day=opening, through=rows[-1][0],
+                         over=datetime.now().date() >= date(season, 10, 1),
+                         missing=[n for n in range(14) if n not in s['hits']],
+                         avg_runs=round(s['runs'] / s['games'], 2) if s['games'] else 0,
+                         pools_won=sum(1 for p in finished if team in p['winners']),
+                         pools_total=len(finished))
+            _team_season_cache.update(key=(season, count), data=data)
+        # The tracker stores the A's as OAK (the team row predates the move); teams.json uses ATH.
+        return _team_season_cache['data'].get('OAK' if abbrev == 'ATH' else abbrev)
+    except Exception as e:
+        print(f"team_season failed: {e}")
+        return None
 
 
 @app.route('/13-run-pool-rules')

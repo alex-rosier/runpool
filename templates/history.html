@@ -13,7 +13,7 @@
     <div class="stat"><div class="num">{{ (h.tie_rate * 100)|round(1) }}%</div><div class="lbl">Pools where two teams finish on the same day, so have a tiebreaker ready.</div></div>
   </div>
 
-  <div class="cta">Running a pool this season? <a href="{{ url_for('start') }}">Start a free 13 run pool on PoolDraft</a>. Share one link, and standings update automatically after every final.</div>
+  <div class="cta">Running a pool this season? <a href="{{ url_for('create_game') }}">Start a free 13 run pool on PoolDraft</a>. Share one link, and standings update automatically after every final.</div>
 
   <h2>Which teams win 13 run pools most often?</h2>
   <p>Share of simulated pools each team won. High-scoring offenses and hitter-friendly parks get to 11, 12 and 13 sooner. In an even draw, every team would win about 3.3%.</p>

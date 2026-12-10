@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Start a 13 run pool | PoolDraft{% endblock %}
+{# noindex: a form with no content of its own; the homepage is the page that ranks for 'start a pool'. #}
+{% block robots %}<meta name="robots" content="noindex, follow">{% endblock %}
 
 {# Setup flow, "Option B": 1 Pool (name + start date) -> 2 Players (paste names, teams drawn at random,
    tap a team to swap, Draw Again) -> 3 Save (save_pool.html; signed-out visitors only).

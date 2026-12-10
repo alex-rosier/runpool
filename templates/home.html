@@ -28,7 +28,11 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');</script>
 {% endif %}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"PoolDraft","alternateName":"pooldraft.co","url":"https://pooldraft.co/"}
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://pooldraft.co/#website","name":"PoolDraft","alternateName":"pooldraft.co","url":"https://pooldraft.co/","publisher":{"@id":"https://pooldraft.co/#org"}},
+ {"@type":"Organization","@id":"https://pooldraft.co/#org","name":"PoolDraft","url":"https://pooldraft.co/","logo":"https://pooldraft.co/static/apple-touch-icon.png","email":"hello@pooldraft.co"},
+ {"@type":"WebApplication","name":"PoolDraft 13 Run Pool App","url":"https://pooldraft.co/","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","description":"Free app for running a 13 run baseball pool: up to 30 players each get an MLB team, scores update automatically after every final, and the first team to score every total from 0 to 13 wins.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://pooldraft.co/#org"}}
+]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -51,7 +55,7 @@
       <h1>Set up your 13 run pool in seconds, for free</h1>
       <p class="hp-lede">Pick teams and invite friends — your scores update automatically. A better baseball season is waiting.</p>
       <div class="hp-ctas">
-        <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a Pool for Free</a>
+        <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('create_game') }}">Start a Pool for Free</a>
       </div>
       <p class="hp-fine">Free for up to 30 players · Players don't need an account · No app to download</p>
     </div>
@@ -131,7 +135,7 @@
           <p>After every final, each card is marked, the standings re-sort, and the winner is called. Ties too.</p>
         </li>
       </ol>
-      <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a Pool for Free</a>
+      <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('create_game') }}">Start a Pool for Free</a>
     </div>
   </section>
 
@@ -189,7 +193,7 @@
   <section class="hp-wrap hp-final">
     <h2>Start your pool today.</h2>
     <p>It's free, takes seconds to set up, and scores itself all season.</p>
-    <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('start') }}">Start a Pool for Free</a>
+    <a class="hp-btn hp-btn-green hp-btn-lg" href="{{ url_for('create_game') }}">Start a Pool for Free</a>
   </section>
 </main>
 

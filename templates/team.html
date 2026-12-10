@@ -1,12 +1,35 @@
 {% extends "base.html" %}
 {% block title %}{{ name }} 13 Run Pool Odds | PoolDraft{% endblock %}
 {% block description %}How good is the {{ name }} draw in a 13 run pool? Since 2015 they won {{ '%.1f'|format(t.win_share_recent) }}% of simulated pools (#{{ rank }} of 30). See how often they score each number.{% endblock %}
+{# Every block below is driven by this team's own numbers (teams.json + the live tracker's latest season).
+   Keep shared boilerplate short: Google folded these 30 pages together as duplicates when most of the
+   text was identical. #}
+{% set verdict = 'a good draw' if rank <= 8 else ('a tough draw' if rank >= 23 else 'a middle-of-the-pack draw') %}
+{% set q1 = 'Are the ' ~ name ~ ' a good team to get in a 13 run pool?' %}
+{% set a1 = 'They are ' ~ verdict ~ '. In pools replayed from the 2015–2025 seasons, the ' ~ name ~ ' won ' ~ ('%.1f'|format(t.win_share_recent)) ~ '% of the time, #' ~ rank ~ ' of 30 teams. An even share would be ' ~ fair_share ~ '%.' %}
+{% set q2 = 'Which number is hardest for the ' ~ name ~ ' in a 13 run pool?' %}
+{% set a2 = 'Usually ' ~ t.hardest_number ~ '. Since 2015 the ' ~ name ~ ' scored exactly ' ~ t.hardest_number ~ ' runs in ' ~ t.run_pct_since_2015[t.hardest_number|string] ~ '% of their games, the rarest total from 0 to 13. They score exactly ' ~ best_high[0] ~ ' runs ' ~ best_high[1] ~ ' times as often as the average team.' %}
+{% set q3 = 'How long does it take the ' ~ name ~ ' to score every number from 0 to 13?' %}
+{% set a3 = 'When they finish their card, it takes a median of ' ~ (t.median_days_to_complete|round|int) ~ ' days from the pool\'s start date (pools replayed from 2015–2025, a new start every week). They average ' ~ t.avg_runs_since_2015 ~ ' runs per game.' %}
+{% block head_extra %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+  {"@type":"ListItem","position":1,"name":"13 run pool odds by team","item":"https://pooldraft.co/13-run-pool-history"},
+  {"@type":"ListItem","position":2,"name":{{ name|tojson }},"item":"https://pooldraft.co/13-run-pool/{{ slug }}"}]},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":{{ q1|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ a1|tojson }}}},
+  {"@type":"Question","name":{{ q2|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ a2|tojson }}}},
+  {"@type":"Question","name":{{ q3|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ a3|tojson }}}}]}
+]}
+</script>
+{% endblock %}
 {% block content %}
 <div class="content-page">
-  <p class="crumbs"><a href="{{ url_for('history_page') }}">13 run pool history</a> &rsaquo; {{ name }}</p>
+  <p class="crumbs"><a href="{{ url_for('history_page') }}">13 run pool odds by team</a> &rsaquo; {{ name }}</p>
   <h1>{{ name }} in a 13 Run Pool</h1>
   <p class="lede">
-    {% if rank <= 8 %}Good draw. {% elif rank >= 23 %}Tough draw. {% else %}Middle-of-the-pack draw. {% endif %}
+    {{ verdict[0]|upper ~ verdict[1:] }}.
     In pools replayed from the 2015–2025 seasons, the {{ name }} won <strong>{{ '%.1f'|format(t.win_share_recent) }}%</strong> of the time,
     ranking <strong>#{{ rank }} of 30</strong>. A perfectly even draw would be {{ fair_share }}%.
   </p>
@@ -17,6 +40,25 @@
     <div class="stat"><div class="num">{{ t.run_pct_since_2015['13'] }}%</div><div class="lbl">Games where they scored exactly 13 (league: {{ numbers[13].league }}%)</div></div>
     <div class="stat"><div class="num">{{ t.avg_runs_since_2015 }}</div><div class="lbl">Runs per game since 2015</div></div>
   </div>
+
+  {% if season %}
+  <h2>The {{ name }} in {{ season.season }}</h2>
+  <p>
+    {% if season.completed_on %}
+    In a pool starting on Opening Day ({{ season.opening_day.strftime('%B %-d') }}), the {{ name }} scored every number from 0 to 13
+    by <strong>{{ season.completed_on.strftime('%B %-d') }}</strong>, in game {{ season.completed_games }}.
+    {% else %}
+    Starting from Opening Day ({{ season.opening_day.strftime('%B %-d') }}), the {{ name }} {% if season.over %}finished {{ season.season }}{% else %}are{% endif %}
+    still missing <strong>{{ season.missing|join(', ') }}</strong> after {{ season.games }} games.
+    {% endif %}
+    They scored exactly 13 runs {{ season.thirteens }} time{{ '' if season.thirteens == 1 else 's' }} and averaged {{ season.avg_runs }} runs a game.
+    {% if season.pools_total %}
+    Run as back-to-back league-wide pools on our <a href="{{ url_for('standings_today') }}">13 run pool tracker</a>,
+    {{ season.season }} produced {{ season.pools_total }} finished pool{{ '' if season.pools_total == 1 else 's' }};
+    the {{ name }} won {{ season.pools_won if season.pools_won else 'none' }}{% if season.pools_won %} of them{% endif %}.
+    {% endif %}
+  </p>
+  {% endif %}
 
   <h2>Where the {{ name }} win or lose a pool</h2>
   <p>Low numbers come for everyone. Pools are decided on 9 through 13, and that's where teams differ.
@@ -39,13 +81,21 @@
   <p>The {{ name }} haven't won a pool that started on Opening Day in any season since 2000.</p>
   {% endif %}
 
-  <div class="cta">Got the {{ name }} in your pool? <a href="{{ url_for('start') }}">Run your 13 run pool free on PoolDraft</a>. Everyone sees their card, and it updates automatically after every final.</div>
+  <h2>{{ name }} 13 run pool questions</h2>
+  <div class="faq">
+    <h3>{{ q1 }}</h3><p>{{ a1 }}</p>
+    <h3>{{ q2 }}</h3><p>{{ a2 }}</p>
+    <h3>{{ q3 }}</h3><p>{{ a3 }}</p>
+  </div>
 
-  <h2>Every team</h2>
-  <ul class="team-grid">
-    {% for tname, slug in team_links %}<li><a href="{{ url_for('team_page', slug=slug) }}">{{ tname }}</a></li>{% endfor %}
-  </ul>
-  <p>New to the format? Read the <a href="{{ url_for('rules_page') }}">13 run pool rules</a> or see <a href="{{ url_for('history_page') }}">which teams win most</a>.</p>
+  <div class="cta">Got the {{ name }} in your pool? <a href="{{ url_for('create_game') }}">Run your 13 run pool free on PoolDraft</a>. Everyone sees their card, and it updates automatically after every final.</div>
+
+  <h2>Compare</h2>
+  <p><strong>{{ division_name }}:</strong>
+    {% for x in division %}<a href="{{ url_for('team_page', slug=x.slug) }}">{{ x.name }}</a> (#{{ x.rank }}){{ ', ' if not loop.last }}{% endfor %}.</p>
+  <p><strong>Closest odds:</strong>
+    {% for x in neighbours %}<a href="{{ url_for('team_page', slug=x.slug) }}">{{ x.name }}</a> (#{{ x.rank }}){{ ', ' if not loop.last }}{% endfor %}.
+    See <a href="{{ url_for('history_page') }}">all 30 teams ranked</a> or read the <a href="{{ url_for('rules_page') }}">13 run pool rules</a>.</p>
   <p class="note">The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org">www.retrosheet.org</a>.</p>
 </div>
 {% endblock %}

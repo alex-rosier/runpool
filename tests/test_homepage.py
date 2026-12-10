@@ -23,7 +23,7 @@ def test_homepage_renders_with_signup_links(client):
     r = client.get('/', headers={'Host': 'pooldraft.co'})
     assert r.status_code == 200
     html = r.get_data(as_text=True)
-    assert html.count('href="/start"') >= 3
+    assert html.count('href="/create_game"') >= 3 and 'href="/start"' not in html
     assert 'Start a Pool for Free' in html and 'Sign up with email' not in html
     assert '<details open><summary>' in html
     assert 'href="/login"' in html

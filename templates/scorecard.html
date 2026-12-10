@@ -142,7 +142,7 @@
       <h2>Run a pool like this for your own group</h2>
       <p>Free for up to 30 players. Takes a minute to set up, and the scores update themselves all season.</p>
     </div>
-    <a class="sd-btn sd-btn-green" href="{{ url_for('start', utm_source='pool_standings', utm_medium='referral') }}" onclick="if (window.gtag) gtag('event', 'start_pool_click', {location: 'standings'});">Start Your Own Pool</a>
+    <a class="sd-btn sd-btn-green" href="{{ url_for('create_game', utm_source='pool_standings', utm_medium='referral') }}" onclick="if (window.gtag) gtag('event', 'start_pool_click', {location: 'standings'});">Start Your Own Pool</a>
   </section>
   {% endif %}
 

@@ -138,3 +138,57 @@ def test_adsense_accepts_bare_pub_id(monkeypatch):
     c = app.test_client()
     assert c.get('/ads.txt', headers={'Host': 'pooldraft.co'}).get_data(as_text=True) == 'google.com, pub-987, DIRECT, f08c47fec0942fa0\n'
     assert 'client=ca-pub-987' in c.get('/', headers={'Host': 'pooldraft.co'}).get_data(as_text=True)
+
+
+def test_no_internal_links_to_redirecting_start_url(client):
+    """Search Console flagged 'Page with redirect': every page linked to /start (a 302). Link the wizard directly."""
+    for path in ['/', '/13-run-pool-rules', '/13-run-pool-history', '/13-run-pool/new-york-yankees',
+                 '/13-run-pool-sheet', '/how-to-run-a-13-run-pool', '/login']:
+        html = client.get(path).get_data(as_text=True)
+        assert 'href="/start' not in html, path
+    assert client.get('/start').status_code == 302  # old links still work
+
+
+def test_wizard_is_noindex_and_trailing_slash_redirects(client):
+    assert 'content="noindex, follow"' in client.get('/create_game').get_data(as_text=True)
+    r = client.get('/13-run-pool-rules/?a=1')
+    assert r.status_code == 301 and r.headers['Location'].endswith('/13-run-pool-rules?a=1')
+    assert client.get('/not-a-page/').status_code == 404
+
+
+def test_team_pages_are_distinct(client):
+    """Google picked other canonicals for near-identical team pages: each page needs its own FAQ, related
+    teams and schema, and no shared 30-team link list."""
+    import json, re
+    a = client.get('/13-run-pool/new-york-yankees').get_data(as_text=True)
+    b = client.get('/13-run-pool/colorado-rockies').get_data(as_text=True)
+    for html, name in ((a, 'New York Yankees'), (b, 'Colorado Rockies')):
+        ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+        types = {g['@type'] for g in ld['@graph']}
+        assert types == {'BreadcrumbList', 'FAQPage'}
+        assert f'Are the {name} a good team' in html
+        assert html.count('href="/13-run-pool/') < 12  # division + closest odds, not all 30
+    assert 'AL East' in a and 'NL West' in b and 'Boston Red Sox' in a
+
+
+def test_team_page_shows_latest_tracked_season(client):
+    from datetime import date, timedelta
+    from app import LeagueScore
+    with app.app_context():
+        d0 = date(2026, 3, 26)
+        for i, runs in enumerate(list(range(14)) + [13]):  # NYY: 0..13 in 14 games, then another 13
+            db.session.add(LeagueScore(game_pk=1000 + i, game_date=d0 + timedelta(days=i), season=2026, team='NYY', runs=runs))
+            db.session.add(LeagueScore(game_pk=1000 + i, game_date=d0 + timedelta(days=i), season=2026, team='OAK', runs=2))
+        db.session.commit()
+    a = client.get('/13-run-pool/new-york-yankees').get_data(as_text=True)
+    assert 'The New York Yankees in 2026' in a and 'by <strong>April 8</strong>, in game 14' in a
+    assert 'exactly 13 runs 2 times' in a and 'won 1 of them' in a
+    ath = client.get('/13-run-pool/athletics').get_data(as_text=True)  # stored as OAK
+    assert 'still missing' in ath and 'The Athletics in 2026' in ath
+
+
+def test_llms_txt_and_home_schema(client):
+    txt = client.get('/llms.txt').get_data(as_text=True)
+    assert txt.startswith('# PoolDraft') and 'https://pooldraft.co/13-run-pool-rules' in txt and 'Retrosheet' in txt
+    home = client.get('/').get_data(as_text=True)
+    assert '"WebApplication"' in home and '"Organization"' in home
