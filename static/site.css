@@ -190,7 +190,8 @@ a { color: var(--green); }
 .hp-teams::after { right: 0; background: linear-gradient(270deg, #0E2133, rgba(14,33,51,0)); }
 .hp-teams-track { display: flex; gap: 10px; width: max-content; animation: hp-marquee 70s linear infinite; }
 .hp-teams:hover .hp-teams-track { animation-play-state: paused; }
-.hp-team-pill { white-space: nowrap; color: #C7D5E3; font-weight: 600; font-size: 14px; padding: 6px 14px; border: 1px solid #23405C; border-radius: 999px; }
+.hp-team-pill { white-space: nowrap; text-decoration: none; color: #C7D5E3; font-weight: 600; font-size: 14px; padding: 6px 14px; border: 1px solid #23405C; border-radius: 999px; }
+.hp-team-pill:hover, .hp-team-pill:focus-visible { color: #fff; border-color: #0B7D3E; text-decoration: none; }
 @keyframes hp-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .hp-teams-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } }
 

@@ -79,7 +79,8 @@
 
 <div class="hp-teams" aria-label="All 30 MLB teams can be in your pool">
   <div class="hp-teams-track">
-    {% for copy in range(2) %}{% for t in all_teams %}<span class="hp-team-pill"{% if copy %} aria-hidden="true"{% endif %}>{{ t }}</span>{% endfor %}{% endfor %}
+    {# Each name links to its team odds page (the homepage is the strongest page for passing links). The second copy only makes the scroll loop seamless: hidden from screen readers and keyboard. #}
+    {% for copy in range(2) %}{% for name, slug in all_teams %}<a class="hp-team-pill" href="{{ url_for('team_page', slug=slug) }}"{% if copy %} aria-hidden="true" tabindex="-1"{% endif %}>{{ name }}</a>{% endfor %}{% endfor %}
   </div>
 </div>
 

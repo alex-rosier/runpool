@@ -192,3 +192,12 @@ def test_llms_txt_and_home_schema(client):
     assert txt.startswith('# PoolDraft') and 'https://pooldraft.co/13-run-pool-rules' in txt and 'Retrosheet' in txt
     home = client.get('/').get_data(as_text=True)
     assert '"WebApplication"' in home and '"Organization"' in home
+
+
+def test_every_team_page_linked_from_home_and_odds_hub(client):
+    """Team pages need links from strong pages, not just the sitemap (Alex flagged this 2026-12-09)."""
+    import re
+    for path in ['/', '/13-run-pool-history']:
+        html = client.get(path).get_data(as_text=True)
+        slugs = set(re.findall(r'href="/13-run-pool/([a-z-]+)"', html))
+        assert len(slugs) == 30, (path, len(slugs))

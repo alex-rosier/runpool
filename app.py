@@ -592,7 +592,7 @@ def history_page():
     all_time = h['team_win_share_pct']
     recent = h['recent']['team_win_share_pct']
     teams = sorted(TEAM_NAMES, key=lambda t: -recent.get(t, 0))
-    team_rows = [{'abbrev': t, 'name': TEAM_NAMES[t], 'recent': recent.get(t, 0.0), 'all_time': all_time.get(t, 0.0)}
+    team_rows = [{'abbrev': t, 'name': TEAM_NAMES[t], 'slug': team_slug(t), 'recent': recent.get(t, 0.0), 'all_time': all_time.get(t, 0.0)}
                  for t in teams]
     max_share = max(r['recent'] for r in team_rows) or 1
     run_rows = [(k, v) for k, v in h['run_total_pct'].items()]
@@ -1426,7 +1426,7 @@ def home():
     today = datetime.now().date()
     days_to_opening = (OPENING_DAY - today).days
     return render_template('home.html', top_teams=top_teams, days_to_opening=days_to_opening,
-                           all_teams=sorted(TEAM_NAMES.values()),
+                           all_teams=sorted((TEAM_NAMES[t], team_slug(t)) for t in TEAM_NAMES),
                            opening_day=OPENING_DAY, league=league_snapshot())
 
 
