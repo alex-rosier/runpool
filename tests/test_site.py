@@ -201,3 +201,28 @@ def test_every_team_page_linked_from_home_and_odds_hub(client):
         html = client.get(path).get_data(as_text=True)
         slugs = set(re.findall(r'href="/13-run-pool/([a-z-]+)"', html))
         assert len(slugs) == 30, (path, len(slugs))
+
+
+def test_indexnow_key_file_and_ping(client):
+    r = client.get(f'/{appmod.INDEXNOW_KEY}.txt')
+    assert r.status_code == 200 and r.get_data(as_text=True) == appmod.INDEXNOW_KEY
+    calls = []
+
+    class Resp:
+        status_code = 202
+    with app.test_request_context():
+        urls = appmod.sitemap_urls()
+        assert appmod.indexnow_ping(urls, post=lambda url, **kw: calls.append((url, kw)) or Resp()) == 202
+    url, kw = calls[0]
+    assert url == 'https://api.indexnow.org/indexnow' and kw['json']['host'] == 'pooldraft.co'
+    assert 'https://pooldraft.co/13-run-pool/toronto-blue-jays' in kw['json']['urlList']
+    assert appmod.indexnow_ping(['x'], post=lambda *a, **k: (_ for _ in ()).throw(OSError('down'))) is None
+
+
+def test_ga_events_queued_on_signup_fire_on_next_page(client):
+    r = client.post('/register', data={'name': 'Ana', 'email': 'ana@example.test', 'password': 'pw123456',
+                                       'confirm_password': 'pw123456'}, follow_redirects=True)
+    html = r.get_data(as_text=True)
+    assert "gtag('event', \"sign_up\", {\"method\": \"email\"})" in html
+    assert 'sign_up' not in client.get('/13-run-pool-rules').get_data(as_text=True)  # fired once only
+    assert "wizard_step" in client.get('/create_game').get_data(as_text=True)

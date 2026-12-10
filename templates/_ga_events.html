@@ -1,0 +1,3 @@
+{# Fires GA4 events queued on the server with ga_event() in app.py (sign_up, login). Include right after gtag('config'). #}
+{% for e in pop_ga_events() %}gtag('event', {{ e.name|tojson }}, {{ e.params|tojson }});
+{% endfor %}

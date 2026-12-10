@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='standings.css') }}">
 {% if ga_measurement_id %}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');{% include '_ga_events.html' %}gtag('event','pool_view',{role:{{ ('organizer' if is_owner else 'player')|tojson }}});</script>
 {% endif %}
 {% include '_ads_head.html' %}
 </head>

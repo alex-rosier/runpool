@@ -126,6 +126,8 @@
         $('sf-bar-label').textContent = 'Step ' + n + ' of ' + STEPS.length + ' · ' + STEPS[n - 1];
         window.scrollTo(0, 0);
         if (n === 2) renderRoster();
+        // Funnel: GA4 sees how many visitors reach each wizard step (step 1 = the page view).
+        if (window.gtag && n > 1) gtag('event', 'wizard_step', { step: n, step_name: STEPS[n - 1] });
     }
 
     /* ---- Step 1: name + start date ---- */

@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 {% if ga_measurement_id %}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');{% include '_ga_events.html' %}</script>
 {% endif %}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[

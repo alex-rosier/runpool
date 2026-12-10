@@ -15,6 +15,7 @@ from flask_login import LoginManager, UserMixin, login_user, login_required, log
 from flask_bcrypt import Bcrypt
 from datetime import datetime, date, timedelta
 import secrets
+import requests
 import re
 import threading
 import pdp
@@ -483,6 +484,18 @@ def inject_analytics():
             'adsense_client': adsense_client(), 'adsense_slot': os.getenv('ADSENSE_SLOT', '')}
 
 
+def ga_event(name, **params):
+    """Queue a GA4 event for the next page this browser renders (templates/_ga_events.html fires it). Used for
+    things that happen on the server, like sign-ups, so they're counted whichever page the visitor lands on."""
+    session['ga_events'] = (session.get('ga_events') or [])[-9:] + [{'name': name, 'params': params}]
+
+
+@app.context_processor
+def inject_ga_events():
+    # Pop only when a page with the GA tag renders (every HTML page includes it via _ga_events.html).
+    return {'pop_ga_events': lambda: session.pop('ga_events', None) or []}
+
+
 @app.context_processor
 def inject_pending_pool():
     """A signed-out visitor who built a pool but didn't save it gets a reminder bar on every page."""
@@ -535,6 +548,58 @@ def sitemap_xml():
     return xml, 200, {'Content-Type': 'application/xml'}
 
 
+# ---- IndexNow: tells Bing (which also feeds ChatGPT search, Copilot and DuckDuckGo) and Yandex when pages change ----
+# The key is public by design: it's served at /<key>.txt so the search engines can check we own the site.
+INDEXNOW_KEY = '98925eb2b6127cd05777f2f0aba08dd9'
+_indexnow_state = {'tracker_day': None}
+
+
+@app.route(f'/{INDEXNOW_KEY}.txt')
+def indexnow_key_file():
+    return INDEXNOW_KEY, 200, {'Content-Type': 'text/plain'}
+
+
+def sitemap_urls():
+    return [f"https://{CANONICAL_HOST}{p}" for p in
+            SITEMAP_PATHS + [f"/13-run-pool/{team_slug(t)}" for t in sorted(TEAM_NAMES)]]
+
+
+def indexnow_ping(urls, post=None):
+    """Submit changed URLs. Never raises: a failed ping only means Bing finds the change a bit later."""
+    post = post or requests.post
+    try:
+        r = post('https://api.indexnow.org/indexnow', timeout=15, json={
+            'host': CANONICAL_HOST, 'key': INDEXNOW_KEY,
+            'keyLocation': f"https://{CANONICAL_HOST}/{INDEXNOW_KEY}.txt", 'urlList': list(urls)[:10000]})
+        print(f"IndexNow: {len(urls)} URLs -> {r.status_code}")
+        return r.status_code
+    except Exception as e:
+        print(f"IndexNow ping failed: {e}")
+        return None
+
+
+def indexnow_after_deploy(delay=90):
+    """On Render (RENDER_GIT_COMMIT is set), submit every sitemap URL once the new build is serving.
+    Each gunicorn worker may send it once per deploy; IndexNow accepts repeats."""
+    if not os.getenv('RENDER_GIT_COMMIT'):
+        return
+
+    def run():
+        time.sleep(delay)
+        with app.app_context(), app.test_request_context():
+            indexnow_ping(sitemap_urls())
+    threading.Thread(target=run, daemon=True).start()
+
+
+def indexnow_tracker_daily(today=None):
+    """Cron calls this after new league scores land: ping the live tracker at most once a day per worker."""
+    today = today or datetime.now().date()
+    if _indexnow_state['tracker_day'] == today:
+        return None
+    _indexnow_state['tracker_day'] = today
+    return indexnow_ping([f"https://{CANONICAL_HOST}/13-run-pool-standings-today"])
+
+
 @app.route('/llms.txt')
 def llms_txt():
     """Plain-text site summary for AI search/answer engines (llmstxt.org format). Facts come from the same
@@ -571,6 +636,9 @@ def llms_txt():
 - Contact: hello@pooldraft.co
 """
     return body, 200, {'Content-Type': 'text/plain; charset=utf-8'}
+
+
+indexnow_after_deploy()
 
 
 @app.route('/favicon.ico')
@@ -1007,6 +1075,7 @@ def register():
             db.session.commit()
             print("Successfully committed changes to user registration.")
             login_user(user)
+            ga_event('sign_up', method='email')
             game = finalize_pending_pool(user)
             if game:
                 return redirect(url_for('view_scorecard', game_token=game.token, created=1))
@@ -1040,6 +1109,7 @@ def login():
                 ok = False
         if ok:
             login_user(user)
+            ga_event('login', method='email')
             game = finalize_pending_pool(user)
             if game:
                 return redirect(url_for('view_scorecard', game_token=game.token, created=1))
@@ -1672,6 +1742,7 @@ def google_callback():
             print(f"User exists: {user.name} (ID: {user.id})")
             # User exists, log them in
             login_user(user)
+            ga_event('login', method='google')
             print("User logged in successfully")
             flash(f'Welcome, {user.name}!', 'success')
         else:
@@ -1697,6 +1768,7 @@ def google_callback():
                 
                 print("Logging in user...")
                 login_user(user)
+                ga_event('sign_up', method='google')
                 print("New user logged in successfully")
                 flash(f'Welcome, {user.name}!', 'success')
                 
@@ -2153,6 +2225,8 @@ def cron_update_scores():
         results = run_score_update_pipeline()
         try:
             results['league_rows_added'] = update_league_scores()
+            if results['league_rows_added'] and os.getenv('RENDER_GIT_COMMIT'):
+                indexnow_tracker_daily()
         except Exception as e:
             results['league_error'] = str(e)
         return {'status': 'success', **results}
