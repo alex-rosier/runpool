@@ -491,6 +491,13 @@ def ga_event(name, **params):
 
 
 @app.context_processor
+def inject_posthog():
+    # POSTHOG_KEY = the project's public key (phc_...). POSTHOG_HOST defaults to PostHog US cloud.
+    return {'posthog_key': os.getenv('POSTHOG_KEY', '').strip(),
+            'posthog_host': os.getenv('POSTHOG_HOST', 'https://us.i.posthog.com').rstrip('/')}
+
+
+@app.context_processor
 def inject_ga_events():
     # Pop only when a page with the GA tag renders (every HTML page includes it via _ga_events.html).
     return {'pop_ga_events': lambda: session.pop('ga_events', None) or []}

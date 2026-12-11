@@ -226,3 +226,12 @@ def test_ga_events_queued_on_signup_fire_on_next_page(client):
     assert "gtag('event', \"sign_up\", {\"method\": \"email\"})" in html
     assert 'sign_up' not in client.get('/13-run-pool-rules').get_data(as_text=True)  # fired once only
     assert "wizard_step" in client.get('/create_game').get_data(as_text=True)
+
+
+def test_posthog_off_by_default_and_on_with_key(client, monkeypatch):
+    assert 'posthog' not in client.get('/').get_data(as_text=True)
+    monkeypatch.setenv('POSTHOG_KEY', 'phc_test123')
+    for path in ['/', '/13-run-pool-rules', '/13-run-pool-standings-today', '/privacy']:
+        html = client.get(path).get_data(as_text=True)
+        assert 'https://us-assets.i.posthog.com/static/array.full.js' in html and '"phc_test123"' in html, path
+    assert 'PostHog (product analytics' in client.get('/privacy').get_data(as_text=True)

@@ -29,7 +29,7 @@
   <p>You can block or delete cookies in your browser settings. If you block all cookies, you won't be able to sign in.</p>
 
   <h2>Services we use</h2>
-  <p>We share information with service providers only as needed to run PoolDraft: Render (hosting), Google (sign-in, analytics and advertising), and Resend (sending email). Baseball scores come from public MLB data. Historical statistics on our odds pages use data from Retrosheet.</p>
+  <p>We share information with service providers only as needed to run PoolDraft: Render (hosting), Google (sign-in, analytics and advertising),{% if posthog_key %} PostHog (product analytics, including recordings of how pages are used, with typed text hidden),{% endif %} and Resend (sending email). Baseball scores come from public MLB data. Historical statistics on our odds pages use data from Retrosheet.</p>
 
   <h2>Money</h2>
   <p>PoolDraft is for entertainment only. We never collect entry fees, payment details or prize money, and we don't ask for them.</p>

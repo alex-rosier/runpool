@@ -27,6 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');{% include '_ga_events.html' %}</script>
 {% endif %}
+{% include '_posthog.html' %}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"WebSite","@id":"https://pooldraft.co/#website","name":"PoolDraft","alternateName":"pooldraft.co","url":"https://pooldraft.co/","publisher":{"@id":"https://pooldraft.co/#org"}},

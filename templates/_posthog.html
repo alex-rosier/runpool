@@ -1,0 +1,22 @@
+{# PostHog product analytics (funnels, retention, session replays). Off unless POSTHOG_KEY is set in Render.
+   Mirrors every GA4 event: it replays gtag('event', ...) calls already in dataLayer and wraps dataLayer.push,
+   so templates keep calling gtag() only. Include AFTER the GA snippet. Inputs are masked in replays by default. #}
+{% if posthog_key %}
+<script>
+(function () {
+  var q = [];
+  function send(a) { if (window.posthog && window.posthog.__loaded) window.posthog.capture(a[0], a[1] || {}); else q.push(a); }
+  function take(args) { if (args && args[0] === 'event') send([args[1], args[2]]); }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.forEach(take);
+  var push = window.dataLayer.push;
+  window.dataLayer.push = function () { for (var i = 0; i < arguments.length; i++) take(arguments[i]); return push.apply(this, arguments); };
+  window.__pdPosthogReady = function (ph) {
+    {% if current_user.is_authenticated %}ph.identify('u{{ current_user.id }}');{% endif %}
+    q.forEach(function (a) { ph.capture(a[0], a[1] || {}); }); q = [];
+  };
+})();
+</script>
+<script async src="{{ posthog_host|replace('.i.posthog.com', '-assets.i.posthog.com') }}/static/array.full.js"
+  onload='posthog.init({{ posthog_key|tojson }}, {api_host: {{ posthog_host|tojson }}, person_profiles: "identified_only", loaded: window.__pdPosthogReady})'></script>
+{% endif %}
