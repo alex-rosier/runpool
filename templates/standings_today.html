@@ -66,30 +66,9 @@
   </section>
   {% endif %}
 
-  <section class="sd-board" aria-label="Standings">
-    <div class="sd-row sd-head" aria-hidden="true">
-      <span class="sd-rank">#</span><span class="sd-player">Team</span><span class="sd-team">Still needs</span><span class="sd-gp">GP</span>
-      <span class="sd-cells">{% for n in range(14) %}<span>{{ n }}</span>{% endfor %}</span>
-      <span class="sd-hits">Hits</span>
-    </div>
-    {% for r in board %}
-    <div class="sd-row{% if r.rank == 1 and r.count > 0 %} sd-lead{% endif %}">
-      <span class="sd-rank">{% if r.tied %}T-{% endif %}{{ r.rank }}</span>
-      <span class="sd-player">{{ r.team }}</span>
-      <span class="sd-team">{% if r.missing %}{{ r.missing|join(', ') }}{% else %}Done{% endif %}</span>
-      <span class="sd-gp"><span class="sd-mobile-label">GP </span>{{ r.gp }}</span>
-      <span class="sd-cells" aria-label="{{ r.team }} has {{ r.count }} of 14 numbers">
-        {% for n in range(14) %}<span class="sd-cell {% if n in r.new %}is-new{% elif n in r.hits %}is-hit{% endif %}">{{ n }}</span>{% endfor %}
-      </span>
-      <span class="sd-hits"><strong>{{ r.count }}</strong><small>/14</small></span>
-    </div>
-    {% endfor %}
-  </section>
-  <div class="sd-legend">
-    <span><i class="sd-key is-hit"></i>Hit</span>
-    {% if latest_day %}<span><i class="sd-key is-new"></i>New on {{ latest_day.strftime('%b %-d') }}</span>{% endif %}
-    <span><i class="sd-key"></i>Still needed</span>
-  </div>
+  {% include '_start_picker.html' %}
+
+  {% include '_league_board.html' %}
 
   {% include '_reminder_form.html' %}
 

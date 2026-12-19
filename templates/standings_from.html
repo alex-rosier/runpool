@@ -1,0 +1,103 @@
+{% set label = 'Opening Day ' ~ season if opening else start.strftime('%B %-d, %Y') %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="pd-build" content="{{ build_id }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Run Pool Standings: {{ label }} Start | PoolDraft</title>
+<meta name="description" content="13 run pool standings for pools that started {{ start.strftime('%B %-d, %Y') }}: all 30 MLB teams' numbers from 0 to 13{% if done %}, the winner and when they finished{% else %}, who leads and what each team still needs{% endif %}.">{% if not indexable %}
+<meta name="robots" content="noindex, follow">{% endif %}
+<link rel="canonical" href="https://pooldraft.co/13-run-pool-standings/{{ start.isoformat() }}">
+<meta property="og:title" content="13 Run Pool Standings: {{ label }} Start">
+<meta property="og:description" content="13 run pool standings for pools that started {{ start.strftime('%B %-d, %Y') }}: all 30 MLB teams' numbers from 0 to 13{% if done %}, the winner and when they finished{% else %}, who leads and what each team still needs{% endif %}.">
+<meta property="og:image" content="https://pooldraft.co{{ url_for('static', filename='og/pooldraft.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="{{ url_for('static', filename='favicon-48.png') }}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='nav.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='standings.css') }}">
+{% if ga_measurement_id %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');{% include '_ga_events.html' %}</script>
+{% endif %}
+{% include '_posthog.html' %}
+{% include '_ads_head.html' %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+ {"@type":"ListItem","position":1,"name":"13 run pool results","item":"https://pooldraft.co/13-run-pool-results"},
+ {"@type":"ListItem","position":2,"name":"{{ label }} start","item":"https://pooldraft.co/13-run-pool-standings/{{ start.isoformat() }}"}
+]}
+</script>
+</head>
+<body>
+<header class="sd-header">
+  {% include '_nav.html' %}
+  <div class="sd-wrap sd-titlebar">
+    <div>
+      <h1>13 run pool standings: {{ label }} start</h1>
+      <p class="sd-meta">Every MLB team's card for a pool that started {{ start.strftime('%A, %B %-d, %Y') }} · {% if done %}Won on {{ through.strftime('%B %-d') }}{% else %}Scores through {{ through.strftime('%A, %B %-d') }}{% endif %}</p>
+    </div>
+  </div>
+</header>
+
+<main class="sd-wrap sd-main">
+  {% include '_ad_slot.html' %}
+
+  {% if done %}
+  <section class="sd-winner" aria-label="Pool winner">
+    <div class="sd-winner-label">Winner</div>
+    <div class="sd-winner-name">{% for t in pool.winners %}{{ board | selectattr('abbrev', 'equalto', t) | map(attribute='team') | first }}{% if not loop.last %} and {% endif %}{% endfor %}</div>
+    <p>First to hit all 14 numbers, on {{ pool.end.strftime('%B %-d') }}: day {{ pool.days }} of the pool, in {{ pool.games }} games. The cards below show where every team stood that day.</p>
+  </section>
+  {% elif season_over %}
+  <section class="sd-notice"><strong>Nobody finished.</strong> No team hit all 14 numbers between {{ start.strftime('%B %-d') }} and the end of the {{ season }} regular season. These are the final cards.</section>
+  {% endif %}
+
+  {% include '_start_picker.html' %}
+
+  {% with latest_day = through %}{% include '_league_board.html' %}{% endwith %}
+
+  {% include '_reminder_form.html' %}
+
+  <section class="sd-bigcta">
+    <div>
+      <h2>Run this for your own group</h2>
+      <p>Your players' names, your teams, one link. Free, and it scores itself after every final.</p>
+    </div>
+    <a class="sd-btn sd-btn-green sd-btn-xl" href="{{ url_for('create_game') }}">Start Your Own Pool</a>
+  </section>
+
+  {% include '_ad_slot.html' %}
+
+  {% if order %}
+  <section class="st-block">
+    <h2>When each team finished</h2>
+    <p class="st-note">Playing for second or third place too? Here's when every team completed its card, counting games from {{ start.strftime('%B %-d') }}{% if not season_over %} through {{ latest_day.strftime('%B %-d') }}{% endif %}. Same-day finishes go to the team with fewer games.</p>
+    <table class="st-table">
+      <thead><tr><th>Team</th><th>Finished</th><th class="n">Days</th><th class="n">Games</th></tr></thead>
+      <tbody>
+      {% for f in order %}<tr><td>{{ f.team }}</td><td>{{ f.date.strftime('%b %-d') }}</td><td class="n">{{ f.days }}</td><td class="n">{{ f.games }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if order|length < 30 %}<p class="st-note">{{ 30 - order|length }} {{ 'team' if order|length == 29 else 'teams' }} {% if season_over %}never finished{% else %}still {{ 'has' if order|length == 29 else 'have' }} numbers to go{% endif %}.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="st-block st-prose">
+    <h2>Other {{ season }} start dates</h2>
+    <ul class="st-dates">
+      {% for d in starts if d != start %}<li><a href="{{ url_for('standings_from', start=d.isoformat()) }}">{% if d == first_day %}Opening Day{% else %}{{ d.strftime('%B %-d') }}{% endif %}</a></li>{% endfor %}
+    </ul>
+    <p>See <a href="{{ url_for('pool_results') }}">all {{ season }} 13 run pool results</a>, the <a href="{{ url_for('standings_today') }}">live league tracker</a>, or the <a href="{{ url_for('rules_page') }}">rules</a>. Only regular season finals count, and totals over 13 don't.</p>
+  </section>
+</main>
+{% include '_footer.html' %}
+</body>
+</html>

@@ -1,0 +1,10 @@
+{# "When did your pool start?" date picker. Needs first_day and latest_day; optional start (the date shown). #}
+{% if first_day and latest_day %}
+<form class="sd-picker" action="{{ url_for('pool_results') }}" method="get">
+  <label for="pool-start"><strong>When did your pool start?</strong> See every team's card from that day.</label>
+  <div class="sd-picker-row">
+    <input type="date" id="pool-start" name="start" required min="{{ first_day.isoformat() }}" max="{{ latest_day.isoformat() }}" value="{{ (start or first_day).isoformat() }}">
+    <button class="sd-btn sd-btn-green" type="submit">Show Standings</button>
+  </div>
+</form>
+{% endif %}

@@ -163,3 +163,13 @@ a { color: var(--green); }
 .sd-cta p { color: #C7D5E3; }
 .sd-cta > div { flex: 1 1 320px; }
 @media (max-width: 600px) { .sd-alerts-form .sd-btn, .sd-cta .sd-btn { width: 100%; } }
+
+/* Standings by start date: date picker, start-date links */
+.sd-picker { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; color: var(--ink-2); }
+.sd-picker label strong { color: var(--ink); }
+.sd-picker-row { display: flex; gap: 10px; }
+.sd-picker input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: 500 16px Archivo, sans-serif; }
+.st-scroll { overflow-x: auto; }
+.st-dates { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.st-dates a { display: inline-block; padding: 9px 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; }
+@media (max-width: 600px) { .sd-picker-row { width: 100%; } .sd-picker input { flex: 1; min-width: 0; } .st-table th, .st-table td { padding: 10px 7px; font-size: 14px; } }

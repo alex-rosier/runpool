@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="pd-build" content="{{ build_id }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Run Pool Results{% if season %} {{ season }}{% endif %} by Start Date | PoolDraft</title>
+<meta name="description" content="13 run pool results{% if season %} for {{ season }}{% endif %}: pick the day your pool started to see all 30 MLB teams' cards, the winner and how long it took.">
+<link rel="canonical" href="https://pooldraft.co/13-run-pool-results">
+<meta property="og:title" content="13 Run Pool Results by Start Date">
+<meta property="og:description" content="13 run pool results{% if season %} for {{ season }}{% endif %}: pick the day your pool started to see all 30 MLB teams' cards, the winner and how long it took.">
+<meta property="og:image" content="https://pooldraft.co{{ url_for('static', filename='og/pooldraft.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="{{ url_for('static', filename='favicon-48.png') }}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='nav.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='standings.css') }}">
+{% if ga_measurement_id %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');{% include '_ga_events.html' %}</script>
+{% endif %}
+{% include '_posthog.html' %}
+{% include '_ads_head.html' %}
+</head>
+<body>
+<header class="sd-header">
+  {% include '_nav.html' %}
+  <div class="sd-wrap sd-titlebar">
+    <div>
+      <h1>13 run pool results{% if season %} {{ season }}{% endif %}</h1>
+      <p class="sd-meta">Who won, based on the day your pool started{% if latest_day %} · Scores through {{ latest_day.strftime('%A, %B %-d') }}{% endif %}</p>
+    </div>
+  </div>
+</header>
+
+<main class="sd-wrap sd-main">
+  {% include '_ad_slot.html' %}
+  {% include '_start_picker.html' %}
+
+  {% if results %}
+  <section class="st-block">
+    <h2>{{ season }} winners by start date</h2>
+    <p class="st-note">A pool's winner depends on when it started, because only games from that day on count.</p>
+    <div class="st-scroll"><table class="st-table">
+      <thead><tr><th>Pool started</th><th>{% if season_over %}Winner{% else %}Winner or leader{% endif %}</th><th>Finished</th><th class="n">Days</th></tr></thead>
+      <tbody>
+      {% for r in results %}
+        <tr><td><a href="{{ url_for('standings_from', start=r.start.isoformat()) }}">{% if r.opening %}Opening Day ({{ r.start.strftime('%b %-d') }}){% else %}{{ r.start.strftime('%B %-d') }}{% endif %}</a></td>
+            {% if r.done %}<td>{{ r.winners|join(', ') }}</td><td>{{ r.pool.end.strftime('%b %-d') }}</td><td class="n">{{ r.pool.days }}</td>
+            {% elif season_over %}<td>No winner (closest: {{ r.leader.team }}, {{ r.leader.count }} of 14)</td><td>–</td><td class="n">–</td>
+            {% else %}<td>{{ r.leader.team }} leads ({{ r.leader.count }} of 14)</td><td>Still going</td><td class="n">–</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  {% else %}
+  <section class="sd-notice">No final scores stored yet. Check the <a href="{{ url_for('standings_today') }}">live tracker</a>.</section>
+  {% endif %}
+
+  {% include '_reminder_form.html' %}
+
+  <section class="sd-bigcta">
+    <div>
+      <h2>Run this for your own group</h2>
+      <p>Your players' names, your teams, one link. Free, and it scores itself after every final.</p>
+    </div>
+    <a class="sd-btn sd-btn-green sd-btn-xl" href="{{ url_for('create_game') }}">Start Your Own Pool</a>
+  </section>
+
+  <section class="st-block st-prose">
+    <h2>How to read these results</h2>
+    <p>In a 13 run pool, the first team to score every final run total from 0 to 13 wins. Pick your start date above to see each team's card from that day. If your pool tied on the same day, the usual tiebreak is fewer games played.</p>
+    <p>Looking further back? See <a href="{{ url_for('history_page') }}">every team's odds since 2000</a>, or follow the <a href="{{ url_for('standings_today') }}">13 run pool standings today</a>.</p>
+  </section>
+</main>
+{% include '_footer.html' %}
+</body>
+</html>

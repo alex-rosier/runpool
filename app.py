@@ -549,8 +549,7 @@ SITEMAP_PATHS = ['/', '/13-run-pool-standings-today', '/13-run-pool-rules', '/ho
 
 @app.route('/sitemap.xml')
 def sitemap_xml():
-    paths = SITEMAP_PATHS + [f"/13-run-pool/{team_slug(t)}" for t in sorted(TEAM_NAMES)]
-    urls = ''.join(f"<url><loc>https://{CANONICAL_HOST}{p}</loc></url>" for p in paths)
+    urls = ''.join(f"<url><loc>{u}</loc></url>" for u in sitemap_urls())
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
     return xml, 200, {'Content-Type': 'application/xml'}
 
@@ -568,7 +567,7 @@ def indexnow_key_file():
 
 def sitemap_urls():
     return [f"https://{CANONICAL_HOST}{p}" for p in
-            SITEMAP_PATHS + [f"/13-run-pool/{team_slug(t)}" for t in sorted(TEAM_NAMES)]]
+            SITEMAP_PATHS + start_date_paths() + [f"/13-run-pool/{team_slug(t)}" for t in sorted(TEAM_NAMES)]]
 
 
 def indexnow_ping(urls, post=None):
@@ -632,6 +631,7 @@ def llms_txt():
 ## Key pages
 - [Start a free 13 run pool]({base}/): the app's homepage.
 - [13 run pool standings today]({base}/13-run-pool-standings-today): every MLB team's 0-13 card this season, updated every 20 minutes during games.
+- [13 run pool results by start date]({base}/13-run-pool-results): pick the day a pool started and see all 30 teams' cards and the winner.
 - [13 run pool rules]({base}/13-run-pool-rules): rules, tiebreakers and FAQs.
 - [How to run a 13 run pool]({base}/how-to-run-a-13-run-pool): step-by-step organizer guide.
 - [13 run pool odds by team]({base}/13-run-pool-history): which MLB teams win 13 run pools most often, from Retrosheet data since 2000.
@@ -998,7 +998,118 @@ def standings_today():
     season_over = bool(rows) and (not in_season or season < today.year)
     return render_template('standings_today.html', season=season, ready=ready, board=board,
                            current=current, finished=finished, latest_day=latest_day, last_night=last_night,
-                           season_over=season_over, today=today)
+                           season_over=season_over, today=today, first_day=rows[0][0] if rows else None)
+
+
+# Standings by start date. Searchers want "my pool started on X, who's ahead?", so every start date in a
+# stored season has a page. Only Opening Day and the first of each month are indexable (and in the sitemap):
+# neighbouring dates are near-duplicates, so the rest are noindex but still work from the date picker.
+# These pages read stored LeagueScore rows only; they never start a backfill.
+
+def league_rows(season):
+    """(game_date, team, runs) for one stored season, oldest first."""
+    return (db.session.query(LeagueScore.game_date, LeagueScore.team, LeagueScore.runs)
+            .filter(LeagueScore.season == season).order_by(LeagueScore.game_date).all())
+
+
+def latest_league_season():
+    return db.session.query(db.func.max(LeagueScore.season)).scalar()
+
+
+def indexable_start_dates(first_day, latest_day):
+    """Opening Day plus the first of each later month that already has results."""
+    firsts = [date(first_day.year, m, 1) for m in range(first_day.month + 1, 10)]
+    return [first_day] + [d for d in firsts if d <= latest_day]
+
+
+def pool_from(rows, start):
+    """One 13 run pool starting on `start`. Returns (pool, finished): pool stops on the day a team wins."""
+    finished, current = league_pools([r for r in rows if r[0] >= start])
+    return (finished[0], True) if finished else (current, False)
+
+
+def finish_order(rows, start):
+    """Every team that collected 0-13 counting games from `start` on, in finishing order (date, then games)."""
+    hits, games, done = {}, {}, []
+    for d, team, runs in rows:
+        if d < start or len(hits.get(team, ())) == 14:
+            continue
+        games[team] = games.get(team, 0) + 1
+        if 0 <= runs <= 13:
+            hits.setdefault(team, set()).add(runs)
+            if len(hits[team]) == 14:
+                done.append({'team': ABBREV_TO_FULL.get(team, team), 'date': d, 'games': games[team],
+                             'days': (d - start).days + 1})
+    return sorted(done, key=lambda f: (f['date'], f['games'], f['team']))
+
+
+def season_is_over(season, today=None):
+    today = today or datetime.now().date()
+    return season < today.year or today > date(season, 10, 1)
+
+
+def start_date_paths():
+    """Sitemap paths for the indexable start-date pages, from stored data. Never raises."""
+    try:
+        season = latest_league_season()
+        if not season:
+            return []
+        first, latest = (db.session.query(db.func.min(LeagueScore.game_date), db.func.max(LeagueScore.game_date))
+                         .filter(LeagueScore.season == season).one())
+        return ['/13-run-pool-results'] + [f"/13-run-pool-standings/{d.isoformat()}"
+                                           for d in indexable_start_dates(first, latest)]
+    except Exception as e:
+        print(f"start_date_paths failed: {e}")
+        db.session.rollback()
+        return []
+
+
+@app.route('/13-run-pool-results')
+def pool_results():
+    """Hub: pick your pool's start date, or see who won for each key start date. ?start= is the picker."""
+    picked = request.args.get('start')
+    if picked:
+        try:
+            return redirect(url_for('standings_from', start=date.fromisoformat(picked).isoformat()))
+        except ValueError:
+            return redirect(url_for('pool_results'))
+    season = latest_league_season()
+    rows = league_rows(season) if season else []
+    results = []
+    if rows:
+        for d in indexable_start_dates(rows[0][0], rows[-1][0]):
+            pool, done = pool_from(rows, d)
+            results.append({'start': d, 'opening': d == rows[0][0], 'done': done, 'pool': pool,
+                            'winners': [ABBREV_TO_FULL.get(t, t) for t in pool['winners']] if done else [],
+                            'leader': None if done else league_board(pool, rows[-1][0])[0]})
+    return render_template('pool_results.html', season=season, results=results,
+                           first_day=rows[0][0] if rows else None, latest_day=rows[-1][0] if rows else None,
+                           season_over=bool(season) and season_is_over(season))
+
+
+@app.route('/13-run-pool-standings/<start>')
+def standings_from(start):
+    """All 30 teams' cards for a pool that started on one date (YYYY-MM-DD)."""
+    try:
+        day = date.fromisoformat(start)
+    except ValueError:
+        return render_template('404.html'), 404
+    if day.isoformat() != start:  # e.g. 20260401: one address per date
+        return redirect(url_for('standings_from', start=day.isoformat()), code=301)
+    rows = league_rows(day.year)
+    if not rows or day > rows[-1][0]:
+        return redirect(url_for('pool_results'))  # no results yet from that date (302: there may be later)
+    first_day, latest_day = rows[0][0], rows[-1][0]
+    if day < first_day:
+        return redirect(url_for('standings_from', start=first_day.isoformat()))
+    pool, done = pool_from(rows, day)
+    through = pool['end'] if done else latest_day
+    starts = indexable_start_dates(first_day, latest_day)
+    return render_template('standings_from.html', season=day.year, start=day, pool=pool, done=done,
+                           board=league_board(pool, through), through=through, first_day=first_day,
+                           latest_day=latest_day, opening=day == first_day, starts=starts,
+                           indexable=day in starts, order=finish_order(rows, day),
+                           season_over=season_is_over(day.year))
 
 
 @app.route('/admin/stats')

@@ -112,7 +112,9 @@ def test_reset_token_roundtrip_and_expires_after_use(setup):
         assert User.verify_reset_token(token) is None  # old link dies once the password changes
 
 
-def test_forgot_password_without_mail_is_honest(setup):
+def test_forgot_password_without_mail_is_honest(setup, monkeypatch):
+    monkeypatch.setitem(app.config, 'MAIL_USERNAME', None)  # a dev machine's .env may have real mail settings
+    monkeypatch.setitem(app.config, 'MAIL_PASSWORD', None)
     c, _ = setup
     assert c.get('/forgot_password').status_code == 200
     r = c.post('/reset_password', data={'email': 'owner@example.test'}, follow_redirects=True)
