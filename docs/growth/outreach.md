@@ -1,7 +1,7 @@
 # PoolDraft outreach drafts
 
 Drafts for Alex to send from his own accounts (ROADMAP §13). Claude keeps these current. Fill anything in
-[brackets] before sending. Numbers marked [DATA] come from the G6 data study once it's published; never invent them.
+[brackets] before sending. Numbers come from the data study (pooldraft.co/13-run-pool-study); never invent them.
 
 ## 1. Warm network: text (Feb–early March)
 
@@ -37,11 +37,11 @@ Subject: Data for your 13 run pool article
 
 > Hi [Name],
 >
-> I read your piece on [article title]. I ran every MLB season from 2000 to 2025 through 13 run pool rules
-> ([DATA: number] simulated pools) to see which teams win and how long pools last. A couple of findings your
-> readers might like: [DATA: finding 1], [DATA: finding 2].
+> I read your piece on [article title]. I replayed 2,991 13 run pools using real MLB scores from 2000 to 2026 to see
+> which teams win and how long pools last. Two findings your readers might like: the Mets once went 1,171 games
+> without scoring exactly 13, and even the best offense in baseball wins only 14% of pools.
 >
-> The charts and method are here, free to use with a credit link: [data study URL]
+> The charts and method are here, free to use with a credit link: https://pooldraft.co/13-run-pool-study
 >
 > If it's useful, a mention or link would mean a lot. Happy to send the raw numbers too.
 >
@@ -49,27 +49,30 @@ Subject: Data for your 13 run pool article
 
 Follow-up (5–7 days later, one only):
 
-> Quick bump in case this got buried. The [DATA: most surprising finding] chart is the one people ask about most.
-> [URL]
+> Quick bump in case this got buried. The quickest one to look at is the chart of teams
+> that went years without scoring 13: https://pooldraft.co/13-run-pool-study
 
 ## 4. Reddit: r/baseball original-data post (early March; check the sidebar rules first)
 
-Title: [OC] I ran 26 seasons of MLB scores through 13 run pool rules. [DATA: headline finding]
+Title: [OC] The Mets once went 1,171 games without scoring exactly 13 runs. I checked every MLB game since 2000.
 
 > A 13 run pool: everyone gets a team, and the first team to score every total from 0 to 13 in a game wins.
-> I wanted to know which teams are actually best to draw, so I replayed every season from 2000 to 2025.
+> I wanted to know which teams are actually best to draw, so I replayed 2,991 pools with scores from 2000 to 2026.
 >
-> - [DATA: finding + chart]
-> - [DATA: finding + chart]
-> - [DATA: finding: 13 vs 0 as the last number]
+> - A team scores exactly 13 about once every 135 games. The Mets went from Sept 2008 to April 2016 without one. [chart]
+> - When a pool ends, 75% of the losing teams still need a 13. About 10% still need to be shut out. [chart]
+> - The best offense in baseball wins 14% of pools. Teams in the bottom ten average under 1%. [chart]
+> - The typical pool lasts 50 days.
 >
-> Data: Retrosheet (credit below). Method: [one line].
+> Data: final scores from MLB's schedule API. Method: one pool started on every day of each season (2020 left out).
+> Pools a day apart overlap a lot, so treat the team percentages as history, not odds.
 >
 > Full disclosure: I built a free site that runs these pools (pooldraft.co). The full charts are there too.
 > Happy to run any team or season you're curious about.
 
-Retrosheet credit line (required): The information used here was obtained free of charge from and is copyrighted
-by Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org.
+Only if you also quote the team odds page (/13-run-pool-history), add its required credit line: The information used
+here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at
+www.retrosheet.org. The study itself uses MLB scores, so it doesn't need it.
 
 ## 5. LinkedIn or X (launch week)
 

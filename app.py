@@ -544,7 +544,7 @@ def robots_txt():
 
 
 SITEMAP_PATHS = ['/', '/13-run-pool-standings-today', '/13-run-pool-rules', '/how-to-run-a-13-run-pool',
-                 '/13-run-pool-sheet', '/13-run-pool-history', '/privacy']
+                 '/13-run-pool-sheet', '/13-run-pool-history', '/13-run-pool-study', '/privacy']
 
 
 @app.route('/sitemap.xml')
@@ -635,6 +635,7 @@ def llms_txt():
 - [13 run pool rules]({base}/13-run-pool-rules): rules, tiebreakers and FAQs.
 - [How to run a 13 run pool]({base}/how-to-run-a-13-run-pool): step-by-step organizer guide.
 - [13 run pool odds by team]({base}/13-run-pool-history): which MLB teams win 13 run pools most often, from Retrosheet data since 2000.
+- [13 run pool data study]({base}/13-run-pool-study): findings and free charts from 27 seasons of MLB scores: how long pools last, the hardest numbers, best teams to draw.
 - [Printable 13 run pool sheet]({base}/13-run-pool-sheet): free printable grid for all 30 teams.
 - Team pages, e.g. [New York Yankees 13 run pool odds]({base}/13-run-pool/new-york-yankees): one per MLB team.
 
@@ -689,6 +690,19 @@ def history_page():
     return render_template('history.html', h=h, team_rows=team_rows, max_share=max_share,
                            run_rows=run_rows, last_rows=last_rows,
                            opening=list(reversed(h['opening_day_pools'])), team_names=TEAM_NAMES)
+
+
+@app.route('/13-run-pool-study')
+def study_page():
+    """Data study for writers to cite. Every number comes from static/data/study.json (tools/data_study.py)."""
+    if 'study' not in _history_cache:
+        with open(os.path.join(app.root_path, 'static', 'data', 'study.json')) as f:
+            _history_cache['study'] = json.load(f)
+    s = _history_cache['study']
+    return render_template('study.html', s=s, team_names=TEAM_NAMES, slugs={t: team_slug(t) for t in TEAM_NAMES},
+                           droughts=[{**d, 'from': date.fromisoformat(d['from']), 'to': date.fromisoformat(d['to'])} for d in s['droughts']],
+                           fastest={**s['fastest'], 'start': date.fromisoformat(s['fastest']['start'])},
+                           slowest={**s['slowest'], 'start': date.fromisoformat(s['slowest']['start'])})
 
 
 def team_slug(abbrev):

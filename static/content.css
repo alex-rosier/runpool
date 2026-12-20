@@ -19,3 +19,17 @@
   .content-page .faq h3 { font-size: 1.05rem; margin-top: 1.2rem; }
   .content-page ol li, .content-page ul li { margin-bottom: .35rem; }
   .content-page .crumbs { font-size: .9rem; color: #666; }
+
+  /* Data study: chart, its numbers as a table, and the copy-and-paste embed code */
+  .content-page .study-fig { margin: 18px 0 8px; }
+  .content-page .study-fig img { display: block; width: 100%; height: auto; border: 1px solid #dde3ee; border-radius: 14px; }
+  .content-page .study-fig.is-tall img { max-width: 620px; margin: 0 auto; }
+  .content-page .study-more { margin: 0 0 10px; }
+  .content-page .study-more summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+  .content-page .study-more textarea { width: 100%; min-height: 104px; padding: 12px; border: 1px solid #dde3ee; border-radius: 10px; font: 13px/1.5 ui-monospace, Menlo, monospace; color: #34475A; }
+  .content-page .study-more button { min-height: 44px; padding: 0 18px; margin-top: 8px; border: 0; border-radius: 10px; background: #0B7D3E; color: #fff; font-weight: 600; }
+  .content-page .stat-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 992px) { .content-page .stat-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 400px) { .content-page .stat-row-4 .num { font-size: 1.5rem; } }
+  .content-page .study-more th { vertical-align: bottom; }
+  .content-page .study-more th.n { white-space: normal; }

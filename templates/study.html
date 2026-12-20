@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% macro figure(file, w, h, alt, tall=False) %}
+  <figure class="study-fig{% if tall %} is-tall{% endif %}">
+    <img src="{{ url_for('static', filename='study/' ~ file) }}" width="{{ w }}" height="{{ h }}" loading="lazy" alt="{{ alt }}">
+  </figure>
+{% endmacro %}
+{% macro embed(file, alt) %}
+  <details class="study-more"><summary>Use this chart on your site</summary>
+    <textarea readonly aria-label="Embed code">&lt;a href="https://pooldraft.co/13-run-pool-study"&gt;&lt;img src="https://pooldraft.co/static/study/{{ file }}" alt="{{ alt }}" width="600" style="max-width:100%;height:auto"&gt;&lt;/a&gt;&lt;br&gt;Source: &lt;a href="https://pooldraft.co/13-run-pool-study"&gt;PoolDraft 13 run pool study&lt;/a&gt;</textarea>
+    <button type="button" data-copy="{{ file }}">Copy Code</button>
+  </details>
+{% endmacro %}
+{% set top = s.team_share.items()|list %}
+{% set d0 = droughts[0] %}
+{% set pools = "{:,}".format(s.pools_won) %}
+{% block title %}13 Run Pool Study: 27 Seasons of MLB Scores | PoolDraft{% endblock %}
+{% block description %}We replayed {{ "{:,}".format(s.pools_won) }} 13 run pools with real MLB scores. The typical pool lasts {{ s.days.median }} days, 13 beats almost everyone, and the best offense still wins just {{ s.offense[0].share|round|int }}%.{% endblock %}
+{% block og_image %}{{ url_for('static', filename='study/longest-13-run-droughts.png') }}{% endblock %}
+{% block head_extra %}
+<script type="application/ld+json">
+{{ {"@context": "https://schema.org", "@graph": [
+  {"@type": "Article", "headline": "What 27 seasons of MLB scores say about 13 run pools", "datePublished": "2026-12-19",
+   "author": {"@type": "Organization", "name": "PoolDraft", "url": "https://pooldraft.co/"},
+   "publisher": {"@type": "Organization", "name": "PoolDraft", "url": "https://pooldraft.co/"},
+   "image": "https://pooldraft.co/static/study/longest-13-run-droughts.png", "mainEntityOfPage": "https://pooldraft.co/13-run-pool-study"},
+  {"@type": "Dataset", "name": "13 run pool results, 2000-2026",
+   "description": "The winner, length in days, games played and last number needed for every 13 run pool replayed from real MLB scores, one pool per start date, for the 2000 to 2026 seasons without 2020.",
+   "url": "https://pooldraft.co/13-run-pool-study", "temporalCoverage": "2000/2026", "isAccessibleForFree": true,
+   "creator": {"@type": "Organization", "name": "PoolDraft", "url": "https://pooldraft.co/"},
+   "distribution": {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://pooldraft.co/static/study/13-run-pool-results-2000-2026.csv"}}
+]}|tojson }}
+</script>
+{% endblock %}
+{% block content %}
+<div class="content-page">
+  <h1>What 27 Seasons of MLB Scores Say About 13 Run Pools</h1>
+  <p class="lede">In a 13 run pool, everyone gets a baseball team, and the first team to score every total from 0 to 13 wins. We replayed {{ pools }} of them with real scores from 2000 to 2026 to see how much is luck, how long they take, and which teams you want.</p>
+
+  <div class="stat-row stat-row-4">
+    <div class="stat"><div class="num">{{ s.days.median }} days</div><div class="lbl">The typical pool. 8 in 10 end between day {{ s.days.p10 }} and day {{ s.days.p90 }}.</div></div>
+    <div class="stat"><div class="num">1 in {{ s.games_per_13 }}</div><div class="lbl">How often a team scores exactly 13 in a game.</div></div>
+    <div class="stat"><div class="num">{{ s.still_missing['13']|round|int }}%</div><div class="lbl">Losing teams that still needed a 13 when the pool ended.</div></div>
+    <div class="stat"><div class="num">{{ s.one_away_avg }} teams</div><div class="lbl">Sitting one number away, on average, when somebody else wins.</div></div>
+  </div>
+
+  <h2>The {{ team_names[d0.team].split()|last }} once went {{ "{:,}".format(d0.games) }} games without scoring 13</h2>
+  <p>The {{ team_names[d0.team] }} scored 13 on {{ d0.from.strftime('%B %-d, %Y') }}, then not again until {{ d0.to.strftime('%B %-d, %Y') }}. In between they played {{ "{:,}".format(d0.games) }} games without finishing one on exactly 13 runs. They scored more than 13 along the way, but in a 13 run pool that doesn't count. They're not alone: in {{ s.no_13_pct|int }}% of full seasons, a team doesn't score 13 even once.</p>
+  {{ figure('longest-13-run-droughts.png', 1200, 720, 'Bar chart of the longest streaks between games with exactly 13 runs since 2000, led by the New York Mets with ' ~ "{:,}".format(d0.games) ~ ' games') }}
+  <details class="study-more"><summary>See the numbers</summary>
+    <table><thead><tr><th>Team</th><th>Last 13 before</th><th>Next 13</th><th class="n">Games between</th></tr></thead><tbody>
+    {% for d in droughts %}<tr><td>{{ team_names[d.team] }}</td><td>{{ d.from.strftime('%b %-d, %Y') }}</td><td>{{ d.to.strftime('%b %-d, %Y') }}</td><td class="n">{{ "{:,}".format(d.games) }}</td></tr>{% endfor %}
+    </tbody></table></details>
+  {{ embed('longest-13-run-droughts.png', 'Longest streaks of MLB games without scoring exactly 13 runs') }}
+
+  <h2>13 is what beats you, but watch out for 0</h2>
+  <p>When a pool ends, {{ s.still_missing['13']|round|int }}% of the losing teams are still waiting on 13, and {{ s.still_missing['12']|round|int }}% still need 12. The sneaky one is 0: {{ s.still_missing['0']|round|int }}% of losers never got shut out in time, about as many as were missing an 8. A good offense can spend weeks needing one bad night.</p>
+  {{ figure('numbers-losing-teams-miss.png', 1200, 900, 'Column chart of the share of losing teams still missing each number from 0 to 13 when the pool ended, rising to ' ~ s.still_missing['13']|round|int ~ '% for 13') }}
+  <details class="study-more"><summary>See the numbers</summary>
+    <table><thead><tr><th>Number</th><th class="n">Losing teams still missing it</th><th class="n">Winner's last number</th><th class="n">Share of all games</th></tr></thead><tbody>
+    {% for k, v in s.still_missing.items() %}<tr><td>{{ k }}</td><td class="n">{{ v }}%</td><td class="n">{{ s.last_number[k] }}%</td><td class="n">{{ s.run_pct[k] }}%</td></tr>{% endfor %}
+    </tbody></table></details>
+  {{ embed('numbers-losing-teams-miss.png', 'Share of losing 13 run pool teams still missing each number') }}
+
+  <h2>A great offense helps, but it's still mostly luck</h2>
+  <p>We ranked every team by runs per game in each season. The best offense in baseball won {{ s.offense[0].share|round|int }}% of that season's pools: about four times an even share, and it still lost six times out of seven. The top five offenses together won {{ s.top5_offense_share }}%. Draw a team from the bottom ten and your chance averages under 1%.</p>
+  {{ figure('best-offense-win-share.png', 1200, 900, 'Bar chart of average pool win share by offense rank, from ' ~ s.offense[0].per_team ~ '% for the best offense to ' ~ s.offense[-1].per_team ~ '% for teams ranked 21st to 30th') }}
+  <details class="study-more"><summary>See the numbers</summary>
+    <table><thead><tr><th>Offense rank that season</th><th class="n">Each team's share</th><th class="n">Group total</th></tr></thead><tbody>
+    {% for o in s.offense %}<tr><td>{{ o.label }}</td><td class="n">{{ o.per_team }}%</td><td class="n">{{ o.share }}%</td></tr>{% endfor %}
+    </tbody></table></details>
+  {{ embed('best-offense-win-share.png', '13 run pool win share by offense rank') }}
+
+  <div class="cta">Running a pool this season? <a href="{{ url_for('create_game') }}">Start a free 13 run pool on PoolDraft</a>. Teams are drawn at random, and the standings update after every final.</div>
+
+  <h2>The best and worst teams to draw since 2000</h2>
+  <p>The {{ team_names[top[0][0]] }} won {{ top[0][1] }}% of all pools, with wins in {{ s.team_seasons_won[top[0][0]] }} different seasons. The Miami Marlins and Pittsburgh Pirates won {{ s.team_share['PIT'] }}% each, and each of them won in only one season. This is history, not a forecast: rosters change, so use it for bragging rights.</p>
+  {{ figure('team-win-share.png', 1200, 1760, 'Bar chart of 13 run pool win share for all 30 MLB teams since 2000, from the Boston Red Sox at ' ~ top[0][1] ~ '% to the Pittsburgh Pirates at ' ~ s.team_share['PIT'] ~ '%', True) }}
+  <details class="study-more"><summary>See the numbers</summary>
+    <table><thead><tr><th>Team</th><th class="n">Share of pools won</th><th class="n">Seasons with a win</th></tr></thead><tbody>
+    {% for t, v in top %}<tr><td><a href="{{ url_for('team_page', slug=slugs[t]) }}">{{ team_names[t] }}</a></td><td class="n">{{ v }}%</td><td class="n">{{ s.team_seasons_won[t] }} of {{ s.seasons_replayed }}</td></tr>{% endfor %}
+    </tbody></table></details>
+  {{ embed('team-win-share.png', '13 run pool win share for all 30 MLB teams since 2000') }}
+
+  <h2>Pools take a few days longer than they used to</h2>
+  <p>The typical pool lasted {{ s.median_days_2000s }} days in the 2000s and {{ s.median_days_2020s }} days since 2021. The fastest took {{ s.fastest.days }} days: a pool starting {{ fastest.start.strftime('%B %-d, %Y') }}, won by the {{ team_names[fastest.winners[0]] }}, the same team that once went almost eight years without a 13. The slowest took {{ s.slowest.days }} days, starting {{ slowest.start.strftime('%B %-d, %Y') }}.</p>
+
+  <h2>How we did this</h2>
+  <p>We took the final score of all {{ "{:,}".format(s.mlb_games) }} regular season games from 2000 to 2026. For each season we started a pool on every day from Opening Day until 70 days before the season ended, and the first team to collect all 14 totals from 0 to 13 won. If two teams finished the same day, the one with fewer games won; if they were still level, they split the win.</p>
+  <p>That made {{ "{:,}".format(s.pools_started) }} pools, and {{ pools }} of them had a winner before the season ran out. Pools that start a day apart share most of their games, so one hot month counts many times. That's why the team table also shows how many different seasons each team won in. The 60-game 2020 season is left out of the pools, but its games count in the 13-run streaks. Teams that moved or changed names are listed under their current name.</p>
+  <p><strong>Use any of it.</strong> The charts and the <a href="{{ url_for('static', filename='study/13-run-pool-results-2000-2026.csv') }}" download>full results (CSV)</a> are free to use with a link to this page. Questions, or want a team or season we didn't cover? Email <a href="mailto:hello@pooldraft.co">hello@pooldraft.co</a>.</p>
+  <p class="note">Scores come from MLB's public schedule data. PoolDraft is not affiliated with Major League Baseball. See also: <a href="{{ url_for('history_page') }}">odds for every team</a> and the <a href="{{ url_for('rules_page') }}">13 run pool rules</a>.</p>
+  {% include '_reminder_form.html' %}
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('textarea');
+    t.select();
+    var ok = function () { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy Code'; }, 2000); };
+    var old = function () { if (document.execCommand('copy')) ok(); };  // text is already selected
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, old); else old();
+    if (window.gtag) gtag('event', 'study_embed_copy', { chart: b.dataset.copy });
+  });
+});
+</script>
+{% endblock %}

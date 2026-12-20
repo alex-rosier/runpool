@@ -36,7 +36,7 @@
 <meta property="og:url" content="https://pooldraft.co{{ request.path }}">
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.description() }}">
-<meta property="og:image" content="https://pooldraft.co{{ url_for('static', filename='og/pooldraft.png') }}">
+<meta property="og:image" content="https://pooldraft.co{% block og_image %}{{ url_for('static', filename='og/pooldraft.png') }}{% endblock %}">
 <meta name="twitter:card" content="summary_large_image">
 {% include '_ads_head.html' %}
 {% block head_extra %}{% endblock %}

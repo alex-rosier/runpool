@@ -49,7 +49,7 @@ Alex's time.
 
 Live on pooldraft.co: homepage, setup flow (3 steps: Pool, Players, Save), save-pool sign-up (Google or email+password), standings
 pages with share panel, team email alerts, "start your own pool" card, pool edit page, dashboard, live league
-tracker (/13-run-pool-standings-today), standings by start date (/13-run-pool-results), rules, how-to, history (Retrosheet 2000–2025), 30 team odds pages,
+tracker (/13-run-pool-standings-today), standings by start date (/13-run-pool-results), data study (/13-run-pool-study), rules, how-to, history (Retrosheet 2000–2025), 30 team odds pages,
 printable sheet, privacy page, password reset (Resend email), GA4 events, sitemap/robots/ads.txt.
 Infra: Render Starter web service + Neon Postgres + GitHub Actions cron (20 min, game hours, Mar–Oct).
 Off-season now; MLB Opening Day 2027 = March 25 (OPENING_DAY constant in app.py; confirm when MLB publishes).
@@ -73,6 +73,7 @@ Before Opening Day (Mar 25, 2027):
 5. [ ] G4 Printable sheet with QR code. G5 Players claim their spot from the pool link.
 6. [ ] Email-only sign-in link (magic link) as the email option on Save, instead of a password.
 7. [ ] G6 Data study (link bait) + outreach list. Alex sends; Claude drafts (docs/growth/outreach.md).
+   [x] Study live at /13-run-pool-study, 2026-12-19. [ ] List of about 30 outreach targets with names and URLs.
 8. [ ] House rules text box on the pool edit page, shown on standings.
 9. [ ] G7 Tool/SEO pages: random MLB team picker, 13 run pool name ideas, honest "13 run pool app" comparison,
    2026 season results by team. Real data and working tools only; no thin or mass-generated pages.
