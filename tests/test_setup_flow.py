@@ -42,7 +42,7 @@ def test_signed_out_wizard_has_three_steps_and_no_old_questions(client):
     cfg = wizard_config(html)
     assert cfg['steps'] == ['Pool', 'Players', 'Save'] and cfg['signedIn'] is False and cfg['draft'] is None
     assert segments(html) == 3 and 'Step 1 of 3 · Pool' in html
-    assert 'Draw Again' in html and 'Opening Day · Mar 25' in html
+    assert 'Draw Again' in html and 'Opening Day · Mar 24' in html
     # The old 6-step wizard's extra questions are gone.
     assert 'Add more people to your pool now?' not in html and 'Choose your team' not in html
     assert len(cfg['teams']) == 30

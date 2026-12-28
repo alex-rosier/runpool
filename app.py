@@ -452,8 +452,9 @@ with app.app_context():
 
 
 CANONICAL_HOST = 'pooldraft.co'
-# Next regular-season Opening Day. Update each winter (2027 schedule: Thursday, March 25).
-OPENING_DAY = date(2027, 3, 25)
+# Next regular-season Opening Day = date of the first regular-season game (same rule as the stored seasons,
+# e.g. 2025-03-18 Tokyo). Update each winter. 2027: Wednesday, March 24 (one Netflix game; MLB schedule release).
+OPENING_DAY = date(2027, 3, 24)
 LEGACY_HOSTS = {'pools.calculatorwise.com', 'www.pooldraft.co', 'runpool.onrender.com'}
 GA_MEASUREMENT_ID = os.getenv('GA_MEASUREMENT_ID', 'G-01QFJ80D84')
 

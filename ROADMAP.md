@@ -52,14 +52,16 @@ pages with share panel, team email alerts, "start your own pool" card, pool edit
 tracker (/13-run-pool-standings-today), standings by start date (/13-run-pool-results), data study (/13-run-pool-study), rules, how-to, history (Retrosheet 2000–2025), 30 team odds pages,
 printable sheet, privacy page, password reset (Resend email), GA4 events, sitemap/robots/ads.txt.
 Infra: Render Starter web service + Neon Postgres + GitHub Actions cron (20 min, game hours, Mar–Oct).
-Off-season now; MLB Opening Day 2027 = March 25 (OPENING_DAY constant in app.py; confirm when MLB publishes).
+Off-season now; MLB Opening Day 2027 = March 24 (one game; confirmed from MLB's schedule release; OPENING_DAY in app.py).
+MLB owners locked out the players on Dec 2, 2026 (CBA expired Dec 1); talks resume in January. A long lockout
+could delay Opening Day (2022: pushed a week). Watch it in the Monday check-ins; changing dates or copy for it is Alex's call.
 
 ## 6. Priorities (do in order; tick off here when done)
 
 The full growth plan is section 13. Build items G1–G7 come from it. Order matters: off-season capture first,
 because December–February visitors are being lost right now.
 
-Before Opening Day (Mar 25, 2027):
+Before Opening Day (Mar 24, 2027):
 1. [x] G1 Off-season reminder list ("Remind me before Opening Day"), live by Dec 20, 2026. Shipped 2026-12-09.
    Alex: approve campaign wording in REMINDER_CAMPAIGNS (app.py) before Feb 20; send from /admin/reminders.
 2. [x] Shorter setup flow — "Option B": 3 steps with a step bar (1 Pool: name + start date defaulting to Opening
@@ -232,7 +234,7 @@ Decision rules (check in the Monday report from April on):
 | Feb 20 | Reminder email #1 to the list and past organizers | Claude (via the app) |
 | Mar 1–7 | Launch week: warm-network texts, Reddit data post, LinkedIn/X post, printable sheet shared with bar and office pool runners | Alex, from drafts |
 | Mar 18 | Reminder email #2 | Claude |
-| Mar 25 | Opening Day. Watch errors and score updates daily | Claude |
+| Mar 24 | Opening Day. Watch errors and score updates daily | Claude |
 | Apr 8 | Reminder email #3 ("not too late") | Claude |
 | May–Jun | Run-it-back wave as first pools finish; Derby pool May 1 | Claude |
 

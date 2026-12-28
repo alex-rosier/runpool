@@ -24,7 +24,7 @@ Subject: Your 13 run pool, minus the spreadsheet
 > a free site for 13 run pools. You paste in names, it draws teams at random, and the standings update
 > themselves after every game. Players just get a link, no accounts.
 >
-> Opening Day is March 25. If you set up this year's pool on it, I'll fix anything that bugs you the same week.
+> Opening Day is March 24. If you set up this year's pool on it, I'll fix anything that bugs you the same week.
 >
 > pooldraft.co
 >
@@ -80,7 +80,7 @@ www.retrosheet.org. The study itself uses MLB scores, so it doesn't need it.
 > So I built PoolDraft: paste in names, teams are drawn at random, and the standings update themselves after
 > every game. It's free, and players don't need an account.
 >
-> Opening Day is March 25. If you run a pool, try it and tell me what to fix: pooldraft.co
+> Opening Day is March 24. If you run a pool, try it and tell me what to fix: pooldraft.co
 
 ## 6. Paper pools (bars, offices, leagues)
 
