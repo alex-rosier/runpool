@@ -194,8 +194,8 @@ def charts(data, names, out):
     os.makedirs(out, exist_ok=True)
     pc = lambda v: f'{v:.1f}%'
     dr = data['droughts']
-    c = Chart(f"The {names[dr[0]['team']].split()[-1]} went {dr[0]['games']:,} games\nwithout scoring exactly 13",
-              'Longest streaks between 13-run games since 2000', 720, 'Every MLB season, 2000–2026')
+    c = Chart(f"The {names[dr[0]['team']].split()[-1]} went {dr[0]['games']:,} regular-season\ngames without scoring exactly 13",
+              'Longest regular-season streaks without a 13 since 2000', 720, 'MLB regular seasons 2000–2026')
     yr = lambda s: s[:4]
     c.hbars([(f"{names[x['team']].split()[-1] if x['team'] != 'CWS' else 'White Sox'} {yr(x['from'])}–{yr(x['to'])[2:]}", x['games'], i == 0)
              for i, x in enumerate(dr)], 400, 36, lambda v: f'{v:,}')

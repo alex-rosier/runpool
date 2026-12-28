@@ -43,14 +43,14 @@
     <div class="stat"><div class="num">{{ s.one_away_avg }} teams</div><div class="lbl">Sitting one number away, on average, when somebody else wins.</div></div>
   </div>
 
-  <h2>The {{ team_names[d0.team].split()|last }} once went {{ "{:,}".format(d0.games) }} games without scoring 13</h2>
-  <p>The {{ team_names[d0.team] }} scored 13 on {{ d0.from.strftime('%B %-d, %Y') }}, then not again until {{ d0.to.strftime('%B %-d, %Y') }}. In between they played {{ "{:,}".format(d0.games) }} games without finishing one on exactly 13 runs. They scored more than 13 along the way, but in a 13 run pool that doesn't count. They're not alone: in {{ s.no_13_pct|int }}% of full seasons, a team doesn't score 13 even once.</p>
-  {{ figure('longest-13-run-droughts.png', 1200, 720, 'Bar chart of the longest streaks between games with exactly 13 runs since 2000, led by the New York Mets with ' ~ "{:,}".format(d0.games) ~ ' games') }}
+  <h2>The {{ team_names[d0.team].split()|last }} once went {{ "{:,}".format(d0.games) }} regular-season games without scoring 13</h2>
+  <p>The {{ team_names[d0.team] }} scored 13 on {{ d0.from.strftime('%B %-d, %Y') }}, then not again until {{ d0.to.strftime('%B %-d, %Y') }}. In between they played {{ "{:,}".format(d0.games) }} regular-season games without finishing one on exactly 13 runs. They scored more than 13 along the way, but in a 13 run pool that doesn't count.{% if d0.team == 'NYM' %} Neither do the playoffs: the Mets did score 13 against the Dodgers in Game 3 of the 2015 NLDS, but we only count the regular season.{% endif %} They're not alone: in {{ s.no_13_pct|int }}% of full regular seasons, a team doesn't score 13 even once.</p>
+  {{ figure('longest-13-run-droughts.png', 1200, 720, 'Bar chart of the longest regular-season streaks between games with exactly 13 runs since 2000, led by the New York Mets with ' ~ "{:,}".format(d0.games) ~ ' games') }}
   <details class="study-more"><summary>See the numbers</summary>
-    <table><thead><tr><th>Team</th><th>Last 13 before</th><th>Next 13</th><th class="n">Games between</th></tr></thead><tbody>
+    <table><thead><tr><th>Team</th><th>Last 13 before</th><th>Next 13</th><th class="n">Regular-season games between</th></tr></thead><tbody>
     {% for d in droughts %}<tr><td>{{ team_names[d.team] }}</td><td>{{ d.from.strftime('%b %-d, %Y') }}</td><td>{{ d.to.strftime('%b %-d, %Y') }}</td><td class="n">{{ "{:,}".format(d.games) }}</td></tr>{% endfor %}
     </tbody></table></details>
-  {{ embed('longest-13-run-droughts.png', 'Longest streaks of MLB games without scoring exactly 13 runs') }}
+  {{ embed('longest-13-run-droughts.png', 'Longest streaks of MLB regular-season games without scoring exactly 13 runs') }}
 
   <h2>13 is what beats you, but watch out for 0</h2>
   <p>When a pool ends, {{ s.still_missing['13']|round|int }}% of the losing teams are still waiting on 13, and {{ s.still_missing['12']|round|int }}% still need 12. The sneaky one is 0: {{ s.still_missing['0']|round|int }}% of losers never got shut out in time, about as many as were missing an 8. A good offense can spend weeks needing one bad night.</p>
@@ -82,7 +82,7 @@
   {{ embed('team-win-share.png', '13 run pool win share for all 30 MLB teams since 2000') }}
 
   <h2>Pools take a few days longer than they used to</h2>
-  <p>The typical pool lasted {{ s.median_days_2000s }} days in the 2000s and {{ s.median_days_2020s }} days since 2021. The fastest took {{ s.fastest.days }} days: a pool starting {{ fastest.start.strftime('%B %-d, %Y') }}, won by the {{ team_names[fastest.winners[0]] }}, the same team that once went almost eight years without a 13. The slowest took {{ s.slowest.days }} days, starting {{ slowest.start.strftime('%B %-d, %Y') }}.</p>
+  <p>The typical pool lasted {{ s.median_days_2000s }} days in the 2000s and {{ s.median_days_2020s }} days since 2021. The fastest took {{ s.fastest.days }} days: a pool starting {{ fastest.start.strftime('%B %-d, %Y') }}, won by the {{ team_names[fastest.winners[0]] }}, the same team that once went almost eight years without a regular-season 13. The slowest took {{ s.slowest.days }} days, starting {{ slowest.start.strftime('%B %-d, %Y') }}.</p>
 
   <h2>How we did this</h2>
   <p>We took the final score of all {{ "{:,}".format(s.mlb_games) }} regular season games from 2000 to 2026. For each season we started a pool on every day from Opening Day until 70 days before the season ended, and the first team to collect all 14 totals from 0 to 13 won. If two teams finished the same day, the one with fewer games won; if they were still level, they split the win.</p>

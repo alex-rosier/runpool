@@ -50,7 +50,7 @@ def test_study_page(client):
     r = client.get('/13-run-pool-study', headers={'Host': 'pooldraft.co'})
     html = r.get_data(as_text=True)
     assert r.status_code == 200 and 'noindex' not in html
-    assert '1,171 games' in html and 'not affiliated with Major League Baseball' in html
+    assert '1,171 regular-season games' in html and '2015 NLDS' in html and 'not affiliated with Major League Baseball' in html
     files = set(re.findall(r'/static/(study/[\w.-]+)', html))
     assert len(files) == 5 and all(os.path.exists(os.path.join(ROOT, 'static', f)) for f in files)
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
