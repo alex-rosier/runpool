@@ -107,6 +107,12 @@ Optional, Alex's call: a lean squares v1 for Super Bowl LXI (Feb 14, 2027) for h
   First look (2026-12-09): Google knew 5 URLs (2 indexed); sitemap read Dec 7 with 37 pages. The 'duplicate' was
   the old /home URL (now a 301). 28-day queries: '13 run baseball pool' avg position 6.4, '13 run pool tracker' 7.8,
   46 impressions, 0 clicks. Alex is signed in to Search Console in Claude's browser pane, so Claude can read it.
+- [x] Google Change of Address: pools.calculatorwise.com -> pooldraft.co, filed 2026-12-28 with Alex's OK. Google still ranked the
+  old address (Dec 10-26: '13 run pool tracker' 11.7 there vs 55.7 here) because it last crawled it Dec 2, before the Dec 6 redirect.
+  Until the move settles (Google says a few weeks): no changes to the homepage's title, H1, copy or URL.
+  Monday check-in: compare positions for both addresses in Search Console. The old one is its own property
+  (https://pools.calculatorwise.com/). Settled = inspecting the old homepage says 'Page with redirect' and pooldraft.co holds its positions.
+  Next, once settled: target '13 run pool tracker' (541 of the old address's 982 impressions in Aug-Sep 2026).
 - [ ] Apply for AdSense; when approved set ADSENSE_CLIENT (+ ADSENSE_SLOT, ADS_ENABLED) in Render.
 - [x] Namecheap email forwarding for hello@pooldraft.co.
 - [ ] Optional: connect Semrush or Ahrefs to Claude to replace the estimated keyword volumes with real data.
